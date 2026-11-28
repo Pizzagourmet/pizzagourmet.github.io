@@ -604,7 +604,8 @@ function entrar(){S.pin=$('pin').value;try{localStorage.setItem('pg_radar_pin',S
 // 28 nov 2026 (Aníbal): el cruce a mano también queda en VERDE (chip y renglón), solo dice «A MANO».
 function estadoChip(p){
   if(p.estado==='ok')return /a mano/i.test(p.nota||'')?['A MANO','eOk','xOk']:(/por Pizzerito/i.test(p.nota||'')?['POR PIZZERITO','eOk','xOk']:['CON ORDEN','eOk','xOk']);
-  if(p.estado==='dif')return ['PAGÓ DISTINTO','eAmb','xRev'];
+  // 28 nov 2026 (Aníbal): si pagó DE MÁS la plata entró: renglón verde (el cuadrito PAGÓ DISTINTO se queda). De menos sigue amarillo.
+  if(p.estado==='dif')return ['PAGÓ DISTINTO','eAmb',(Number(p.fact)>0&&Number(p.valor)>Number(p.fact))?'xOk':'xRev'];
   if(p.estado==='espera')return esTarde(p)?['FACTURAR YA','eRed','xSin']:['ESPERANDO ORDEN','eAmb','xRev'];
   if(p.estado==='sin')return ['SIN ORDEN','eRed','xSin'];
   if(p.estado==='verificar')return p.rev?['EN REVISIÓN','eAmb','xRev']:['POR VERIFICAR','eAzu','xVer'];
