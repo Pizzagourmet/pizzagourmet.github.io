@@ -601,8 +601,9 @@ function entrar(){S.pin=$('pin').value;try{localStorage.setItem('pg_radar_pin',S
 // 24 nov 2026 (Aníbal): en el COMPUTADOR, vista compacta con el formato de la hoja anterior (todo en una sola hoja:
 // Bancolombia a la izquierda; Nequi, Wompi y "¿Cuadra el día?" a la derecha). Los pagos con problema salen de primeros.
 // Cada cuadro crece solo hacia abajo a medida que entran pagos. En el celular sigue la vista de tarjetas.
+// 28 nov 2026 (Aníbal): el cruce a mano también queda en VERDE (chip y renglón), solo dice «A MANO».
 function estadoChip(p){
-  if(p.estado==='ok')return /a mano/i.test(p.nota||'')?['A MANO','ePur','']:(/por Pizzerito/i.test(p.nota||'')?['POR PIZZERITO','eOk','xOk']:['CON ORDEN','eOk','xOk']);
+  if(p.estado==='ok')return /a mano/i.test(p.nota||'')?['A MANO','eOk','xOk']:(/por Pizzerito/i.test(p.nota||'')?['POR PIZZERITO','eOk','xOk']:['CON ORDEN','eOk','xOk']);
   if(p.estado==='dif')return ['PAGÓ DISTINTO','eAmb','xRev'];
   if(p.estado==='espera')return esTarde(p)?['FACTURAR YA','eRed','xSin']:['ESPERANDO ORDEN','eAmb','xRev'];
   if(p.estado==='sin')return ['SIN ORDEN','eRed','xSin'];
