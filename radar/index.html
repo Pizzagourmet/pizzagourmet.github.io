@@ -692,8 +692,9 @@ function salidasHTML(medio){
   var S2=(S.data&&S.data.salidas||[]).filter(function(x){return x.medio===medio}), tot=S2.reduce(function(a,x){return a+Number(x.valor||0)},0);
   var h='<div class="sal"><div class="salh">💸 SALIDAS '+medio.toUpperCase()+' <span>'+S2.length+' · '+cop(tot)+'</span></div>';
   if(!S2.length) return h+'<div class="salv">Sin salidas registradas este día</div></div>';
-  h+='<table class="pgt"><tr><th style="width:52px">Hora</th><th>A quién / concepto</th><th class="r" style="width:96px">Valor</th></tr>';
-  S2.forEach(function(x){h+='<tr title="'+esc(x.texto||'')+'"><td>'+esc(x.hora)+'</td><td>'+esc(x.destino||'—')+'</td><td class="r"><b>-'+cop(x.valor)+'</b></td></tr>'});
+  h+='<table class="pgt"><tr><th style="width:52px">Hora</th><th>A quién / concepto</th><th class="r" style="width:96px">Valor</th><th class="c" style="width:118px">Gasto</th></tr>';
+  S2.forEach(function(x){var g=x.gasto, det=g?[g.categoria||g.tipo||'',g.proveedor||'',g.nota||''].filter(Boolean).join(' · '):'';
+    h+='<tr title="'+esc(x.texto||'')+'"><td>'+esc(x.hora)+'</td><td>'+esc(x.destino||'—')+(g?'<div style="font-size:12px;color:#2e7d32">📝 '+esc(det||'Gasto subido')+(g.hora?' · subido '+esc(g.hora):'')+((g.foto||g.url||g.archivo)?' · <a target="_blank" href="'+esc(g.foto||g.url||g.archivo)+'">ver soporte</a>':'')+'</div>':'')+'</td><td class="r"><b>-'+cop(x.valor)+'</b></td><td class="c">'+(g?'<span class="chip" style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">✅ EN GASTOS</span>':'<span class="chip" style="background:#fdecea;color:#c62828;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">⚠️ SIN SUBIR</span>')+'</td></tr>'});
   return h+'</table></div>';
 }
 function vistaCajeroAncha(){
