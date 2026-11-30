@@ -662,7 +662,7 @@ function bcCuadreHTML(){
   var c=S.data&&S.data.bccuadre, sd=S.data&&S.data.sede; if(!c)return '';
   var f=function(a,b,cl){return '<tr><td>'+a+'</td><td class="r"'+(cl?' style="color:'+cl+'"':'')+'><b>'+b+'</b></td></tr>'};
   var fh=function(t){var d=new Date(t);return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
-  var h='<div class="sal cuadre" style="border-color:#f9a825"><div class="salh" style="background:#f9a825;color:#000">🏦 CUADRE SALDO BANCOLOMBIA <button class="bmini" onclick="bcSaldo(\''+esc(sd)+'\')">✏️ Poner saldo real</button></div>';
+  var h='<div class="sal cuadre" style="border-color:#f5c400"><div class="salh" style="background:#f5c400;color:#111">🏦 CUADRE SALDO BANCOLOMBIA <button class="bmini" onclick="bcSaldo(\''+esc(sd)+'\')">✏️ Poner saldo real</button></div>';
   if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
   if(c.sinBase)return h+'<div class="salv">Toca <b>✏️ Poner saldo real</b> y escribe el saldo que ves hoy en la app del banco. Desde ahí el radar suma entradas y resta salidas solo.</div></div>';
   h+='<table class="pgt">'+f('Saldo que pusiste ('+fh(c.anteriorT)+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')'+(c.otras?' · incluye Wompi/otros '+cop(c.otras):''),cop(c.entradas))+f('− Salidas ('+c.nSalidas+')',cop(c.salidas))+f('= Debería haber ahora',cop(c.esperado))+'</table>';
@@ -695,7 +695,7 @@ function nqCuadreHTML(){
     return h0+'<div class="salv" style="color:#c62828;font-weight:800">⚠️ Hay '+P.length+' salida'+(P.length>1?'s':'')+' del Nequi sin gasto subido. Súbanla'+(P.length>1?'s':'')+' por la app (Gasto Nequi) o mándenle la foto a Pizzerito:</div><div class="salv">'+P.map(function(x){return '• '+esc(x.hora)+' · '+esc(x.destino||'—')+' · '+cop(x.valor)}).join('<br>')+'</div></div>';
   }
   var c=S.data&&S.data.nqcuadre; if(!c)return '';
-  var h='<div class="sal cuadre" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 CUADRE SALDO NEQUI'+(A.modo==='admin'&&S.data&&S.data.sede?' <button class="bmini" onclick="nqSaldo(\''+esc(S.data.sede)+'\')">✏️ Poner saldo real</button>':'')+'</div>';
+  var h='<div class="sal cuadre" style="border-color:#7a2fb8"><div class="salh" style="background:#7a2fb8;color:#fff">🧮 CUADRE SALDO NEQUI'+(A.modo==='admin'&&S.data&&S.data.sede?' <button class="bmini" onclick="nqSaldo(\''+esc(S.data.sede)+'\')">✏️ Poner saldo real</button>':'')+'</div>';
   if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
   if(c.sinBase)return h+'<div class="salv">Falta el saldo de partida. Esta noche, al cierre, manden la captura del saldo Nequi y desde mañana sale el cuadre.'+(c.reportado!=null?' Saldo recibido hoy: <b>'+cop(c.reportado)+'</b>.':'')+'</div></div>';
   var f=function(a,b,cl){return '<tr><td>'+a+'</td><td class="r"'+(cl?' style="color:'+cl+'"':'')+'><b>'+b+'</b></td></tr>'};
@@ -707,7 +707,8 @@ function nqCuadreHTML(){
 }
 function salidasHTML(medio){
   var S2=(S.data&&S.data.salidas||[]).filter(function(x){return x.medio===medio}), tot=S2.reduce(function(a,x){return a+Number(x.valor||0)},0);
-  var h='<div class="sal"><div class="salh">💸 SALIDAS '+medio.toUpperCase()+' <span>'+S2.length+' · '+cop(tot)+'</span></div>';
+  var _c=medio==='Bancolombia'?'background:#f5c400;color:#111':'background:#7a2fb8;color:#fff', _b=medio==='Bancolombia'?'#f5c400':'#7a2fb8';
+  var h='<div class="sal" style="border-color:'+_b+'"><div class="salh" style="'+_c+'">💸 SALIDAS '+medio.toUpperCase()+' <span>'+S2.length+' · '+cop(tot)+'</span></div>';
   if(!S2.length) return h+'<div class="salv">Sin salidas registradas este día</div></div>';
   h+='<table class="pgt"><tr><th style="width:52px">Hora</th><th>A quién / concepto</th><th class="r" style="width:96px">Valor</th><th class="c" style="width:118px">Gasto</th></tr>';
   S2.forEach(function(x){var g=x.gasto, det=g?[g.categoria||g.tipo||'',g.proveedor||'',g.nota||''].filter(Boolean).join(' · '):'';
