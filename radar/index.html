@@ -657,6 +657,17 @@ function cuadraHTML(L,conW){
   h+='<tr><td><b>Total</b></td><td><b>'+cop(TL)+'</b></td><td><b>'+cop(TF)+'</b></td><td class="'+(TL-TF?'r':'g')+'"><b>'+difTxt(TL-TF)+'</b></td><td></td></tr>';
   return h+'</table></div>';
 }
+function nqCuadreHTML(){
+  var c=S.data&&S.data.nqcuadre; if(!c)return '';
+  var h='<div class="sal" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 CUADRE SALDO NEQUI</div>';
+  if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
+  if(c.sinBase)return h+'<div class="salv">Falta el saldo de partida. Esta noche, al cierre, manden la captura del saldo Nequi y desde mañana sale el cuadre.'+(c.reportado!=null?' Saldo recibido hoy: <b>'+cop(c.reportado)+'</b>.':'')+'</div></div>';
+  var f=function(a,b,cl){return '<tr><td>'+a+'</td><td class="r"'+(cl?' style="color:'+cl+'"':'')+'><b>'+b+'</b></td></tr>'};
+  h+='<table class="pgt">'+f('Saldo anterior ('+esc(String(c.anteriorFecha||'').split('-').reverse().join('/'))+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')',cop(c.entradas),'#2e7d32')+f('− Salidas ('+c.nSalidas+')',cop(c.salidas),'#c62828')+f('= Debería haber',cop(c.esperado));
+  if(c.reportado!=null){var ok=Math.abs(c.dif)<=1000;h+=f('Saldo que mandó la sede',cop(c.reportado))+f(ok?'✅ Cuadra':'⚠️ Diferencia',(c.dif>0?'+':'')+cop(c.dif).replace('$-','-$'),ok?'#2e7d32':'#c62828')}
+  else h+='<tr><td colspan="2" style="color:#777">Falta el saldo de hoy (se manda al cierre).</td></tr>';
+  return h+'</table></div>';
+}
 function salidasHTML(medio){
   var S2=(S.data&&S.data.salidas||[]).filter(function(x){return x.medio===medio}), tot=S2.reduce(function(a,x){return a+Number(x.valor||0)},0);
   var h='<div class="sal"><div class="salh">💸 SALIDAS '+medio.toUpperCase()+' <span>'+S2.length+' · '+cop(tot)+'</span></div>';
@@ -671,7 +682,7 @@ function vistaCajeroAncha(){
   var h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar · '+esc(A.nombre)+'</h1><div class="sub">'+(d.existe?'Actualizado '+esc(d.actualizado||'—'):'Aún no hay pagos registrados')+' · '+S.fecha.replace(/-/g,'/')+'</div>'+saludHTML(L,A.sede)+'</div>'+tickHTML(L)+'<button class="btn cierre" onclick="revisarCierre()">🌙 Revisar cierre</button></header>';
   h+='<div class="anchoTop"><div class="card"><h2>'+(ayer?'¿Llegó el pago este día?':'¿Ya llegó el pago?')+'</h2><div class="search"><input id="q" inputmode="search" placeholder="Valor (ej. 40800) o nombre" value="'+esc(S.q)+'" oninput="onQ(this.value)"></div><div id="res">'+buscar(L,S.q)+'</div></div>';
   h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';cargar()}"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div></div>'+bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
-  h+='<div class="pgc"><div>'+panelCompacto('BANCOLOMBIA','B','Bancolombia',por('Bancolombia'),true)+(A.modo==='admin'?salidasHTML('Bancolombia'):'')+'</div><div>'+panelCompacto('NEQUI','N','Nequi',por('Nequi'),false)+salidasHTML('Nequi')+(conW?panelCompacto('WOMPI','W','Wompi',por('Wompi'),false):'')+cuadraHTML(L,conW)+'</div></div>';
+  h+='<div class="pgc"><div>'+panelCompacto('BANCOLOMBIA','B','Bancolombia',por('Bancolombia'),true)+(A.modo==='admin'?salidasHTML('Bancolombia'):'')+'</div><div>'+panelCompacto('NEQUI','N','Nequi',por('Nequi'),false)+salidasHTML('Nequi')+nqCuadreHTML()+(conW?panelCompacto('WOMPI','W','Wompi',por('Wompi'),false):'')+cuadraHTML(L,conW)+'</div></div>';
   h+='<p class="leyenda">Los pagos con problema salen de primeros. Toca un pago para ver el detalle. Hoy se actualiza solo cada 2 segundos.</p>';
   return h;
 }
