@@ -687,6 +687,12 @@ function bcSaldo(sd){
   }).catch(function(){msgAcc('❌ Sin conexión')});
 }
 function nqCuadreHTML(){
+  if(A.modo!=='admin'){ /* 30 nov 2026 (Aníbal): la sede no ve saldos ni totales, solo lo que le falta subir */
+    var P=(S.data&&S.data.salidas||[]).filter(function(x){return x.medio==='Nequi'&&!x.gasto});
+    var h0='<div class="sal cuadre" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 NEQUI DE LA SEDE</div>';
+    if(!P.length)return h0+'<div class="salv" style="color:#2e7d32;font-weight:800">✅ El Nequi va al día: todas las salidas tienen su gasto subido.</div></div>';
+    return h0+'<div class="salv" style="color:#c62828;font-weight:800">⚠️ Hay '+P.length+' salida'+(P.length>1?'s':'')+' del Nequi sin gasto subido. Súbanla'+(P.length>1?'s':'')+' por la app (Gasto Nequi) o mándenle la foto a Pizzerito:</div><div class="salv">'+P.map(function(x){return '• '+esc(x.hora)+' · '+esc(x.destino||'—')+' · '+cop(x.valor)}).join('<br>')+'</div></div>';
+  }
   var c=S.data&&S.data.nqcuadre; if(!c)return '';
   var h='<div class="sal cuadre" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 CUADRE SALDO NEQUI'+(A.modo==='admin'&&S.data&&S.data.sede?' <button class="bmini" onclick="nqSaldo(\''+esc(S.data.sede)+'\')">✏️ Poner saldo real</button>':'')+'</div>';
   if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
