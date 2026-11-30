@@ -677,13 +677,13 @@
   }
   function cargarJose(){
     try { var c = JSON.parse(localStorage.getItem('pg_c_datos') || 'null'); if (c && c.d && !JOSE) JOSE = joseDe(c.d); } catch (e) {}
-    if (JOSE_PIDIENDO) return; JOSE_PIDIENDO = true;
+    if (JOSE_PIDIENDO && Date.now() - JOSE_PIDIENDO < 30000) return; JOSE_PIDIENDO = Date.now(); /* 30 nov: vuelve a pedirlo cada vez que se pinta (máx. cada 30 s) para no quedarse con el saldo viejo */
     var k = ''; try { k = localStorage.getItem('pg_k_cuadres') || ''; } catch (e) {}
     if (!k) return;
     fetch(API_CUADRES + '?api=1&k=' + encodeURIComponent(k), {cache:'no-store'})
       .then(function(r){ return r.json(); })
       .then(function(res){ if (!res || res.error) return; try { localStorage.setItem('pg_c_datos', JSON.stringify({t: Date.now(), d: res})); } catch (e) {}
-        var j = joseDe(res); if (j){ JOSE = j; var el = document.getElementById('caja-jose'); if (el) el.outerHTML = cajaJose(); } })
+        var j = joseDe(res); if (j){ var cambio = !JOSE || JOSE.saldo !== j.saldo || JOSE.fecha !== j.fecha; JOSE = j; if (!cambio) return; var el = document.getElementById('caja-jose'); if (el) el.outerHTML = cajaJose(); } })
       .catch(function(){});
   }
   function tieneClaveCuadres(){ try { return !!localStorage.getItem('pg_k_cuadres'); } catch (e) { return false; } }
