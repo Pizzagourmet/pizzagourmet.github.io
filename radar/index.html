@@ -564,7 +564,8 @@ function vistaCajero(){
   h+='<div class="kpis'+(conW?' k3':'')+'"><div class="kpi"><b>'+cop(tot(L,'Bancolombia'))+'</b><span>Bancolombia</span></div><div class="kpi"><b>'+cop(tot(L,'Nequi'))+'</b><span>Nequi</span></div>'+(conW?'<div class="kpi"><b>'+cop(tot(L,'Wompi'))+'</b><span>Wompi</span></div>':'')+'</div>'+porCajaHTML(L);
   h+='<button class="btn cierre" style="width:100%;margin-top:10px" onclick="revisarCierre()">🌙 Revisar mi cierre antes de cerrar caja</button>';
   h+='<div class="card" style="margin-top:12px">'+chips(L)+(f.length?f.map(function(p){return filaPago(p)}).join(''):'<div class="empty">Sin pagos para mostrar</div>')+'</div>';
-  h+='<div style="margin-top:12px">'+salidasHTML('Nequi')+nqCuadreHTML()+(A.modo==='admin'?salidasHTML('Bancolombia')+bcCuadreHTML():'')+'</div>';   /* 30 nov 2026: también en el celular */
+  var fB=S.filtro==='banco', fN=S.filtro==='nequi', fT=!fB&&!fN&&S.filtro!=='wompi';   /* 30 nov 2026 (Aníbal): los cuadros siguen al filtro elegido */
+  h+='<div style="margin-top:12px">'+((fN||fT)?salidasHTML('Nequi')+nqCuadreHTML():'')+((fB||fT)&&A.modo==='admin'?salidasHTML('Bancolombia')+bcCuadreHTML():'')+'</div>';   /* 30 nov 2026: también en el celular */
   h+='<p class="leyenda">✅ con orden · ❌ sin orden en el sistema · ⏳ esperando orden · ⚠️ pagó distinto · 🔎 en el sistema sin pago · Cambia la fecha arriba para ver otro día. Hoy se actualiza solo cada 2 segundos.</p>';
   return h;
 }
