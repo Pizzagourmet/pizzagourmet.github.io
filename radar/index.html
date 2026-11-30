@@ -163,7 +163,7 @@ h2{font:700 17px 'Baloo 2','Poppins',sans-serif;margin:2px 0 8px}
 .vsedes{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg,#fff)}.vsel{flex:0 0 auto;border:2px solid var(--line,#ddd);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px 'Poppins',sans-serif;cursor:pointer;color:#222}.vsel.on{background:#111;color:#ffc61a;border-color:#111}
 @media(max-width:999px){html,body{overflow-x:hidden}#app{max-width:100vw}.vsedes{margin:0 -4px;padding-left:4px;padding-right:4px}}/* 23 nov 2026: el texto «en vivo hace X s» va en su propia línea con espacio fijo, para que el encabezado no brinque */.salud{flex-wrap:wrap}.sd{white-space:nowrap;flex:0 0 auto}#salT{white-space:nowrap}@media(max-width:999px){#salT{flex:1 1 100%;min-height:16px;margin-left:0}}.search input{min-width:0;width:100%;box-sizing:border-box}
 /* 24 nov 2026 (Aníbal): vista compacta en el computador, con el formato de la hoja anterior. En el celular sigue la de tarjetas. */
-.sal{margin:6px 0 12px;border:2px solid #c62828;border-radius:10px;overflow:hidden;background:#fff}.salh{background:#c62828;color:#fff;font-weight:800;padding:6px 10px;display:flex;justify-content:space-between}.salv{padding:8px 10px;color:#777;font-size:13px}.sal td b{color:#c62828}
+.sal{margin:6px 0 12px;border:2px solid #c62828;border-radius:10px;overflow:hidden;background:#fff}.salh{background:#c62828;color:#fff;font-weight:800;padding:6px 10px;display:flex;justify-content:space-between}.salv{padding:8px 10px;color:#777;font-size:13px}.sal td b{color:#c62828}.sal.cuadre td b{color:#000!important}.sal.cuadre td{color:#000}
 body.ancho .pgc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
 .pgp{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 0 var(--line)}
 .pgp .pt{display:flex;align-items:center;gap:10px;padding:5px 12px;background:#111;color:#ffc72c;font:700 18px/1.1 'Baloo 2','Poppins',sans-serif}
@@ -661,10 +661,10 @@ function bcCuadreHTML(){
   var c=S.data&&S.data.bccuadre, sd=S.data&&S.data.sede; if(!c)return '';
   var f=function(a,b,cl){return '<tr><td>'+a+'</td><td class="r"'+(cl?' style="color:'+cl+'"':'')+'><b>'+b+'</b></td></tr>'};
   var fh=function(t){var d=new Date(t);return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
-  var h='<div class="sal" style="border-color:#f9a825"><div class="salh" style="background:#f9a825;color:#000">🏦 CUADRE SALDO BANCOLOMBIA <button class="bmini" onclick="bcSaldo(\''+esc(sd)+'\')">✏️ Poner saldo real</button></div>';
+  var h='<div class="sal cuadre" style="border-color:#f9a825"><div class="salh" style="background:#f9a825;color:#000">🏦 CUADRE SALDO BANCOLOMBIA <button class="bmini" onclick="bcSaldo(\''+esc(sd)+'\')">✏️ Poner saldo real</button></div>';
   if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
   if(c.sinBase)return h+'<div class="salv">Toca <b>✏️ Poner saldo real</b> y escribe el saldo que ves hoy en la app del banco. Desde ahí el radar suma entradas y resta salidas solo.</div></div>';
-  h+='<table class="pgt">'+f('Saldo que pusiste ('+fh(c.anteriorT)+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')'+(c.otras?' · incluye Wompi/otros '+cop(c.otras):''),cop(c.entradas),'#2e7d32')+f('− Salidas ('+c.nSalidas+')',cop(c.salidas),'#c62828')+f('= Debería haber ahora',cop(c.esperado))+'</table>';
+  h+='<table class="pgt">'+f('Saldo que pusiste ('+fh(c.anteriorT)+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')'+(c.otras?' · incluye Wompi/otros '+cop(c.otras):''),cop(c.entradas))+f('− Salidas ('+c.nSalidas+')',cop(c.salidas))+f('= Debería haber ahora',cop(c.esperado))+'</table>';
   if(c.ult){var ok=Math.abs(c.ult.dif)<=1000;h+='<div class="salv">Última comparación ('+fh(c.ult.t)+'): debía haber '+cop(c.ult.esperado)+', pusiste '+cop(c.ult.real)+' → <b style="color:'+(ok?'#2e7d32':'#c62828')+'">'+(ok?'✅ cuadró':'⚠️ diferencia '+(c.ult.dif>0?'+':'-')+cop(Math.abs(c.ult.dif)))+'</b></div>'}
   return h+'</div>';
 }
@@ -688,12 +688,12 @@ function bcSaldo(sd){
 }
 function nqCuadreHTML(){
   var c=S.data&&S.data.nqcuadre; if(!c)return '';
-  var h='<div class="sal" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 CUADRE SALDO NEQUI'+(A.modo==='admin'&&S.data&&S.data.sede?' <button class="bmini" onclick="nqSaldo(\''+esc(S.data.sede)+'\')">✏️ Poner saldo real</button>':'')+'</div>';
+  var h='<div class="sal cuadre" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 CUADRE SALDO NEQUI'+(A.modo==='admin'&&S.data&&S.data.sede?' <button class="bmini" onclick="nqSaldo(\''+esc(S.data.sede)+'\')">✏️ Poner saldo real</button>':'')+'</div>';
   if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
   if(c.sinBase)return h+'<div class="salv">Falta el saldo de partida. Esta noche, al cierre, manden la captura del saldo Nequi y desde mañana sale el cuadre.'+(c.reportado!=null?' Saldo recibido hoy: <b>'+cop(c.reportado)+'</b>.':'')+'</div></div>';
   var f=function(a,b,cl){return '<tr><td>'+a+'</td><td class="r"'+(cl?' style="color:'+cl+'"':'')+'><b>'+b+'</b></td></tr>'};
   var fh=function(t){var d=new Date(t);return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
-  h+='<table class="pgt">'+f((c.manual?'Saldo que pusiste':'Saldo anterior')+' ('+(c.anteriorT?fh(c.anteriorT):esc(String(c.anteriorFecha||'').split('-').reverse().join('/')))+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')',cop(c.entradas),'#2e7d32')+f('− Salidas ('+c.nSalidas+')',cop(c.salidas),'#c62828')+f('= Debería haber',cop(c.esperado));
+  h+='<table class="pgt">'+f((c.manual?'Saldo que pusiste':'Saldo anterior')+' ('+(c.anteriorT?fh(c.anteriorT):esc(String(c.anteriorFecha||'').split('-').reverse().join('/')))+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')',cop(c.entradas))+f('− Salidas ('+c.nSalidas+')',cop(c.salidas))+f('= Debería haber',cop(c.esperado));
   if(c.reportado!=null){var ok=Math.abs(c.dif)<=1000;h+=f('Saldo que mandó la sede'+(c.capT?' ('+fh(c.capT)+')':''),cop(c.reportado))+f(ok?'✅ Cuadra':'⚠️ Diferencia',(c.dif>0?'+':'')+cop(c.dif).replace('$-','-$'),ok?'#2e7d32':'#c62828')}
   else h+='<tr><td colspan="2" style="color:#777">Falta el saldo de hoy (se manda al cierre).</td></tr>';
   return h+'</table></div>';
