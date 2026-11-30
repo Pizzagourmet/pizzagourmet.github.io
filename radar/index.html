@@ -657,6 +657,26 @@ function cuadraHTML(L,conW){
   h+='<tr><td><b>Total</b></td><td><b>'+cop(TL)+'</b></td><td><b>'+cop(TF)+'</b></td><td class="'+(TL-TF?'r':'g')+'"><b>'+difTxt(TL-TF)+'</b></td><td></td></tr>';
   return h+'</table></div>';
 }
+function bcCuadreHTML(){
+  var c=S.data&&S.data.bccuadre, sd=S.data&&S.data.sede; if(!c)return '';
+  var f=function(a,b,cl){return '<tr><td>'+a+'</td><td class="r"'+(cl?' style="color:'+cl+'"':'')+'><b>'+b+'</b></td></tr>'};
+  var fh=function(t){var d=new Date(t);return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
+  var h='<div class="sal" style="border-color:#f9a825"><div class="salh" style="background:#f9a825;color:#000">🏦 CUADRE SALDO BANCOLOMBIA <button class="bmini" onclick="bcSaldo(\''+esc(sd)+'\')">✏️ Poner saldo real</button></div>';
+  if(c.error)return h+'<div class="salv">No se pudo calcular ahora</div></div>';
+  if(c.sinBase)return h+'<div class="salv">Toca <b>✏️ Poner saldo real</b> y escribe el saldo que ves hoy en la app del banco. Desde ahí el radar suma entradas y resta salidas solo.</div></div>';
+  h+='<table class="pgt">'+f('Saldo que pusiste ('+fh(c.anteriorT)+')',cop(c.anterior))+f('+ Entradas ('+c.nEntradas+')'+(c.otras?' · incluye Wompi/otros '+cop(c.otras):''),cop(c.entradas),'#2e7d32')+f('− Salidas ('+c.nSalidas+')',cop(c.salidas),'#c62828')+f('= Debería haber ahora',cop(c.esperado))+'</table>';
+  if(c.ult){var ok=Math.abs(c.ult.dif)<=1000;h+='<div class="salv">Última comparación ('+fh(c.ult.t)+'): debía haber '+cop(c.ult.esperado)+', pusiste '+cop(c.ult.real)+' → <b style="color:'+(ok?'#2e7d32':'#c62828')+'">'+(ok?'✅ cuadró':'⚠️ diferencia '+(c.ult.dif>0?'+':'-')+cop(Math.abs(c.ult.dif)))+'</b></div>'}
+  return h+'</div>';
+}
+function bcSaldo(sd){
+  var v=prompt('Saldo real de Bancolombia que ves ahora en la app (solo números):');
+  if(v===null||!String(v).replace(/[^\d]/g,''))return;
+  msgAcc('⏳ Guardando saldo…');
+  fetch(WBASE+'/radar/bcsaldo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:S.pin,sede:sd,saldo:v})}).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok){msgAcc('❌ '+(j.error||'No se pudo'));return}
+    var u=j.ult;msgAcc(u?(Math.abs(u.dif)<=1000?'✅ Cuadra: debía haber '+cop(u.esperado):'⚠️ Diferencia '+(u.dif>0?'+':'-')+cop(Math.abs(u.dif))+' (debía haber '+cop(u.esperado)+')'):'✅ Saldo de partida guardado');cargar();
+  }).catch(function(){msgAcc('❌ Sin conexión')});
+}
 function nqCuadreHTML(){
   var c=S.data&&S.data.nqcuadre; if(!c)return '';
   var h='<div class="sal" style="border-color:#6a1b9a"><div class="salh" style="background:#6a1b9a">🧮 CUADRE SALDO NEQUI</div>';
@@ -682,7 +702,7 @@ function vistaCajeroAncha(){
   var h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar · '+esc(A.nombre)+'</h1><div class="sub">'+(d.existe?'Actualizado '+esc(d.actualizado||'—'):'Aún no hay pagos registrados')+' · '+S.fecha.replace(/-/g,'/')+'</div>'+saludHTML(L,A.sede)+'</div>'+tickHTML(L)+'<button class="btn cierre" onclick="revisarCierre()">🌙 Revisar cierre</button></header>';
   h+='<div class="anchoTop"><div class="card"><h2>'+(ayer?'¿Llegó el pago este día?':'¿Ya llegó el pago?')+'</h2><div class="search"><input id="q" inputmode="search" placeholder="Valor (ej. 40800) o nombre" value="'+esc(S.q)+'" oninput="onQ(this.value)"></div><div id="res">'+buscar(L,S.q)+'</div></div>';
   h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';cargar()}"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div></div>'+bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
-  h+='<div class="pgc"><div>'+panelCompacto('BANCOLOMBIA','B','Bancolombia',por('Bancolombia'),true)+(A.modo==='admin'?salidasHTML('Bancolombia'):'')+'</div><div>'+panelCompacto('NEQUI','N','Nequi',por('Nequi'),false)+salidasHTML('Nequi')+nqCuadreHTML()+(conW?panelCompacto('WOMPI','W','Wompi',por('Wompi'),false):'')+cuadraHTML(L,conW)+'</div></div>';
+  h+='<div class="pgc"><div>'+panelCompacto('BANCOLOMBIA','B','Bancolombia',por('Bancolombia'),true)+(A.modo==='admin'?salidasHTML('Bancolombia')+bcCuadreHTML():'')+'</div><div>'+panelCompacto('NEQUI','N','Nequi',por('Nequi'),false)+salidasHTML('Nequi')+nqCuadreHTML()+(conW?panelCompacto('WOMPI','W','Wompi',por('Wompi'),false):'')+cuadraHTML(L,conW)+'</div></div>';
   h+='<p class="leyenda">Los pagos con problema salen de primeros. Toca un pago para ver el detalle. Hoy se actualiza solo cada 2 segundos.</p>';
   return h;
 }
