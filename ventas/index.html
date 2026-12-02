@@ -114,6 +114,11 @@
   .sm-k .sm-par div{background:none;border-radius:0;padding:10px 6px;min-width:0;text-align:center}
   .sm-k .sm-par div+div{border-left:1px solid #262626}
   .sm-k .sm-par span{white-space:nowrap}
+  .sm-k .sm-tri{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;padding:0}
+  .sm-k .sm-tri>div{padding:9px 8px;min-width:0}
+  .sm-k .sm-tri span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sm-k .sm-tri b{font-size:14px;white-space:nowrap}
+  .sm-k .sm-tri small{white-space:nowrap}
   .sm-h{color:var(--oro-t);font-size:16px;font-weight:800;margin:2px 0}
   .sm-i{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--linea);gap:10px}
   .sm-i:last-of-type{border:0}
@@ -699,9 +704,9 @@
   function tieneClaveCuadres(){ try { return !!localStorage.getItem('pg_k_cuadres'); } catch (e) { return false; } }
   function cajaJose(){
     cargarJose();
-    var cuerpo = JOSE ? '<b style="color:var(--efectivo)">'+$(JOSE.saldo)+'</b>'+(JOSE.fecha?'<small style="display:block;font-size:11px;color:var(--suave);margin-top:2px">Último movimiento '+esc(JOSE.fecha)+'</small>':'')
+    var cuerpo = JOSE ? '<b style="color:var(--efectivo)">'+$(JOSE.saldo)+'</b>'+(JOSE.fecha?'<small style="display:block;font-size:10.5px;color:var(--suave);margin-top:2px">Últ. mov. '+esc(JOSE.fecha)+'</small>':'')
                       : '<b style="color:var(--suave);font-size:14px">'+(tieneClaveCuadres()?'Cargando…':'Abre Cuadres una vez para verlo')+'</b>';
-    return '<div id="caja-jose" style="grid-column:1/-1;border:1px solid rgba(240,185,11,.35)"><span>💵 Efectivo de José</span>'+cuerpo+'</div>';
+    return '<div id="caja-jose" style="border:1px solid rgba(240,185,11,.35)"><span>💵 José</span>'+cuerpo+'</div>';
   }
 
   function indsDe(T){ return T.h.filter(function(x){ return x.indexOf('ESTADO ')===0 && T.h.indexOf('% REAL '+x.replace('ESTADO ',''))>=0; }).map(function(x){ return x.replace('ESTADO ',''); }); }
@@ -723,9 +728,12 @@
        + '<div class="sm-par"><div><span>Margen bruto</span><b>'+esc(D(T,f,'MARGEN BRUTO'))+'</b></div>'
        + '<div><span>Margen neto</span><b>'+esc(D(T,f,'MARGEN NETO'))+'</b></div>'
        + '<div><span>% de gastos</span><b>'+esc(D(T,f,'% GASTOS'))+'</b></div></div>'
-       + '<div><span>Efectivo neto</span><b>'+$(V(T,f,'EFECTIVO NETO'))+'</b></div>'
-       + '<div><span>Gastos personales</span><b>'+$(V(T,f,'GASTOS PERSONALES'))+'</b></div>'
-       + (/MONTER/.test(sinTildeJ(D(T,f,'SEDE'))) ? cajaJose() : '')
+       + (function(){
+           var mon = /MONTER/.test(sinTildeJ(D(T,f,'SEDE')));
+           var x = '<div><span>Efectivo neto</span><b>'+$(V(T,f,'EFECTIVO NETO'))+'</b></div>'
+                 + '<div><span>'+(mon?'Gastos pers.':'Gastos personales')+'</span><b>'+$(V(T,f,'GASTOS PERSONALES'))+'</b></div>';
+           return mon ? '<div class="sm-tri">'+x+cajaJose()+'</div>' : x;
+         })()
        + '</div><div class="sm-h">Indicadores</div><div class="sm-grid">';
     inds.forEach(function(k){
       var real = D(T,f,'% REAL '+k), obj = D(T,f,'% OBJETIVO '+k), est = String(D(T,f,'ESTADO '+k)), monto = V(T,f,k);
