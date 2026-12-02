@@ -152,6 +152,16 @@
   .sm-i .flecha{display:inline-block;color:var(--suave);font-size:12px;margin-left:6px;transition:transform .2s}
   .sm-i.abierto .flecha{transform:rotate(180deg)}
   .sm-det{background:#141414;border-radius:12px;padding:10px 12px;margin:2px 0 8px;font-size:13px;color:#cccccc}
+  /* indicadores compactos: cuadrícula de 2 columnas */
+  .sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .sm-grid .sm-i{display:block;border:0;border-radius:10px;padding:7px 9px;min-width:0}
+  .sm-grid .sm-i .tp{display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .sm-grid .sm-i .n{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sm-grid .sm-i .mt{display:inline;background:none;padding:0;margin:0;font-size:10.5px;color:inherit;opacity:.8}
+  .sm-grid .sm-i .p{font-weight:800;font-size:17px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+  .sm-grid .sm-i .a{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:4px}
+  .sm-grid .sm-i.abierto{outline:1px solid var(--oro-t)}
+  .sm-grid .sm-det{grid-column:1/-1;margin:0}
   .sm-det .cf{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
   .sm-det .cf span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sm-det .cf span:last-child{white-space:nowrap}
@@ -716,18 +726,19 @@
        + '<div><span>Efectivo neto</span><b>'+$(V(T,f,'EFECTIVO NETO'))+'</b></div>'
        + '<div><span>Gastos personales</span><b>'+$(V(T,f,'GASTOS PERSONALES'))+'</b></div>'
        + (/MONTER/.test(sinTildeJ(D(T,f,'SEDE'))) ? cajaJose() : '')
-       + '</div><div class="sm-h">Indicadores</div>';
+       + '</div><div class="sm-h">Indicadores</div><div class="sm-grid">';
     inds.forEach(function(k){
       var real = D(T,f,'% REAL '+k), obj = D(T,f,'% OBJETIVO '+k), est = String(D(T,f,'ESTADO '+k)), monto = V(T,f,k);
       var ok = est.indexOf('✓')>=0, cero = !monto;
       var cls = cero ? 'sm-b0' : (ok ? 'sm-bok' : 'sm-brv');
       var sedeId = String(D(T,f,'SEDE')||'').trim();
       var extra = k==='UTILIDAD OPERATIVA' ? ','+(V(T,f,'TOTAL GASTOS OPERATIVOS')+monto)+','+V(T,f,'TOTAL GASTOS OPERATIVOS') : '';
-      h += '<div class="sm-i'+(cero?'':' tap')+'"'+(cero?'':' onclick="abrirDet(this,\''+esc(sedeId)+'\',\''+k+'\''+extra+')"')+'><div><span class="n">'+esc(nombreInd(k))+(cero?'':'<span class="flecha">▾</span>')+'</span><span class="mt">meta '+esc(metaCorta(obj))+'</span></div>'
-         + '<div class="sm-box '+cls+'"><div class="p">'+esc(real==='-'||!real?'0%':real)+' '+(ok?'✓':'⚠')+'</div>'
-         + '<div class="a">'+(cero?'sin gasto':$(monto))+'</div></div></div>';
+      h += '<div class="sm-i '+cls+(cero?'':' tap')+'"'+(cero?'':' onclick="abrirDet(this,\''+esc(sedeId)+'\',\''+k+'\''+extra+')"')+'>'
+         + '<div class="tp"><span class="n">'+esc(nombreInd(k))+'</span>'+(cero?'':'<span class="flecha">▾</span>')+'</div>'
+         + '<div class="p">'+esc(real==='-'||!real?'0%':real)+' '+(ok?'✓':'⚠')+'</div>'
+         + '<div class="a"><span>'+(cero?'sin gasto':$(monto))+'</span><span class="mt">meta '+esc(metaCorta(obj))+'</span></div></div>';
     });
-    h += '<div class="sm-pie">Actualizado '+esc(D(T,f,'ÚLTIMA ACTUALIZACIÓN'))+'</div>';
+    h += '</div><div class="sm-pie">Actualizado '+esc(D(T,f,'ÚLTIMA ACTUALIZACIÓN'))+'</div>';
     var link = String(D(T,f,'LINK LIBRO')||'').trim();
     if (/^https:\/\/docs\.google\.com\//.test(link)){
       h += '<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px">📗 Abrir libro de '+esc(n)+'</a>';
