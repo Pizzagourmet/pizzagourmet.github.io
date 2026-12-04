@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Granja de bots · Pizza Gourmet</title>
+<style>
+  :root{--oro:#F5C518;--bg:#0b0b0d;--panel:#16161a;--txt:#eee;--suave:#9a9aa3;--verde:#2ecc71;--azul:#3b8bff;--rojo:#ff4d4d;--gris:#7c7c86}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  #escena{position:fixed;inset:0}
+  header{position:fixed;top:0;left:0;right:0;padding:10px 14px;display:flex;align-items:center;gap:10px;background:linear-gradient(#0b0b0dee,#0b0b0d00);pointer-events:none;z-index:5}
+  header h1{margin:0;font-size:17px;color:var(--oro);font-weight:800}
+  header .sub{font-size:12px;color:var(--suave)}
+  #cont{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;pointer-events:auto}
+  .chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;background:#1d1d22;border:1px solid #2a2a31;white-space:nowrap;cursor:pointer}
+  .chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+  .chip.on{outline:2px solid var(--oro)}
+  #ficha{position:fixed;left:12px;right:12px;bottom:12px;max-width:430px;margin:auto;background:var(--panel);border:1px solid #2a2a31;border-radius:16px;padding:14px 16px;display:none;z-index:6;box-shadow:0 10px 40px #000a}
+  #ficha h2{margin:0 0 2px;font-size:17px}
+  #ficha .area{font-size:12px;color:var(--suave);margin-bottom:8px}
+  #ficha .fila{display:flex;gap:8px;font-size:14px;margin:5px 0}
+  #ficha .fila b{min-width:92px;color:var(--suave);font-weight:600}
+  #ficha .est{display:inline-block;font-weight:800;padding:3px 10px;border-radius:12px;font-size:13px;margin-bottom:6px}
+  #ficha .x{position:absolute;top:8px;right:12px;font-size:22px;color:var(--suave);cursor:pointer}
+  #lista{position:fixed;top:54px;right:10px;width:300px;max-height:calc(100% - 70px);overflow:auto;background:#16161ae6;border:1px solid #2a2a31;border-radius:14px;padding:8px;display:none;z-index:6}
+  #lista .it{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #222;cursor:pointer;font-size:13px}
+  #lista .it i{width:10px;height:10px;border-radius:50%;flex:none}
+  #lista .it small{color:var(--suave);display:block;font-size:11px}
+  #pie{position:fixed;left:12px;bottom:10px;font-size:11px;color:var(--suave);z-index:4}
+  #login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:20}
+  #login div{background:var(--panel);padding:24px;border-radius:16px;width:300px;text-align:center}
+  #login input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0d0d10;color:#fff;font-size:16px;margin:12px 0}
+  #login button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--oro);font-weight:800;font-size:15px}
+  .etq{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:700;color:#fff;background:#000b;padding:2px 6px;border-radius:8px;white-space:nowrap;pointer-events:none}
+  .etqArea{position:absolute;transform:translate(-50%,-50%);font-size:15px;font-weight:900;color:var(--oro);letter-spacing:.5px;text-transform:uppercase;pointer-events:none;text-shadow:0 2px 6px #000}
+  @media (max-width:600px){ #lista{left:10px;right:10px;width:auto} header h1{font-size:15px} }
+</style>
+</head>
+<body>
+<div id="login"><div>
+  <div style="font-size:34px">🍕🤖</div>
+  <h3 style="margin:6px 0;color:var(--oro)">Granja de bots</h3>
+  <div style="color:var(--suave);font-size:13px">Pizza Gourmet · solo la familia</div>
+  <input id="clave" type="password" placeholder="Clave" autocomplete="current-password">
+  <button id="entrar">Entrar</button>
+  <div id="lerr" style="color:var(--rojo);font-size:12px;margin-top:8px"></div>
+</div></div>
+
+<div id="escena"></div>
+<div id="etqs"></div>
+<header>
+  <div><h1>🍕 Granja de bots</h1><div class="sub" id="sub">Pizza Gourmet</div><div class="sub">Acerca con dos dedos para ver nombres · toca una persona</div></div>
+  <div id="cont"></div>
+</header>
+<div id="lista"></div>
+<div id="ficha"><span class="x" id="fx">×</span><div id="fbody"></div></div>
+<div id="pie"></div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ====== LOS BOTS (3 dic 2026) ======
+   tipo: "continuo" = corre todo el tiempo (cada 1-5 min) · "diario" = a una hora fija (hh:mm Colombia) · "semanal"/"mensual" · "evento" = cuando pasa algo
+   id = la llave con la que reporta en la tabla granja (D1) */
+const AREAS = [
+  { id:"clientes", nombre:"Clientes", color:0xF5C518 },
+  { id:"domicilios", nombre:"Domicilios", color:0xff8a3d },
+  { id:"caja", nombre:"Caja y plata", color:0x2ecc71 },
+  { id:"equipo", nombre:"Equipo", color:0x3b8bff },
+  { id:"admin", nombre:"Administración", color:0xb07cff },
+];
+const BOTS = [
+  // ---- Clientes (worker pizzerito) ----
+  { id:"pizzerito_clientes", n:"Pizzerito clientes", a:"clientes", q:"Atiende el WhatsApp de las 4 sedes: toma pedidos, responde dudas, manda medios de pago.", c:"Siempre (cuando escribe un cliente)", d:"Cloudflare · pizzerito", tipo:"evento" },
+  { id:"portero", n:"Portero", a:"clientes", q:"Contesta saludos y pide el menú sin gastar Claude (Workers AI).", c:"Siempre", d:"Cloudflare · pizzerito", tipo:"evento" },
+  { id:"cola_ola", n:"Pedidos a OlaClick", a:"clientes", q:"Sube a OlaClick los pedidos que confirma Pizzerito (cola con reintentos).", c:"Cada minuto", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"no_entro", n:"Vigía «no entró a la caja»", a:"clientes", q:"Avisa a la sede si un pedido confirmado no aparece en la caja de Odoo.", c:"Cada 2 min con sedes abiertas", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"confirm_pend", n:"Recordador de confirmación", a:"clientes", q:"Pedido armado sin «Sí, confirmo»: recordatorios a los 3 y 10 min y aviso a la sede a los 20.", c:"Cada minuto", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"repetidos", n:"Detector de repetidos", a:"clientes", q:"Pregunta si un segundo pedido es adicional o reemplaza al primero.", c:"Cada minuto", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"fact_verif", n:"Revisor de facturas", a:"clientes", q:"Comprueba que la factura electrónica salió a nombre del cliente que la pidió.", c:"Cada 3 min", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"fact_pend", n:"Factura de compra anterior", a:"clientes", q:"Hace y manda la factura de una compra pasada cuando el cliente la pide.", c:"Cada 3 min", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"notas", n:"Comandas de nota", a:"clientes", q:"Imprime en la caja las notas que el cliente manda después de pedir.", c:"Cuando llega una nota", d:"Cloudflare · pizzerito", tipo:"evento" },
+  { id:"programados", n:"Pedidos programados", a:"clientes", q:"Imprime el día de entrega los pedidos programados para otro día.", c:"Cada minuto", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"micro", n:"Micro pizzas", a:"clientes", q:"Inscribe la tarjeta de micro pizzas en pedidos de $40.000 o más.", c:"Con cada pedido", d:"Cloudflare · pizzerito", tipo:"evento" },
+  { id:"tarjeta_regalo", n:"Tarjeta regalo Navidad", a:"clientes", q:"Crea la tarjeta en Odoo y manda la imagen cuando se confirma el pago.", c:"Cada 2 min", d:"Cloudflare · ambos", tipo:"continuo" },
+  { id:"menu_check", n:"Revisor del menú", a:"clientes", q:"Revisa cada mañana que el menú de OlaClick esté bien en las 4 sedes.", c:"9:05 am", d:"Cloudflare · pizzerito", tipo:"diario", h:"09:05" },
+  // ---- Domicilios ----
+  { id:"midomi", n:"Midomi", a:"domicilios", q:"App de los domiciliarios: asigna, «Salió», «Entregado», cobros y liquidación.", c:"Siempre", d:"Cloudflare · pizzerito", tipo:"evento" },
+  { id:"riders", n:"Aviso al domiciliario", a:"domicilios", q:"Le avisa al domiciliario cuando le asignan un pedido.", c:"Cada minuto con sedes abiertas", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"en_camino", n:"«Va en camino»", a:"domicilios", q:"Le manda al cliente el «va en camino» y el «ya llegué» desde el WhatsApp de la sede.", c:"Cada minuto", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"entregado", n:"Marcador de entregados", a:"domicilios", q:"Marca ENTREGADO en OlaClick 1 hora después de «Salió».", c:"Cada 4 min", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"cerrar_ola", n:"Cierre de OlaClick", a:"domicilios", q:"Deja cerrados todos los pedidos de OlaClick después del cierre.", c:"Cada 5 min en la noche", d:"Cloudflare · pizzerito", tipo:"continuo" },
+  { id:"etiquetas", n:"Etiquetas Xprinter", a:"domicilios", q:"Imprime las etiquetas 50x50 de domicilio en Ortíz y Turbo.", c:"Con cada domicilio", d:"Cloudflare · etiquetas-pg", tipo:"evento" },
+  // ---- Caja y plata (worker pizzerito-equipo) ----
+  { id:"radar", n:"Radar de pagos", a:"caja", q:"Junta en una pantalla los pagos de Bancolombia, Nequi y Wompi y los cruza con las órdenes.", c:"Cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"bancolombia", n:"Lector Bancolombia", a:"caja", q:"Lee los correos de Bancolombia de las 4 cuentas y los pasa al radar.", c:"Cuando llega un correo", d:"Gmail → radar@", tipo:"evento" },
+  { id:"nequi_md", n:"Nequi (MacroDroid)", a:"caja", q:"Los celulares de las sedes mandan cada Nequi recibido al radar.", c:"Cuando entra un Nequi", d:"Celulares de las sedes", tipo:"evento" },
+  { id:"wompi", n:"Lector Wompi", a:"caja", q:"Recibe los pagos Wompi (correo y aviso directo).", c:"Cuando entra un pago", d:"Cloudflare · pizzerito-equipo", tipo:"evento" },
+  { id:"nequi_cruce", n:"Auto-cruce Nequi", a:"caja", q:"Junta solo cada Nequi del celular con su orden de Odoo.", c:"Cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"nequi_cuadre", n:"Cuadre del Nequi", a:"caja", q:"Pide la captura del saldo Nequi en la noche y cuadra cada sede.", c:"9:30 pm – 11:50 pm", d:"Cloudflare · pizzerito-equipo", tipo:"diario", h:"21:30" },
+  { id:"reembolsos", n:"Guardián de reembolsos", a:"caja", q:"Cambia la clave de reembolso a las 4 am y avisa de cada reembolso hecho.", c:"4:00 am y cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"gastos_dup", n:"Gastos duplicados", a:"caja", q:"Quita los gastos subidos dos veces en el cierre.", c:"Cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"cajas_app", n:"Cajas sin subir a la app", a:"caja", q:"Avisa si una caja cerrada no quedó en la app familiar.", c:"9:06 am", d:"Tarea programada de Claude", tipo:"diario", h:"09:06" },
+  { id:"cuadres_general", n:"Cuadres al libro General", a:"caja", q:"Pasa los cuadres que falten al libro Pizza Gourmet General.", c:"9:12 am", d:"Tarea programada de Claude", tipo:"diario", h:"09:12" },
+  { id:"recibos", n:"Recibos EPM y servicios", a:"caja", q:"Lee los recibos del correo, los guarda en Drive y avisa los que vencen.", c:"9:07 am", d:"Tarea programada de Claude", tipo:"diario", h:"09:07" },
+  // ---- Equipo ----
+  { id:"iasistente", n:"Pizzerito IAsistente", a:"equipo", q:"Asistente del equipo y la familia por WhatsApp: cuadres, Odoo, radar, RR. HH., facturas.", c:"Siempre", d:"Cloudflare · pizzerito-equipo", tipo:"evento" },
+  { id:"asistencia", n:"Asistencia", a:"equipo", q:"Marcas con huella + Wi-Fi, cierre del día y descansos.", c:"Cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"estirado", n:"Lista de estirado", a:"equipo", q:"Manda a cada sede cuántas pizzas estirar por tamaño.", c:"En la mañana", d:"Cloudflare · pizzerito-equipo", tipo:"diario", h:"10:00" },
+  { id:"vitrina", n:"Video de vitrina y cierre", a:"equipo", q:"Pide y registra el video de la vitrina y el checklist del cierre.", c:"Apertura y cierre", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"rrhh", n:"Recursos Humanos", a:"equipo", q:"Pide documentos que faltan, novedades de nómina y hojas de vida.", c:"Cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"recordatorios", n:"Recordatorios", a:"equipo", q:"Manda los recordatorios programados a sedes y familia.", c:"Cada 2 min", d:"Cloudflare · pizzerito-equipo", tipo:"continuo" },
+  { id:"puntualidad", n:"Puntualidad Montería", a:"equipo", q:"Reporte diario de quién llegó a tiempo en Montería.", c:"9:23 am", d:"Tarea programada de Claude", tipo:"diario", h:"09:23" },
+  // ---- Administración ----
+  { id:"respaldo", n:"Respaldo diario", a:"admin", q:"Guarda el código, la memoria y el radar de los Pizzeritos (14 días).", c:"7:52 am", d:"Tarea programada de Claude", tipo:"diario", h:"07:52" },
+  { id:"respaldo_pc", n:"Respaldo al ThinkPad", a:"admin", q:"Baja la copia del respaldo al computador.", c:"8:13 am", d:"Tarea programada · tu computador", tipo:"diario", h:"08:13" },
+  { id:"mapeo", n:"Revisor del mapeo", a:"admin", q:"Revisa que todo producto de OlaClick llegue a la caja de Odoo.", c:"9:10 am", d:"Tarea programada de Claude", tipo:"diario", h:"09:10" },
+  { id:"revision_pizzerito", n:"Revisión diaria Pizzerito", a:"admin", q:"Lee los chats del día anterior y corrige barrios, reglas y números.", c:"10:40 am", d:"Tarea programada de Claude", tipo:"diario", h:"10:40" },
+  { id:"sync_noche", n:"Sincronización nocturna", a:"admin", q:"Anota los cambios del día de los dos Pizzeritos y revisa contradicciones.", c:"10:45 pm", d:"Tarea programada de Claude", tipo:"diario", h:"22:45" },
+  { id:"mant_iasistente", n:"Mantenimiento IAsistente", a:"admin", q:"Revisa gasto, limpia memoria y propone recortes.", c:"Lunes 9:37 am", d:"Tarea programada de Claude", tipo:"semanal", h:"09:37" },
+  { id:"mant_pizzerito", n:"Mantenimiento Pizzerito", a:"admin", q:"Limpieza mensual de reglas y medición del gasto.", c:"Día 1, 9:23 am", d:"Tarea programada de Claude", tipo:"mensual", h:"09:23" },
+  { id:"gasto_ia", n:"Contador de gasto IA", a:"admin", q:"Suma cada día el uso de Claude de los dos Pizzeritos.", c:"Con cada respuesta", d:"Cloudflare · ambos", tipo:"evento" },
+];
+
+const COL = { trabajando:"#2ecc71", guardia:"#3b8bff", fallo:"#ff4d4d", espera:"#7c7c86" };
+const NOMEST = { trabajando:"Trabajando", guardia:"De guardia", fallo:"Falló", espera:"Esperando su turno" };
+const API = "https://pizzerito-equipo.soyanibaldiaz.workers.dev/granja/datos";
+let CLAVE = "", VIVO = {}, filtro = null;
+
+function hoyBog(){ const d = new Date(Date.now() - 5*3600e3); return { h:d.getUTCHours(), m:d.getUTCMinutes() }; }
+function abiertas(){ const {h,m} = hoyBog(), x = h*60+m; return x >= 11*60+30 && x <= 23*60+30; }
+function estado(b){
+  const v = VIVO[b.id];
+  if (v && v.ok === 0 && Date.now() - v.t < 26*3600e3) return "fallo";
+  if (v && Date.now() - v.t < 10*60e3) return "trabajando";
+  if (b.tipo === "continuo") return abiertas() || /noche|siempre|4:00/i.test(b.c) ? "trabajando" : "guardia";
+  if (b.tipo === "evento") return abiertas() ? "trabajando" : "guardia";
+  if (b.h){ const {h,m} = hoyBog(), [hh,mm] = b.h.split(":").map(Number), x = h*60+m, y = hh*60+mm; if (x >= y && x < y+12) return "trabajando"; }
+  return "espera";
+}
+function hace(t){ const s = (Date.now()-t)/1000; if (s<90) return "hace un momento"; if (s<3600) return "hace "+Math.round(s/60)+" min"; if (s<86400) return "hace "+Math.round(s/3600)+" h"; return "hace "+Math.round(s/86400)+" días"; }
+const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ====== 3D ====== */
+const cont = document.getElementById("escena");
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+cont.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0b0d);
+scene.fog = new THREE.Fog(0x0b0b0d, 60, 120);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.45; controls.minDistance = 12; controls.maxDistance = 90;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 0.9));
+const sol = new THREE.DirectionalLight(0xffffff, 1.1); sol.position.set(20,40,15); sol.castShadow = true;
+sol.shadow.mapSize.set(2048,2048); Object.assign(sol.shadow.camera, { left:-50, right:50, top:50, bottom:-50 }); scene.add(sol);
+
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({ color:0x15151a, roughness:1 }));
+piso.rotation.x = -Math.PI/2; piso.receiveShadow = true; scene.add(piso);
+
+const personas = [], etiquetas = [], etqAreas = [];
+const capaEtq = document.getElementById("etqs");
+const matEsc = new THREE.MeshStandardMaterial({ color:0x6b4a2b, roughness:.7 });
+const matPantalla = new THREE.MeshStandardMaterial({ color:0x111111, emissive:0x223344, emissiveIntensity:.6 });
+const geoCuerpo = new THREE.CapsuleGeometry(0.42, 0.7, 4, 10), geoCabeza = new THREE.SphereGeometry(0.34, 16, 12);
+
+// distribución: las 5 áreas en una cuadrícula
+const VERT = innerWidth < innerHeight;
+const POS = VERT ? { clientes:[0,-30], domicilios:[0,-15], caja:[0,-1], equipo:[0,14], admin:[0,28] }
+                 : { clientes:[-15,-9], domicilios:[15,-9], caja:[-15,11], equipo:[15,11], admin:[0,1] };
+AREAS.forEach(ar => {
+  const lista = BOTS.filter(b => b.a === ar.id), cols = Math.ceil(Math.sqrt(lista.length*1.4)), filas = Math.ceil(lista.length/cols);
+  const [cx, cz] = POS[ar.id], w = cols*3.2 + 2, h = filas*3.4 + 2;
+  const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color:ar.color, transparent:true, opacity:.13 }));
+  alfombra.rotation.x = -Math.PI/2; alfombra.position.set(cx, 0.01, cz); alfombra.receiveShadow = true; scene.add(alfombra);
+  const borde = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.02, h)), new THREE.LineBasicMaterial({ color:ar.color }));
+  borde.position.set(cx, 0.02, cz); scene.add(borde);
+  const ea = document.createElement("div"); ea.className = "etqArea"; ea.textContent = ar.nombre; capaEtq.appendChild(ea);
+  etqAreas.push({ el:ea, pos:new THREE.Vector3(cx, 0.1, cz - h/2 - 0.8) });
+  lista.forEach((b, i) => {
+    const x = cx - (cols-1)*1.6 + (i % cols)*3.2, z = cz - (filas-1)*1.7 + Math.floor(i/cols)*3.4;
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    const mesa = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 1.1), matEsc); mesa.position.set(0, 0.95, -0.75); mesa.castShadow = true; g.add(mesa);
+    for (const dx of [-1, 1]) { const pata = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.9), matEsc); pata.position.set(dx*1.0, 0.47, -0.75); g.add(pata); }
+    const pant = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.06), matPantalla.clone()); pant.position.set(0, 1.35, -1.05); g.add(pant);
+    const silla = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 14), new THREE.MeshStandardMaterial({ color:0x222228 })); silla.position.set(0, 0.55, 0.15); g.add(silla);
+    const mat = new THREE.MeshStandardMaterial({ color:0x7c7c86, roughness:.5 });
+    const cuerpo = new THREE.Mesh(geoCuerpo, mat); cuerpo.position.set(0, 1.25, 0.15); cuerpo.castShadow = true; g.add(cuerpo);
+    const cabeza = new THREE.Mesh(geoCabeza, new THREE.MeshStandardMaterial({ color:0xf1c9a0 })); cabeza.position.set(0, 2.05, 0.15); cabeza.castShadow = true; g.add(cabeza);
+    const aro = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 32), new THREE.MeshBasicMaterial({ color:0x7c7c86, transparent:true, opacity:.85, side:THREE.DoubleSide }));
+    aro.rotation.x = -Math.PI/2; aro.position.set(0, 0.03, 0.15); g.add(aro);
+    g.rotation.y = Math.PI; scene.add(g);
+    [cuerpo, cabeza, mesa, pant].forEach(m => m.userData.bot = b);
+    personas.push({ b, g, cuerpo, aro, pant, fase:Math.random()*6 });
+    const e = document.createElement("div"); e.className = "etq"; e.textContent = b.n; capaEtq.appendChild(e);
+    etiquetas.push({ el:e, pos:new THREE.Vector3(x, 2.75, z) });
+  });
+});
+if (VERT) { camera.position.set(0, 34, 26); controls.target.set(0, 0, -16); } else { camera.position.set(0, 32, 30); controls.target.set(0, 0, 1); }
+
+function pintar(){
+  const cuenta = { trabajando:0, guardia:0, fallo:0, espera:0 };
+  personas.forEach(p => {
+    const e = estado(p.b); p.e = e; cuenta[e]++;
+    const c = new THREE.Color(COL[e]);
+    p.cuerpo.material.color.copy(c); p.aro.material.color.copy(c);
+    p.pant.material.emissive.copy(e === "trabajando" ? new THREE.Color(0x2ecc71) : e === "fallo" ? new THREE.Color(0xff4d4d) : new THREE.Color(0x223344));
+    const vis = !filtro || filtro === e; p.g.visible = vis;
+  });
+  document.getElementById("cont").innerHTML = Object.keys(cuenta).map(k => `<span class="chip ${filtro===k?'on':''}" data-f="${k}"><i style="background:${COL[k]}"></i>${cuenta[k]} ${NOMEST[k].toLowerCase()}</span>`).join("") + `<span class="chip" data-f="lista">☰ Lista</span>`;
+  document.getElementById("sub").textContent = BOTS.length + " bots · " + new Date().toLocaleTimeString("es-CO", { hour:"numeric", minute:"2-digit", timeZone:"America/Bogota" }) + (Object.keys(VIVO).length ? " · en vivo" : " · por horario");
+  if (document.getElementById("lista").style.display === "block") verLista();
+}
+function verLista(){
+  const L = personas.slice().sort((a,b) => ["fallo","trabajando","guardia","espera"].indexOf(a.e) - ["fallo","trabajando","guardia","espera"].indexOf(b.e));
+  const el = document.getElementById("lista"); el.style.display = "block";
+  el.innerHTML = L.filter(p => !filtro || p.e === filtro).map(p => `<div class="it" data-id="${p.b.id}"><i style="background:${COL[p.e]}"></i><div>${esc(p.b.n)}<small>${esc(AREAS.find(a=>a.id===p.b.a).nombre)} · ${esc(p.b.c)}</small></div></div>`).join("");
+}
+function ficha(b){
+  const p = personas.find(x => x.b === b), v = VIVO[b.id], e = p.e;
+  document.getElementById("fbody").innerHTML = `<h2>${esc(b.n)}</h2><div class="area">${esc(AREAS.find(a=>a.id===b.a).nombre)}</div>
+    <span class="est" style="background:${COL[e]}22;color:${COL[e]}">● ${NOMEST[e]}</span>
+    <div class="fila"><b>Qué hace</b><span>${esc(b.q)}</span></div>
+    <div class="fila"><b>Cuándo</b><span>${esc(b.c)}</span></div>
+    <div class="fila"><b>Dónde vive</b><span>${esc(b.d)}</span></div>
+    <div class="fila"><b>Última vez</b><span>${v ? (v.ok ? "✅ Bien" : "❌ Falló") + " · " + hace(v.t) + (v.det ? " · " + esc(v.det) : "") : "Todavía no reporta (se conecta esta noche)"}</span></div>`;
+  document.getElementById("ficha").style.display = "block";
+}
+document.getElementById("fx").onclick = () => document.getElementById("ficha").style.display = "none";
+document.getElementById("cont").addEventListener("click", ev => {
+  const f = ev.target.closest(".chip")?.dataset.f; if (!f) return;
+  if (f === "lista") { const l = document.getElementById("lista"); if (l.style.display === "block") l.style.display = "none"; else verLista(); return; }
+  filtro = filtro === f ? null : f; pintar();
+});
+document.getElementById("lista").addEventListener("click", ev => { const id = ev.target.closest(".it")?.dataset.id; if (id) ficha(BOTS.find(b => b.id === id)); });
+
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let bajo = null;
+renderer.domElement.addEventListener("pointerdown", e => bajo = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!bajo || Math.hypot(e.clientX-bajo[0], e.clientY-bajo[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(scene.children, true).find(h => h.object.userData.bot && h.object.parent.visible);
+  if (hit) ficha(hit.object.userData.bot);
+});
+
+function tam(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+addEventListener("resize", tam); tam();
+const v3 = new THREE.Vector3(), reloj = new THREE.Clock();
+function cuadro(){
+  requestAnimationFrame(cuadro);
+  const t = reloj.getElapsedTime();
+  personas.forEach(p => {
+    if (!p.g.visible) return;
+    if (p.e === "trabajando") { p.cuerpo.position.y = 1.25 + Math.sin(t*6 + p.fase)*0.04; p.cuerpo.rotation.z = Math.sin(t*3 + p.fase)*0.06; }
+    else if (p.e === "fallo") { p.aro.scale.setScalar(1 + (Math.sin(t*5)+1)*0.18); }
+    else { p.cuerpo.position.y = 1.25; p.cuerpo.rotation.z = 0; p.aro.scale.setScalar(1); }
+  });
+  controls.update(); renderer.render(scene, camera);
+  const w = innerWidth, h = innerHeight;
+  const cerca = camera.position.distanceTo(controls.target) < 30;
+  etiquetas.forEach((x, i) => { v3.copy(x.pos).project(camera); const vis = cerca && personas[i].g.visible && v3.z < 1; x.el.style.display = vis ? "" : "none"; x.el.style.left = (v3.x*.5+.5)*w + "px"; x.el.style.top = (-v3.y*.5+.5)*h + "px"; });
+  etqAreas.forEach(x => { v3.copy(x.pos).project(camera); x.el.style.left = (v3.x*.5+.5)*w + "px"; x.el.style.top = (-v3.y*.5+.5)*h + "px"; });
+}
+
+/* ====== Datos en vivo ====== */
+async function cargar(){
+  try {
+    const r = await fetch(API + "?k=" + encodeURIComponent(CLAVE), { cache:"no-store" });
+    if (r.status === 403) { localStorage.removeItem("granja:k"); location.reload(); return; }
+    if (r.ok) { const j = await r.json(); VIVO = j.bots || {}; document.getElementById("pie").textContent = "Actualizado " + new Date().toLocaleTimeString("es-CO", { timeZone:"America/Bogota" }); }
+  } catch (e) { document.getElementById("pie").textContent = "Sin datos en vivo todavía · colores por horario"; }
+  pintar();
+}
+function entrar(k){
+  CLAVE = k; try { localStorage.setItem("granja:k", k); } catch(e){}
+  document.getElementById("login").style.display = "none";
+  cuadro(); cargar(); setInterval(cargar, 60000);
+}
+document.getElementById("entrar").onclick = () => { const k = document.getElementById("clave").value.trim(); if (k) entrar(k); };
+document.getElementById("clave").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("entrar").click(); });
+let guardada = ""; try { guardada = localStorage.getItem("granja:k") || new URLSearchParams(location.search).get("k") || ""; } catch(e){}
+if (guardada) entrar(guardada);
+</script>
+</body>
+</html>
