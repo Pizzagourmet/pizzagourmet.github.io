@@ -400,6 +400,26 @@ function detalleP(p){
   var pr=p.texto?'<div class="prueba"><b>📩 Prueba del pago</b> (mensaje original del banco):<br>'+esc(p.texto)+'</div>':'';
   return '<div class="det">'+f.join('')+pr+'</div>'+notaP(p)+accionesP(p);
 }
+// Detalle al tocar una salida / gasto (3 dic 2026): se abre igual que el de una transferencia
+function claveS(x){return ['S',x.medio,x.hora,x.valor,x.destino].join('|')}
+function detalleS(x){
+  var f=[], g=x.gasto;
+  function add(a,b){if(b!==''&&b!=null)f.push('<span>'+a+'</span><b>'+b+'</b>')}
+  add('A quién / concepto',esc(x.destino||'—'));
+  add('Medio',esc(x.medio));
+  add('Hora de la salida',esc(x.hora));
+  add('Valor',cop(x.valor));
+  if(g){
+    add('Categoría',esc(g.categoria||g.tipo||''));
+    add('Proveedor',esc(g.proveedor||''));
+    add('Detalle del gasto',esc(g.nota||''));
+    add('Gasto subido',esc((g.origen||'Drive')+(g.hora?' · '+g.hora:'')));
+    if(g.gid)add('Soporte','<a target="_blank" onclick="event.stopPropagation()" href="https://drive.google.com/file/d/'+esc(g.gid)+'/view">📎 Ver soporte</a>');
+  }
+  add('Estado',g?'✅ En gastos':x.sinsoporte?'📄 Gasto sin soporte':x.pedido?'⏳ Pedido':'⚠️ Sin subir (falta el gasto con su soporte)');
+  var pr=x.texto?'<div class="prueba"><b>📩 Prueba de la salida</b> (mensaje original):<br>'+esc(x.texto)+'</div>':'';
+  return '<div class="det">'+f.join('')+pr+'</div>';
+}
 /* ---------- Notas, registro, ayuda, pantalla de caja (18 nov 2026) ---------- */
 function bannerAuto(){return S.auto?'<div class="auto">⚠️ <b>Modo Cloudflare:</b> Google no está respondiendo y el radar se está armando solo con las alertas del banco y Odoo. Bancolombia sigue en vivo; Nequi puede ir atrasado.</div>':''}
 function quien(){var q='';try{q=localStorage.getItem('pg_radar_quien')||''}catch(e){}if(!q){q=(prompt('¿Cómo te llamas? (queda guardado en este celular para el registro)')||'').trim();if(q)try{localStorage.setItem('pg_radar_quien',q)}catch(e){}}return q}
@@ -726,7 +746,9 @@ function salidasHTML(medio){
   if(!S2.length) return h+'<div class="salv">Sin salidas registradas este día</div></div>';
   h+='<table class="pgt"><tr><th style="width:52px">Hora</th><th>A quién / concepto</th><th class="r" style="width:96px">Valor</th><th class="c" style="width:118px">Gasto</th></tr>';
   S2.forEach(function(x){var g=x.gasto, det=g?[g.categoria||g.tipo||'',g.proveedor||'',g.nota||''].filter(Boolean).join(' · '):'';
-    h+='<tr title="'+esc(x.texto||'')+'"><td>'+esc(x.hora)+'</td><td>'+(g?'<b>'+esc(det||'Gasto subido')+'</b><div style="font-size:12px;color:#2e7d32">📁 '+esc(g.origen||'Drive')+(g.hora?' · subido '+esc(g.hora):'')+(g.gid?' · <a target="_blank" href="https://drive.google.com/file/d/'+esc(g.gid)+'/view">ver soporte</a>':'')+' · '+esc(x.destino||'')+'</div>':esc(x.destino||'—'))+'</td><td class="r"><b>-'+cop(x.valor)+'</b></td><td class="c">'+(g?'<span class="chip" style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">✅ EN GASTOS</span>':(x.sinsoporte?'<span class="chip" style="background:#fff3e0;color:#e65100;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">📄 GASTO SIN SOPORTE</span>':x.pedido?'<span class="chip" style="background:#fdecea;color:#c62828;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">⏳ PEDIDO</span>':'<span class="chip" style="background:#fdecea;color:#c62828;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">⚠️ SIN SUBIR</span>'))+'</td></tr>'});
+    var kS=claveS(x), abS=S.ab===kS;
+    h+='<tr class="row pg-tr'+(abS?' open':'')+'" data-k="'+esc(kS)+'" title="Toca para ver el detalle"><td>'+esc(x.hora)+'</td><td>'+(g?'<b>'+esc(det||'Gasto subido')+'</b><div style="font-size:12px;color:#2e7d32">📁 '+esc(g.origen||'Drive')+(g.hora?' · subido '+esc(g.hora):'')+(g.gid?' · <a target="_blank" href="https://drive.google.com/file/d/'+esc(g.gid)+'/view">ver soporte</a>':'')+' · '+esc(x.destino||'')+'</div>':esc(x.destino||'—'))+'</td><td class="r"><b>-'+cop(x.valor)+'</b></td><td class="c">'+(g?'<span class="chip" style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">✅ EN GASTOS</span>':(x.sinsoporte?'<span class="chip" style="background:#fff3e0;color:#e65100;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">📄 GASTO SIN SOPORTE</span>':x.pedido?'<span class="chip" style="background:#fdecea;color:#c62828;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">⏳ PEDIDO</span>':'<span class="chip" style="background:#fdecea;color:#c62828;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px">⚠️ SIN SUBIR</span>'))+'</td></tr>';
+    if(abS)h+='<tr class="pg-dt"><td colspan="4">'+detalleS(x)+'</td></tr>'});
   return h+'</table></div>';
 }
 function vistaCajeroAncha(){
