@@ -418,7 +418,8 @@ function detalleS(x){
   }
   add('Estado',g?'✅ En gastos':x.sinsoporte?'📄 Gasto sin soporte':x.pedido?'⏳ Pedido':'⚠️ Sin subir (falta el gasto con su soporte)');
   var pr=x.texto?'<div class="prueba"><b>📩 Prueba de la salida</b> (mensaje original):<br>'+esc(x.texto)+'</div>':'';
-  return '<div class="det">'+f.join('')+pr+'</div>';
+  var ecb='';if(A.modo==='admin'&&!x.desdeGasto){var ec2=!!(g&&g.origen==='Entre cuentas');ecb='<div class="acc"><button class="btn" onclick="event.stopPropagation();entreCuentas(\'salida\',\'\',\''+esc(x.hora)+'\','+Number(x.valor||0)+',\''+esc(x.medio)+'\','+ec2+')">'+(ec2?'↩️ Quitar «Entre cuentas»':'↔️ Marcar como entre cuentas')+'</button></div>'}
+  return '<div class="det">'+f.join('')+pr+'</div>'+ecb;
 }
 /* ---------- Notas, registro, ayuda, pantalla de caja (18 nov 2026) ---------- */
 function bannerAuto(){return S.auto?'<div class="auto">⚠️ <b>Modo Cloudflare:</b> Google no está respondiendo y el radar se está armando solo con las alertas del banco y Odoo. Bancolombia sigue en vivo; Nequi puede ir atrasado.</div>':''}
@@ -502,7 +503,17 @@ function accionesP(p){
   }else if(p.estado==='verificar'){
     h+='<div class="acc">📲 <b>¿El cliente sí pagó?</b> Mándale el capture del comprobante a Pizzerito por WhatsApp: <i>«Pizzerito, este es el soporte de la orden '+esc(soloDig(p.orden)||p.orden)+'»</i>. Si la plata llegó, la cruza solo; si no, queda en revisión para el jefe.</div>';
   }
+  // 5 dic 2026 (Aníbal): marcar un movimiento de banco como «↔️ Entre cuentas» (solo administración)
+  if(A.modo==='admin'&&p.medio==='Bancolombia'&&String(p.id||'').indexOf('D1-')===0){var ec=p.orden==='↔️ Entre cuentas';
+    h+='<div class="acc"><button class="btn" onclick="event.stopPropagation();entreCuentas(\'entrada\',\''+esc(p.id)+'\',\'\',0,\'Bancolombia\','+ec+')">'+(ec?'↩️ Quitar «Entre cuentas»':'↔️ Marcar como entre cuentas')+'</button></div>'}
   return h;
+}
+function entreCuentas(clase,id,hora,valor,medio,quitar){
+  if(!confirm(quitar?'¿Quitar la marca «Entre cuentas»?':'¿Marcar como movimiento entre cuentas? No cuenta como venta ni como gasto, pero sí en el saldo.'))return;
+  msgAcc('⏳ Guardando…');
+  fetch(WBASE+'/radar/entrecuentas',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:S.pin,clase:clase,id:id,fecha:S.fecha,hora:hora,valor:valor,medio:medio,quitar:!!quitar})}).then(function(r){return r.json()}).then(function(j){
+    if(j.ok){msgAcc(quitar?'Listo: se quitó la marca.':'✅ Marcado como entre cuentas.');cargar()}else msgAcc('❌ '+(j.error||'No se pudo'));
+  }).catch(function(){msgAcc('❌ Sin conexión')});
 }
 function msgAcc(t){S.msg=t;render();setTimeout(function(){S.msg='';render()},6000)}
 function cruzar(pago,orden,tabla,k){
