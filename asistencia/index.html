@@ -67,6 +67,17 @@ function ayudaInstalar() {
   return esIOS() ? '<div class="card pasos"><div class="tit">📲 Instala la app</div><ol><li>Toca <b>Compartir</b> (el cuadrito con flecha ⬆️).</li><li>Toca <b>Agregar a inicio</b>.</li><li>Ábrela desde el ícono de <b>Pizza Gourmet</b>.</li></ol></div>'
                  : '<div class="card pasos"><div class="tit">📲 Instala la app</div><ol><li>En Chrome toca los <b>3 puntos ⋮</b>.</li><li>Toca <b>Agregar a pantalla principal</b> (o <b>Instalar app</b>).</li><li>Ábrela desde el ícono de <b>Pizza Gourmet</b>.</li></ol></div>';
 }
+// 4 dic 2026 (Aníbal): abierto dentro de WhatsApp/Instagram/Facebook la huella no se guarda y la app los toma como nuevos → que lo abran en Chrome
+(function () {
+  const ua = navigator.userAgent || "";
+  if (!/WhatsApp|Instagram|FBAN|FBAV|FB_IAB|; wv\)/i.test(ua) || esIOS()) return;
+  const url = location.href.replace(/^https?:\/\//, "");
+  const d = document.createElement("div");
+  d.className = "card pasos";
+  d.style.cssText = "border:2px solid #f5c400;margin-bottom:14px";
+  d.innerHTML = '<div class="tit">⚠️ Ábrelo en Chrome</div>Estás dentro de WhatsApp: aquí tu huella no queda guardada y te va a pedir registrarte otra vez.<br><a href="intent://' + url + '#Intent;scheme=https;package=com.android.chrome;end" style="display:block;margin-top:10px;background:#f5c400;color:#000;text-align:center;padding:12px;border-radius:10px;font-weight:800;text-decoration:none">Abrir en Chrome</a><div style="margin-top:8px;font-size:14px">Si no abre: toca los 3 puntos ⋮ arriba → <b>Abrir en Chrome</b>.</div>';
+  document.querySelector("main").prepend(d);
+})();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/asistencia/sw.js").catch(() => {});
 
 // ---------- REGISTRO ----------
