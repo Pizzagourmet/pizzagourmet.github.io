@@ -87,7 +87,21 @@ async function registro(tok) {
   if (!info.ok) { $("#sub").textContent = info.error; return; }
   $("#sub").innerHTML = "Hola <b>" + info.nombre + "</b> 👋";
   $("#vista").innerHTML = '<div class="card pasos">Vas a amarrar <b>este celular</b> a tu nombre. Para marcar vas a usar la <b>huella o Face ID</b> de tu teléfono. Solo funciona desde este celular.</div>' +
-    '<button class="big" id="bReg">👆 Registrar mi huella</button><p class="res" id="msg"></p>';
+    '<button class="big" id="bReg">👆 Registrar mi huella</button><p class="res" id="msg"></p>' +
+    '<button class="btn2" id="bPin" style="margin-top:14px">🔢 No me funciona la huella: usar clave</button>';
+  $("#bPin").onclick = async () => {   // 6 dic 2026 (Aníbal): clave de 4 números para quien no puede usar huella/Face ID
+    const p1 = prompt("Crea tu clave de 4 números (no se la digas a nadie):"); if (p1 == null) return;
+    if (!/^\d{4}$/.test(p1.trim())) { $("#msg").innerHTML = '<span class="bad">La clave debe ser de 4 números.</span>'; return; }
+    const p2 = prompt("Escribe otra vez la clave:"); if (p2 == null) return;
+    if (p1.trim() !== String(p2).trim()) { $("#msg").innerHTML = '<span class="bad">Las claves no coinciden. Intenta otra vez.</span>'; return; }
+    $("#bPin").disabled = true;
+    const r = await api("registrar-pin", { r: tok, pin: p1.trim() }).catch(() => ({ ok: false, error: "Sin internet. Revisa el Wi-Fi." }));
+    if (!r.ok) { $("#msg").innerHTML = '<span class="bad">' + r.error + "</span>"; $("#bPin").disabled = false; return; }
+    guarda.set("asis_c", r.id); guarda.set("asis_cred", r.cred); guarda.set("asis_nom", r.nombre); guarda.set("asis_pin", "1");
+    history.replaceState(null, "", "/asistencia/");
+    $("#vista").innerHTML = '<p class="res ok">✅ ¡Listo, ' + r.nombre.split(" ")[0] + '! Quedaste registrada con clave.</p>' + ayudaInstalar() +
+      '<div class="card pasos">Cada día: conéctate al <b>Wi-Fi de la sede</b>, abre la app, toca el botón amarillo y escribe tu <b>clave</b>. 🔥 ¡Suma puntos llegando temprano!</div><button class="btn2" onclick="location.href=\'/asistencia/\'">Ir a marcar</button>';
+  };
   $("#bReg").onclick = async () => {
     $("#bReg").disabled = true; $("#msg").textContent = "";
     try {
@@ -216,6 +230,13 @@ async function marcar(k) {
   const av = est && avisoLocal(est, k); if (av) { $("#msg").innerHTML = '<span class="bad">' + av + "</span>"; return; }
   document.querySelectorAll(".bm").forEach(b => b.disabled = true); $("#msg").textContent = "👆 Pon tu huella…";
   try {
+    if (guarda.get("asis_pin") === "1") {   // marca con clave
+      const pin = prompt("Escribe tu clave de 4 números:"); if (pin == null) { $("#msg").textContent = ""; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); return; }
+      const r = await api("marcar", { pedido: k, id: guarda.get("asis_cred"), pin: pin.trim() });
+      if (!r.ok) { const m = '<span class="bad">' + r.error + "</span>"; if (r.hoy) { est = Object.assign(est || {}, r); pintar(est, m); } else { $("#msg").innerHTML = m; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); } return; }
+      guarda.set("asis_c", r.id); guarda.set("asis_nom", r.nombre);
+      est = Object.assign(est || {}, r); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>"); if (navigator.vibrate) navigator.vibrate(120); return;
+    }
     if (!est || !est.ch) est = Object.assign(est || {}, await api("estado?c=" + encodeURIComponent(guarda.get("asis_c") || "")));
     const opt = { challenge: b64.dec(est.ch), rpId: location.hostname, userVerification: "required", timeout: 60000 };
     const cr = guarda.get("asis_cred"); if (cr) opt.allowCredentials = [{ type: "public-key", id: b64.dec(cr) }];
