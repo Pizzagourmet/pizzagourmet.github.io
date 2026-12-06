@@ -740,7 +740,8 @@
       var ok = est.indexOf('✓')>=0, cero = !monto;
       var cls = cero ? 'sm-b0' : (ok ? 'sm-bok' : 'sm-brv');
       var sedeId = String(D(T,f,'SEDE')||'').trim();
-      var extra = k==='UTILIDAD OPERATIVA' ? ','+(V(T,f,'TOTAL GASTOS OPERATIVOS')+monto)+','+V(T,f,'TOTAL GASTOS OPERATIVOS') : '';
+      var extra = k==='UTILIDAD OPERATIVA' ? ','+(V(T,f,'TOTAL GASTOS OPERATIVOS')+monto)+','+V(T,f,'TOTAL GASTOS OPERATIVOS')+','+(V(T,f,'SALARIO DUEÑOS')||0)
+                : (k==='SALARIO DUEÑOS' ? ',0,'+monto : '');
       h += '<div class="sm-i '+cls+(cero?'':' tap')+'"'+(cero?'':' onclick="abrirDet(this,\''+esc(sedeId)+'\',\''+k+'\''+extra+')"')+'>'
          + '<div class="tp"><span class="n">'+esc(nombreInd(k))+'</span>'+(cero?'':'<span class="flecha">▾</span>')+'</div>'
          + '<div class="p">'+esc(real==='-'||!real?'0%':real)+' '+(ok?'✓':'⚠')+'</div>'
@@ -756,7 +757,7 @@
 
   /* ---------- detalle de cada rubro (Mes) ---------- */
   var DET = {}, DET_CARGANDO = {};
-  function abrirDet(fila, sede, rubro, venta, gastos){
+  function abrirDet(fila, sede, rubro, venta, gastos, salario){
     var sig = fila.nextElementSibling;
     if (sig && sig.classList.contains('sm-det')) { sig.remove(); fila.classList.remove('abierto'); return; }
     var caja = document.createElement('div'); caja.className = 'sm-det';
@@ -766,7 +767,8 @@
       var d = DET[dk];
       if (!d) { caja.innerHTML = '<div class="msg">Cargando detalle…</div>'; return; }
       if (d.__error) { caja.innerHTML = '<div class="msg">No pude traer el detalle: '+esc(d.__error)+'</div>'; return; }
-      caja.innerHTML = rubro==='UTILIDAD OPERATIVA' ? htmlUtil(d.rubros, venta, gastos) : htmlDet(d.rubros[rubro]);
+      if (rubro==='SALARIO DUEÑOS' && !(d.rubros||{})[rubro]) { caja.innerHTML = '<div class="msg">Salario de los dueños (Milena, Aníbal, Aníbal Felipe y Nicolás), quincenas del 15 y del 30, repartido Urabá 40% · Ortíz 22% · Turbo 20% · Montería 18%: <b>'+$(gastos)+'</b> este mes. No suma en Mano de obra.</div>'; return; }
+      caja.innerHTML = rubro==='UTILIDAD OPERATIVA' ? htmlUtil(d.rubros, venta, gastos, salario) : htmlDet(d.rubros[rubro]);
     };
     pintar();
     if (DET[dk] && !DET[dk].__error) return;
@@ -778,8 +780,9 @@
       .then(function(x){ DET[dk] = x; var fs = DET_CARGANDO[dk]; delete DET_CARGANDO[dk]; fs.forEach(function(fn){ fn(); }); });
   }
   // Utilidad operativa: ventas del mes menos cada rubro de gasto
-  function htmlUtil(rs, venta, gastos){
+  function htmlUtil(rs, venta, gastos, salario){
     if (!venta) return '<div class="msg">Todavía no hay ventas este mes.</div>';
+    if (salario && !rs['SALARIO DUEÑOS']) { rs = Object.assign({}, rs); rs['SALARIO DUEÑOS'] = {total: salario}; }
     var h = '<div class="cf"><span><b>Ventas del mes</b></span><span><b>'+$(venta)+'</b> · 100%</span></div><div class="barra"><i style="width:100%"></i></div>';
     Object.keys(rs).filter(function(k){ return k!=='PRIME COST' && k!=='TOTAL GASTOS OPERATIVOS' && rs[k].total; })
       .sort(function(a,b){ return rs[b].total-rs[a].total; })
