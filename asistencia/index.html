@@ -104,7 +104,7 @@ async function registro(tok) {
       guarda.set("asis_c", r.id); guarda.set("asis_cred", r.cred); guarda.set("asis_nom", r.nombre);
       history.replaceState(null, "", "/asistencia/");
       $("#vista").innerHTML = '<p class="res ok">✅ ¡Listo, ' + r.nombre.split(" ")[0] + '! Tu huella quedó registrada.</p>' + ayudaInstalar() +
-        '<div class="card pasos">Cada día: conéctate al <b>Wi-Fi de la sede</b>, abre la app y toca el botón que toca (el amarillo): tu <b>Entrada</b> y tu <b>almuerzo</b> si aplica. 🔥 ¡Suma puntos llegando temprano!</div><button class="btn2" onclick="location.href=\'/asistencia/\'">Ir a marcar</button>';
+        '<div class="card pasos">Cada día: conéctate al <b>Wi-Fi de la sede</b>, abre la app y toca el botón que toca (el amarillo): <b>Entrada</b>, tu <b>break/almuerzo</b> y la <b>Salida</b>. 🔥 ¡Suma puntos llegando temprano!</div><button class="btn2" onclick="location.href=\'/asistencia/\'">Ir a marcar</button>';
     } catch (e) { $("#msg").innerHTML = '<span class="bad">' + (e.name === "NotAllowedError" ? "Se canceló o no se reconoció la huella. Intenta otra vez." : e.name === "InvalidStateError" ? "Este celular ya tiene un registro tuyo. Abre /asistencia y marca." : e.message) + "</span>"; $("#bReg").disabled = false; }
   };
 }
@@ -161,7 +161,7 @@ function botones(v) {
   else if (h.pr) { pHecho = true; pSub = "✓ " + hora12(h.ps) + " – " + hora12(h.pr) + (h.dur != null ? " (" + h.dur + " min)" : ""); }
   if (!brk && v.almMin && !v.enPausa && !pHecho) { const hh = Math.floor(v.almMin / 60), rr = v.almMin % 60; pSub = hh ? hh + " h" + (rr ? " " + rr + " min" : "") : v.almMin + " min"; }
   if (!v.enPausa && !pHecho && h.e && v.sig === "s") pSub = "Opcional · solo si almuerzas";
-  return bt("e", "🟢 Entrada", !!h.e, h.e ? "✓ " + hora12(h.e) : "") + (v.pausa ? bt("p", pTxt, pHecho, pSub) : "");  /* 6 dic 2026 (Aníbal): sin botón de Salida */
+  return bt("e", "🟢 Entrada", !!h.e, h.e ? "✓ " + hora12(h.e) : "") + (v.pausa ? bt("p", pTxt, pHecho, pSub) : "") + bt("s", "🏠 Salida", !!h.s, h.s ? "✓ " + hora12(h.s) : "");
 }
 function arrancarCrono(v) {
   if (crono) clearInterval(crono); crono = null;
