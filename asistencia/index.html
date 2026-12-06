@@ -175,9 +175,25 @@ function arrancarCrono(v) {
 function pintar(v, msg) {
   $("#vista").innerHTML = '<div class="reloj" id="reloj"></div><div class="bots">' + botones(v) + '</div><p class="res" id="msg">' + (msg || "") + "</p>" +
     '<div style="text-align:center"><span class="chip">🔥 Racha ' + (v.racha || 0) + ' días</span>' + (v.puesto ? '<span class="chip">🏆 Vas ' + v.puesto + '.º</span>' : "") + "</div>" +
+    '<div id="rank"></div>' +
     '<div class="card pasos"><div class="tit">🏆 Reto Puntualidad</div><ul><li>⭐ Llegas <b>5 min antes</b>: <b>2 pts</b></li><li>✅ Llegas a la hora: <b>1 pt</b></li><li>⏰ Llegas tarde: <b>0 pts</b> y se corta la racha</li>' + (v.pausa === "break" ? "<li>☕ Vuelves tarde del break (más de 15 min): ese día <b>no suma</b></li>" : "") + "<li>🍕 Premio: <b>pizza mediana</b> al más puntual del mes</li></ul></div>" + ayudaInstalar();
   document.querySelectorAll(".bm").forEach(b => b.onclick = () => marcar(b.dataset.k));
-  tic(); arrancarCrono(v);
+  tic(); arrancarCrono(v); cargarRanking();
+}
+// 6 dic 2026 (Aníbal): ranking del reto de toda la sede, para que todos vean cómo van
+async function cargarRanking() {
+  const el = $("#rank"); if (!el) return; const c = guarda.get("asis_c") || ""; if (!c) return;
+  let r; try { r = await api("ranking?c=" + encodeURIComponent(c)); } catch { return; }
+  if (!r || !r.ok || !r.sedes || !r.sedes.length) return;
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const med = i => i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + ".º";
+  el.innerHTML = r.sedes.map(sd => '<div class="card pasos"><div class="tit">🏆 Ranking del mes · ' + esc(sd.sede) + '</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:16px">' +
+    '<tr style="opacity:.7;font-size:13px"><td>Puesto</td><td>Nombre</td><td style="text-align:right">Pts</td><td style="text-align:right">🔥</td></tr>' +
+    sd.lista.map((x, i) => '<tr style="' + (x.id === r.yo ? 'background:#f5c400;color:#000;font-weight:800;' : '') + 'border-top:1px solid #333">' +
+      '<td style="padding:6px 4px">' + med(i) + '</td><td style="padding:6px 4px">' + esc(x.n) + (x.id === r.yo ? ' (tú)' : '') + '</td>' +
+      '<td style="padding:6px 4px;text-align:right">' + x.p + '</td><td style="padding:6px 4px;text-align:right">' + x.r + '</td></tr>').join("") +
+    '</table></div>').join("");
 }
 async function cargar(msg) {
   $("#tit").textContent = guarda.get("asis_nom") ? "Hola, " + guarda.get("asis_nom").split(" ")[0] : "Asistencia";
