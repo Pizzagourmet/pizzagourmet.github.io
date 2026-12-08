@@ -647,7 +647,7 @@ function estadoChip(p){
   if(p.estado==='reembolso')return ['REEMBOLSADA','eOk','xOk']; // 30 nov 2026 (Aníbal): la orden reembolsada y su reembolso ya quedan cuadrados: en verde, diciendo REEMBOLSADA
   return [esc(String(p.estado||'').toUpperCase()),'eGri',''];
 }
-function ordenCorta(o){var m=String(o||'').match(/(\d+)\s*$/);return m?'#'+m[1]:String(o||'')}
+function ordenCorta(o){o=String(o||'');if(o.indexOf(' + ')>=0)return o.split(' + ').map(ordenCorta).join(' + ');var m=o.match(/(\d+)\s*$/);return m?'#'+m[1]:o}
 function facturadoDe(lista){return lista.filter(function(p){return p.orden&&(p.estado==='ok'||p.estado==='dif'||p.estado==='verificar')}).reduce(function(a,p){return a+(Number(p.fact)||Number(p.valor)||0)},0)}
 function sumaEst(lista,ests){return lista.filter(function(p){return ests.indexOf(p.estado)>=0}).reduce(function(a,p){return a+(Number(p.valor)||0)},0)}
 function ordenCompacta(lista){return lista.slice().sort(function(a,b){var x=(a.estado==='ok'||a.estado==='reembolso')?1:0,y=(b.estado==='ok'||b.estado==='reembolso')?1:0;return x-y||(b.min||0)-(a.min||0)})}
