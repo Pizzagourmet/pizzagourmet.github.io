@@ -429,7 +429,7 @@ function pintarDet(){
     var bt=this; bt.disabled=true; bt.textContent='Leyendo el recibo…';
     fetch(API+'foto?id='+S.f.id+'&t='+S.tok).then(function(r){ if(!r.ok) throw new Error('Sin foto'); return r.blob(); })
       .then(function(bl){ return new Promise(function(ok){ var fr=new FileReader(); fr.onload=function(){ ok(fr.result.split(',')[1]); }; fr.readAsDataURL(bl); }).then(function(b64){ return api('leer',{foto:b64, tipo:bl.type||'image/jpeg'}); }); })
-      .then(function(j){ if (j.detalle && (j.detalle.items.length || j.detalle.negocio)) { S.f.det=j.detalle; pintarDet(); toast('Productos leídos. Toca Guardar cambios.'); } else { bt.disabled=false; bt.textContent='🧾 Sacar productos de la foto'; toast('No encontré productos en la foto'); } })
+      .then(function(j){ if (j.detalle && (j.detalle.items.length || j.detalle.negocio)) { S.f.det=j.detalle; pintarDet(); var cf = j.fecha && $('fFecha') && $('fFecha').value !== j.fecha; if (cf) $('fFecha').value = j.fecha; toast('Productos leídos'+(cf?' y fecha del recibo '+j.fecha.slice(8,10)+'/'+j.fecha.slice(5,7):'')+'. Toca Guardar cambios.'); } else { bt.disabled=false; bt.textContent='🧾 Sacar productos de la foto'; toast('No encontré productos en la foto'); } })
       .catch(function(e){ bt.disabled=false; bt.textContent='🧾 Sacar productos de la foto'; toast(e.message); });
   };
 }
@@ -470,10 +470,12 @@ $('cam').onchange = function(){
     bt.innerHTML = '<img src="'+d+'"><span class="t">Leyendo el recibo…<small>Puedes seguir llenando</small></span>';
     api('leer', {foto:S.f.foto, tipo:'image/jpeg'}).then(function(j){
       if (j.detalle) { S.f.det = j.detalle; pintarDet(); }
+      var fTx = '';
+      if (j.fecha && $('fFecha') && $('fFecha').value === hoyISO() && j.fecha !== hoyISO()) { $('fFecha').value = j.fecha; fTx = ' · fecha del recibo ' + j.fecha.slice(8,10)+'/'+j.fecha.slice(5,7); }
       if (j.valor > 0) {
         if (!($('fMonto').value||'').replace(/\D/g,'')) $('fMonto').value = '$' + fmtMonto(j.valor);
         if (!$('fNota').value && j.que) $('fNota').value = j.que;
-        bt.querySelector('.t').innerHTML = (j.seguro ? 'Valor leído: ' : 'Revisa el valor: ') + pesos(j.valor) + '<small>' + esc(j.que||'') + '</small>';
+        bt.querySelector('.t').innerHTML = (j.seguro ? 'Valor leído: ' : 'Revisa el valor: ') + pesos(j.valor) + '<small>' + esc(j.que||'') + fTx + '</small>';
       } else bt.querySelector('.t').innerHTML = 'No pude leer el valor<small>Escríbelo arriba</small>';
     }).catch(function(){ bt.querySelector('.t').innerHTML = 'Foto lista<small>Escribe el valor arriba</small>'; });
   };
