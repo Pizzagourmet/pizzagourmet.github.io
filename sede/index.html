@@ -288,7 +288,7 @@ function gCargar(){
   if (G.cargando) return; G.cargando = true; G.err = ''; if (tab === 'gastos') pintar();
   fetch(API_G + '?accion=listarCierre&s=' + encodeURIComponent(SEDE), {credentials:'omit'})
     .then(function(r){ return r.json(); })
-    .then(function(j){ G.cargando = false; if (!j.ok) throw new Error(j.error || 'Error'); G.lista = j.data.items; if (tab === 'gastos') pintar(); })
+    .then(function(j){ G.cargando = false; if (!j.ok) throw new Error(j.error || 'Error'); G.lista = j.data.items; if (tab === 'gastos') pintar(); gRevs(); })
     .catch(function(e){ G.cargando = false; G.err = 'No se pudo cargar la lista. Revisa el internet y toca ⟳.'; if (tab === 'gastos') pintar(); });
 }
 function pGastos(){
@@ -348,7 +348,7 @@ function pGastos(){
       if (it.valor > 0) totNq += it.valor; else faltNq++;
       var mini = it.thumb ? ' style="background-image:url(data:image/png;base64,' + it.thumb + ')"' : '';
       return '<button type="button" class="g-item" data-gver="' + i + '"><span class="g-mini"' + mini + '>' + (it.thumb ? '' : '💜') + '</span>'
-        + '<span class="g-inf"><b>' + esc(it.nota || 'Gasto') + '</b><small>💜 Nequi · ' + esc(it.hora) + (it.corr ? ' · <span style="color:#f0a040">✏️ corregido</span>' : '') + '</small></span>'
+        + '<span class="g-inf"><b>' + esc(it.nota || 'Gasto') + '</b><small>💜 Nequi · ' + esc(it.hora) + (it.corr ? ' · <span style="color:#f0a040">✏️ corregido</span>' : '') + '</small>' + gRevTx(it) + '</span>'
         + (it.valor > 0 ? '<span class="g-val' + (it.duda ? ' duda' : '') + '" data-gval="' + i + '" style="color:#b48ce8">' + $m(it.valor) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner valor</span>')
         + '</button>';
     }).join('') + '</div>'
@@ -362,7 +362,7 @@ function pGastos(){
     if (it.valor > 0) total += it.valor; else faltan++;
     var mini = it.thumb ? ' style="background-image:url(data:image/png;base64,' + it.thumb + ')"' : '';
     return '<button type="button" class="g-item" data-gver="' + i + '"><span class="g-mini"' + mini + '>' + (it.thumb ? '' : (it.tipo === 'application/pdf' ? '📄' : '📎')) + '</span>'
-      + '<span class="g-inf"><b>' + esc(it.nota || 'Gasto') + '</b><small>' + (it.caja ? 'Caja ' + esc(it.caja) : 'Carpeta del día') + ' · ' + esc(it.hora) + (it.corr ? ' · <span style="color:#f0a040">✏️ corregido</span>' : '') + '</small></span>'
+      + '<span class="g-inf"><b>' + esc(it.nota || 'Gasto') + '</b><small>' + (it.caja ? 'Caja ' + esc(it.caja) : 'Carpeta del día') + ' · ' + esc(it.hora) + (it.corr ? ' · <span style="color:#f0a040">✏️ corregido</span>' : '') + '</small>' + gRevTx(it) + '</span>'
       + (it.valor > 0 ? '<span class="g-val' + (it.duda ? ' duda' : '') + '" data-gval="' + i + '">' + $m(it.valor) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner valor</span>')
       + '</button>';
   }).join('') + '</div>';
@@ -439,10 +439,14 @@ function gEnviar2(it){
     gListo(it);
   }).catch(function(){ gFallo(it); });
 }
+// 9 dic 2026 (Aníbal): la IA revisa la factura (cantidad × precio y que la suma dé el total); si no cuadra, el valor queda ¿? con el motivo
+function gRevs(){ fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/gastos/rev', {credentials:'omit'}).then(function(r){ return r.json(); }).then(function(j){ G.rev = (j && j.rev) || {}; if (tab === 'gastos') pintar(); }).catch(function(){}); }
+function gRevTx(it){ var n = G.rev && G.rev[it.id]; return n && it.duda ? '<small style="color:#f0a040;white-space:normal;line-height:1.3;margin-top:2px">⚠️ No cuadra: ' + esc(n) + '</small>' : ''; }
 function gValor(i){
   var it = G.lista && G.lista[i]; if (!it) return;
   var nq = it.soporte === 'nequi', cur = nq ? it.saldo : it.valor;
-  var v = prompt((it.duda && cur > 0 ? '⚠️ La app no está segura de este valor. Mira la foto y confirma o corrige.\n' : '') + (nq ? 'Saldo Nequi' : 'Valor del gasto "' + (it.nota || 'Gasto') + '"') + ' (solo números).\nEl cambio queda registrado con el valor que leyó la app.', cur > 0 ? cur : '');
+  var rv = !nq && it.duda && G.rev && G.rev[it.id];
+  var v = prompt((rv ? '⚠️ La factura NO cuadra: ' + rv + '.\nRevisa la factura y confirma o corrige el valor que se pagó.\n' : it.duda && cur > 0 ? '⚠️ La app no está segura de este valor. Mira la foto y confirma o corrige.\n' : '') + (nq ? 'Saldo Nequi' : 'Valor del gasto "' + (it.nota || 'Gasto') + '"') + ' (solo números).\nEl cambio queda registrado con el valor que leyó la app.', cur > 0 ? cur : '');
   if (v == null) return; v = String(v).replace(/[^\d]/g, ''); if (!v) return;
   if (nq) it.saldo = +v; else it.valor = +v; it.duda = false; pintar();
   fetch(API_G + '?accion=valor&id=' + encodeURIComponent(it.id) + '&v=' + v, {credentials:'omit'}).then(function(r){ return r.json(); })

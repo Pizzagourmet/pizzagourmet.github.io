@@ -187,6 +187,8 @@
   var archivos = [], preps = [], sede = null;
 
   function guardar(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  // 9 dic 2026 (Aníbal): avisos de facturas que no cuadran (cantidad × precio o suma ≠ total), los guarda la IA al leer el recibo
+  var REVS={}; fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/gastos/rev',{credentials:'omit'}).then(function(r){return r.json();}).then(function(j){ REVS=(j&&j.rev)||{}; }).catch(function(){});
   function leer(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
   // ---------- Inicio (sin PIN) ----------
@@ -390,6 +392,7 @@
             var cu=String(it.corr.cuando||''), hh=cu.slice(11), hc=hh?(function(){ var h=+hh.slice(0,2), m=hh.slice(3,5); return (h%12||12)+':'+m+(h<12?' am':' pm'); })():'';
             cr.textContent='✏️ '+(ld>0?'Leído '+pesos(ld):ld===-1?'Sin leer':'Antes a mano')+' → puesto '+pesos(ah)+(hc?' · '+(cu.slice(0,10)!==it.fecha?cu.slice(8,10)+'/'+cu.slice(5,7)+' ':'')+hc:'')+(it.corr.por==='familia'?' · familia':'');
             inf.appendChild(cr); }
+          if (REVS[it.id] && !it.soporte) { var rvx=document.createElement('span'); rvx.className='corr'; rvx.style.whiteSpace='normal'; rvx.textContent='⚠️ Factura no cuadra: '+REVS[it.id]+(it.corr?' (ya revisado)':''); inf.appendChild(rvx); }
           var v=document.createElement('div'); v.className='val';
           var editable = (it.origen==='familia' || it.origen==='cierre') && it.soporte!=='cierre';
           if (it.soporte==='cierre') { v.textContent='no suma'; v.style.color='#85b7eb'; v.style.fontSize='12px'; }
