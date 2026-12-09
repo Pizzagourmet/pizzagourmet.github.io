@@ -324,26 +324,58 @@ function verFoto(id){
   }).catch(function(e){ v.querySelector('.vimg').innerHTML='<div class="vcarga">'+esc(e.message)+'</div>'; });
 }
 /* ---------- Excel del mes ---------- */
-function cargarXlsx(){ return window.XLSX ? Promise.resolve() : new Promise(function(ok, no){ var sc=document.createElement('script'); sc.src='xlsx.min.js'; sc.onload=ok; sc.onerror=function(){ no(new Error('No se pudo preparar el Excel. Revisa el internet.')); }; document.head.appendChild(sc); }); }
+function cargarXlsx(){ return window.XLSX ? Promise.resolve() : new Promise(function(ok, no){ var sc=document.createElement('script'); sc.src='xlsx.min.js?v=2'; sc.onload=ok; sc.onerror=function(){ no(new Error('No se pudo preparar el Excel. Revisa el internet.')); }; document.head.appendChild(sc); }); }
 function excelMes(){
   var b=$('xls'); b.disabled=true; b.textContent='Preparando…';
   cargarXlsx().then(function(){
+    var AZ='1F4E79', AZ2='2E75B6', AZCL='DBE8F7', VE='0F6B39', VECL='D9F1E2', GRIS='F4F6F9', BL='FFFFFF', AMB='FCE9C9';
+    var borde={top:{style:'thin',color:{rgb:'D0D7E2'}},bottom:{style:'thin',color:{rgb:'D0D7E2'}},left:{style:'thin',color:{rgb:'D0D7E2'}},right:{style:'thin',color:{rgb:'D0D7E2'}}};
+    var F=function(sz,bold,col){ return {name:'Arial',sz:sz||10,bold:!!bold,color:{rgb:col||'1F2937'}}; };
+    var stTit={font:F(16,true,BL),fill:{fgColor:{rgb:AZ}},alignment:{vertical:'center',horizontal:'left',indent:1}};
+    var stSub={font:F(10,false,AZ),fill:{fgColor:{rgb:AZCL}},alignment:{vertical:'center',horizontal:'left',indent:1}};
+    var stHead={font:F(10,true,BL),fill:{fgColor:{rgb:AZ2}},alignment:{vertical:'center',horizontal:'center',wrapText:true},border:borde};
+    var stTot={font:F(11,true,BL),fill:{fgColor:{rgb:VE}},alignment:{vertical:'center'},border:borde};
+    var MON='"$"#,##0';
     var gs = S.gastos.slice().sort(function(a,c){ return (a.fecha+(a.hora||'')).localeCompare(c.fecha+(c.hora||'')); });
-    var filas = [['Fecha','Hora','Categoría','Descripción','Cómo pagó','Valor','Negocio','Productos','Foto']];
-    var prods = [['Fecha','Gasto','Negocio','Producto','Valor']], tot=0, por={};
-    gs.forEach(function(g){ var d=det(g)||{items:[]}; tot+=g.valor; por[g.categoria]=(por[g.categoria]||0)+g.valor;
-      filas.push([g.fecha, g.hora||'', g.categoria, g.nota||'', g.medio||'', g.valor, d.negocio||'', (d.items||[]).map(function(x){return x.d+' '+pesos(x.v);}).join('; '), g.foto?'Sí':'']);
-      (d.items||[]).forEach(function(x){ prods.push([g.fecha, g.nota||g.categoria, d.negocio||'', x.d, x.v]); }); });
-    filas.push([]); filas.push(['','','','','TOTAL', tot]);
-    var cats = [['Categoría','Valor','%']]; Object.keys(por).sort(function(a,c){return por[c]-por[a];}).forEach(function(c){ cats.push([c, por[c], Math.round(por[c]*1000/tot)/10]); }); cats.push(['TOTAL', tot, 100]);
+    var tot=0, por={}, cnt={}; gs.forEach(function(g){ tot+=g.valor; por[g.categoria]=(por[g.categoria]||0)+g.valor; cnt[g.categoria]=(cnt[g.categoria]||0)+1; });
+    var titulo='Gastos de '+S.nombre+' · '+mesTxt(S.mes), sub='Total del mes: '+pesos(tot)+' · '+gs.length+' gastos · Descargado el '+new Date().toLocaleDateString('es-CO');
+    function hoja(cab, filas, anchos, tipos, totFila){
+      var n=cab.length, aoa=[[titulo],[sub],[],cab].concat(filas); if(totFila) aoa.push(totFila);
+      var ws=XLSX.utils.aoa_to_sheet(aoa), C=XLSX.utils.encode_cell;
+      ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:n-1}},{s:{r:1,c:0},e:{r:1,c:n-1}}];
+      ws['!cols']=anchos.map(function(w){return {wch:w};});
+      ws['!rows']=[{hpt:30},{hpt:20},{hpt:6},{hpt:24}]; for (var rr=0;rr<=filas.length;rr++) ws['!rows'].push({hpt:19});
+      for (var c=0;c<n;c++){
+        var t0=ws[C({r:0,c:c})]||(ws[C({r:0,c:c})]={t:'s',v:''}); t0.s=stTit;
+        var t1=ws[C({r:1,c:c})]||(ws[C({r:1,c:c})]={t:'s',v:''}); t1.s=stSub;
+        ws[C({r:3,c:c})].s=stHead;
+      }
+      for (var r=0;r<filas.length;r++){ var fondo=r%2?GRIS:BL;
+        for (var c2=0;c2<n;c2++){ var ad=C({r:r+4,c:c2}); var cel=ws[ad]||(ws[ad]={t:'s',v:''}); var tp=tipos[c2];
+          var st={font:F(10,tp==='$',tp==='$'?VE:'1F2937'),fill:{fgColor:{rgb:fondo}},border:borde,alignment:{vertical:'center',horizontal:tp==='$'||tp==='%'?'right':(tp==='c'?'center':'left'),wrapText:tp==='w'}};
+          if(tp==='cat') { st.font=F(10,true,AZ); st.fill={fgColor:{rgb:AZCL}}; }
+          if(tp==='$') cel.z=MON; if(tp==='%') cel.z='0.0%';
+          cel.s=st; } }
+      if (totFila){ var rt=filas.length+4; for (var c3=0;c3<n;c3++){ var at=C({r:rt,c:c3}); var ct=ws[at]||(ws[at]={t:'s',v:''}); ct.s=stTot; if(tipos[c3]==='$') { ct.z=MON; ct.s=Object.assign({},stTot,{alignment:{horizontal:'right'}}); } if(tipos[c3]==='%') ct.z='0.0%'; } }
+      ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:3+filas.length,c:n-1}})};
+      return ws;
+    }
+    function fch(f){ var p=(f||'').split('-'); return p.length==3? p[2]+'/'+p[1]+'/'+p[0] : f; }
     var wb = XLSX.utils.book_new();
-    var h1 = XLSX.utils.aoa_to_sheet(filas); h1['!cols']=[{wch:11},{wch:6},{wch:16},{wch:28},{wch:13},{wch:12},{wch:22},{wch:50},{wch:5}];
-    for (var i=2;i<=filas.length;i++){ var c=h1['F'+i]; if(c&&typeof c.v==='number') c.z='$#,##0'; }
-    XLSX.utils.book_append_sheet(wb, h1, 'Gastos');
-    var h2 = XLSX.utils.aoa_to_sheet(cats); h2['!cols']=[{wch:18},{wch:12},{wch:6}]; for (var k=2;k<=cats.length;k++){ var c2=h2['B'+k]; if(c2) c2.z='$#,##0'; }
-    XLSX.utils.book_append_sheet(wb, h2, 'Por categoría');
-    if (prods.length>1) { var h3 = XLSX.utils.aoa_to_sheet(prods); h3['!cols']=[{wch:11},{wch:24},{wch:22},{wch:30},{wch:12}]; for (var m=2;m<=prods.length;m++){ var c3=h3['E'+m]; if(c3) c3.z='$#,##0'; } XLSX.utils.book_append_sheet(wb, h3, 'Productos'); }
-    XLSX.writeFile(wb, 'Gastos '+S.nombre+' '+mesTxt(S.mes)+'.xlsx');
+    // Resumen por categoría
+    var catF = Object.keys(por).sort(function(a,c){return por[c]-por[a];}).map(function(c){ return [c, cnt[c], por[c], tot?por[c]/tot:0]; });
+    XLSX.utils.book_append_sheet(wb, hoja(['Categoría','Gastos','Valor','% del mes'], catF, [24,9,16,11], ['cat','c','$','%'], ['TOTAL', gs.length, tot, 1]), 'Resumen');
+    // Gastos
+    var filas = gs.map(function(g){ var d=det(g)||{items:[]}; return [fch(g.fecha), g.hora||'', g.categoria, g.nota||'', g.medio==='Tarjeta'?'Tarjeta crédito':(g.medio||''), g.valor, d.negocio||'', (d.items||[]).map(function(x){return x.d+' '+pesos(x.v);}).join('; '), g.foto?'📷':'']; });
+    XLSX.utils.book_append_sheet(wb, hoja(['Fecha','Hora','Categoría','Descripción','Cómo pagó','Valor','Negocio','Productos','Recibo'], filas, [11,7,18,28,15,13,22,48,7], ['c','c','cat','t','t','$','t','w','c'], ['TOTAL','','','','',tot,'','','']), 'Gastos');
+    // Productos
+    var prods=[]; gs.forEach(function(g){ var d=det(g)||{items:[]}; (d.items||[]).forEach(function(x){ prods.push([fch(g.fecha), g.categoria, d.negocio||'', x.d, x.v]); }); });
+    if (prods.length) { var tp=prods.reduce(function(s,x){return s+(+x[4]||0);},0);
+      XLSX.utils.book_append_sheet(wb, hoja(['Fecha','Categoría','Negocio','Producto','Valor'], prods, [11,18,24,34,13], ['c','cat','t','t','$'], ['TOTAL','','','',tp]), 'Productos'); }
+    // Saldos
+    if (S.saldos && S.saldos.length) { var sf=S.saldos.filter(function(x){return x.configurada!==false;}).map(function(x){ var k=CTAS.filter(function(q){return q.k===x.cuenta;})[0]; return [k?k.n:x.cuenta, x.saldo]; });
+      XLSX.utils.book_append_sheet(wb, hoja(['Cuenta','Saldo hoy'], sf, [22,16], ['cat','$']), 'Saldos'); }
+    XLSX.writeFile(wb, 'Gastos '+S.nombre+' '+mesTxt(S.mes)+'.xlsx', {cellStyles:true});
     b.disabled=false; b.textContent='⬇️ Descargar Excel del mes';
   }).catch(function(e){ b.disabled=false; b.textContent='⬇️ Descargar Excel del mes'; toast(e.message); });
 }
