@@ -267,12 +267,18 @@ var G = {clase: 'gasto', caja: ls('pg_g_caja') || '1', archivos: [], preps: [], 
 function jornadaG(){ return new Date(Date.now() - 4 * 3600000); } // de 12 a 4 a. m. cuenta para el día anterior
 function hoyG(){ var t = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Bogota', year:'numeric', month:'2-digit', day:'2-digit'}).format(jornadaG()).split('-'); return {a:+t[0], m:+t[1], d:+t[2]}; }
 function hoyCorto(){ var t = new Intl.DateTimeFormat('es-CO', {timeZone:'America/Bogota', weekday:'long', day:'numeric', month:'long'}).format(jornadaG()).replace(',', ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+// 9 dic 2026 (Aníbal): en Urabá y Ortíz Nequi no deja tomar pantallazos y la captura sale 100 % negra
+function gEsNegra(cx, w, h){
+  try { var d = cx.getImageData(0, 0, w, h).data, n = 0, osc = 0, paso = Math.max(4, Math.floor(d.length / 4 / 4000)) * 4;
+    for (var i = 0; i < d.length; i += paso){ n++; if (d[i] + d[i + 1] + d[i + 2] < 45) osc++; }
+    return n > 0 && osc / n > 0.985; } catch (e) { return false; }
+}
 function gPrep(f){
   return new Promise(function(res){
-    var b64 = function(blob, tipo, nombre){ var r = new FileReader(); r.onload = function(){ res({base64: r.result.split(',')[1], tipo: tipo, nombre: nombre}); }; r.readAsDataURL(blob); };
+    var b64 = function(blob, tipo, nombre, negro){ var r = new FileReader(); r.onload = function(){ res({base64: r.result.split(',')[1], tipo: tipo, nombre: nombre, negro: !!negro}); }; r.readAsDataURL(blob); };
     if (f.type.indexOf('image/') !== 0 || f.type === 'image/gif') return b64(f, f.type, f.name);
     var img = new Image();
-    img.onload = function(){ var k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(function(b){ b64(b || f, b ? 'image/jpeg' : f.type, f.name.replace(/\.[^.]+$/, '') + '.jpg'); }, 'image/jpeg', 0.72); };
+    img.onload = function(){ var k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); var cx = c.getContext('2d'); cx.drawImage(img, 0, 0, c.width, c.height); var negro = gEsNegra(cx, c.width, c.height); c.toBlob(function(b){ b64(b || f, b ? 'image/jpeg' : f.type, f.name.replace(/\.[^.]+$/, '') + '.jpg', negro); }, 'image/jpeg', 0.72); };
     img.onerror = function(){ b64(f, f.type, f.name); };
     img.src = URL.createObjectURL(f);
   });
@@ -366,14 +372,33 @@ function pGastos(){
 }
 function gSubir(){
   if (!G.archivos.length){ G.msg = {k:'bad', t:'Toma la foto o escoge el archivo del gasto.'}; pintar(); return; }
+  if (G.clase !== 'cierre' && !G.negroOk){
+    Promise.all(G.preps).then(function(ps){
+      var neg = []; ps.forEach(function(p, i){ if (p && p.negro) neg.push(i); });
+      if (!neg.length){ G.negroOk = true; gSubir(); return; }
+      var nq = G.clase === 'nequi', que = nq ? 'el SALDO Nequi' : 'el VALOR del gasto';
+      if (!confirm('⚠️ Esta captura salió en NEGRO: Nequi no deja tomar pantallazos en este celular.\n\n• Aceptar = escribir ' + que + ' ahora (la captura se sube igual como soporte).\n• Cancelar = quitarla y tomarle FOTO a la pantalla con otro celular.')){
+        neg.reverse().forEach(function(i){ G.archivos.splice(i, 1); G.preps.splice(i, 1); G.urls.splice(i, 1); });
+        G.msg = {k:'bad', t:'Captura en negro quitada. Tómele una foto a la pantalla de Nequi con otro celular (botón 📷 Tomar foto) o vuelva a subirla y escriba ' + que + '.'}; pintar(); return;
+      }
+      var v = prompt((nq ? 'Saldo Nequi' : 'Valor del gasto') + ' (solo números):', '');
+      v = String(v || '').replace(/[^\d]/g, '');
+      if (!v){ G.msg = {k:'bad', t:'No se subió: falta escribir ' + que + '.'}; pintar(); return; }
+      G.manual = {}; neg.forEach(function(i){ G.manual[i] = v; });
+      G.negroOk = true; gSubir();
+    });
+    return;
+  }
+  G.negroOk = false;
   // 9 dic 2026 (Aníbal): no se sube el cierre si hay gastos sin valor o con valor dudoso (¿?): la cajera los pone o confirma primero
   if (G.clase === 'cierre'){
-    var malos = (G.lista || []).filter(function(x){ return !x.soporte && !x.leyendo && (!(x.valor > 0) || x.duda); });
-    if (malos.length){ G.msg = {k:'bad', t:'Antes de subir el cierre, pon o confirma el valor de ' + (malos.length === 1 ? 'este gasto' : 'estos ' + malos.length + ' gastos') + ': ' + malos.slice(0, 6).map(function(x){ return (x.nota || 'Gasto') + ' (' + x.hora + ')'; }).join(', ') + '. Toca el valor en "Gasto Caja" o "Gasto Nequi".'}; pintar(); return; }
+    var malos = (G.lista || []).filter(function(x){ return !x.leyendo && (x.soporte === 'nequi' ? (!(x.saldo > 0) || x.duda) : !x.soporte && (!(x.valor > 0) || x.duda)); });
+    if (malos.length){ G.msg = {k:'bad', t:'Antes de subir el cierre, pon o confirma el valor de ' + (malos.length === 1 ? 'este gasto' : 'estos ' + malos.length + ' gastos') + ': ' + malos.slice(0, 6).map(function(x){ return (x.nota || 'Gasto') + ' (' + x.hora + ')'; }).join(', ') + '. Toca el valor en "Gasto Caja", "Gasto Nequi" o "Saldo Nequi".'}; pintar(); return; }
   }
   var total = G.archivos.length, ahora = new Intl.DateTimeFormat('es-CO', {timeZone:'America/Bogota', hour:'numeric', minute:'2-digit'}).format(new Date());
   // El gasto aparece de una en la lista y el formulario queda libre; se envía por detrás
-  G.archivos.forEach(function(f, i){ G.pend.unshift({f:f, prep:G.preps[i], url:G.urls[i], nota:G.nota, caja:G.caja, clase:G.clase, hora:ahora, n:i + 1, total:total, estado:'subiendo', antes:(G.lista || []).map(function(x){ return x.id; }), intentos:0}); });
+  var man = G.manual || {}; G.manual = null;
+  G.archivos.forEach(function(f, i){ G.pend.unshift({manual:man[i] || '', f:f, prep:G.preps[i], url:G.urls[i], nota:G.nota, caja:G.caja, clase:G.clase, hora:ahora, n:i + 1, total:total, estado:'subiendo', antes:(G.lista || []).map(function(x){ return x.id; }), intentos:0}); });
   G.archivos = []; G.preps = []; G.urls = []; G.nota = ''; G.msg = null; G.clase = 'gasto';
   pintar(); gCola();
 }
@@ -402,13 +427,15 @@ function gFallo(it){
   G.activos--; it.estado = 'error'; it.va = false; it.intentos = 1; pintar(); gCola();
 }
 function gEnviar(it){
-  gYaSubio(it).then(function(ya){ if (ya) gListo(it); else gEnviar2(it); });
+  gYaSubio(it).then(function(ya){ if (ya){ if (it.manual && it.tomado) fetch(API_G + '?accion=valor&id=' + encodeURIComponent(it.tomado) + '&v=' + it.manual, {credentials:'omit'}).catch(function(){}); gListo(it); } else gEnviar2(it); });
 }
 function gEnviar2(it){
   (it.prep || gPrep(it.f)).then(function(p){
     return fetch(API_G, {method:'POST', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({accion:'subirCierre', s:SEDE, clase:it.clase || 'gasto', caja:it.caja, nota:it.nota, nombre:p.nombre, tipo:p.tipo, base64:p.base64, n:it.n, total:it.total})});
   }).then(function(r){ return r.json(); }).then(function(j){
     if (!j.ok) throw new Error(j.error || 'Error');
+    if (it.manual && j.data && j.data.id){ var id = encodeURIComponent(j.data.id), v = it.manual;
+      fetch(API_G + '?accion=leer&id=' + id, {credentials:'omit'}).catch(function(){}).then(function(){ return fetch(API_G + '?accion=valor&id=' + id + '&v=' + v, {credentials:'omit'}); }).then(function(){ gCargar(); }).catch(function(){}); }
     gListo(it);
   }).catch(function(){ gFallo(it); });
 }
