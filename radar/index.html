@@ -686,7 +686,7 @@ function panelCompacto(titulo,cls,medio,lista,full){
   return h+'</table></div>';
 }
 /* 8 dic 2026 (Aníbal): teléfono de WhatsApp de quien mandó el comprobante, para encontrarlo si hay que buscarlo */
-function waTd(p){var d=String(p.wa||'').replace(/[^0-9]/g,'');if(d.length<10)return '<td class="c"></td>';var t=d.slice(-10);return '<td class="c"><a href="https://wa.me/'+(d.length===10?'57'+d:d)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#128c7e;font-weight:700;text-decoration:none;white-space:nowrap">'+t.slice(0,3)+' '+t.slice(3,6)+' '+t.slice(6)+'</a></td>'}
+function waTd(p){var d=String(p.wa||'').replace(/[^0-9]/g,'');if(d.length<10)return '<td class="c"></td>';var t=d.slice(-10);return '<td class="c" style="white-space:nowrap;font-weight:700">'+t.slice(0,3)+' '+t.slice(3,6)+' '+t.slice(6)+'</td>'}
 function cuadraHTML(L,conW){
   var M=[['Bancolombia','Bancolombia'],['Nequi','Nequi']];if(conW)M.push(['Wompi','Wompi']);
   var h='<div class="pgp pgq"><div class="pt">¿CUADRA EL DÍA? · radar contra lo facturado en el sistema</div><table><tr><th>Medio</th><th>Llegó</th><th>Facturado</th><th>Diferencia</th><th>Resultado</th></tr>';var TL=0,TF=0;
