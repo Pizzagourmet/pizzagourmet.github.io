@@ -397,6 +397,8 @@ function detalleP(p){
   if(p.caja)add('Caja',esc(p.caja));
   if(p.cajero)add('Cajero',esc(p.cajero));
   add('Estado',ICON[p.estado]+' '+TXT[p.estado]);
+  if(p.como)add('Cómo pagó',esc(p.como));
+  if(p.metodo)add('En la caja',esc(p.metodo));
   if(p.nota)add('Nota',esc(p.nota));
   if(p.refImg)add('Comprobante','<a class="opc" target="_blank" onclick="event.stopPropagation()" href="'+esc(p.refImg)+'">📄 Ver comprobante</a>');
   var pr=p.texto?'<div class="prueba"><b>📩 Prueba del pago</b> (mensaje original del banco):<br>'+esc(p.texto).replace(/(https:\/\/[^\s<]+\/(?:pimg|chats\/img)\/[A-Za-z0-9]+)/g,'<a target="_blank" onclick="event.stopPropagation()" href="$1">📄 Ver comprobante</a>')+'</div>':'';
