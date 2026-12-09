@@ -88,7 +88,7 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .kc .kp{font-size:24px;font-weight:800;margin:3px 0 1px}
 .kc small{font-size:13px;color:#3d4a59}
 .kc.ok{background:#d9f1e2;border-color:#c3e6d0}.kc.ok .kp{color:#0f6b39}
-.kc.alto{background:#fbebc7;border-color:#f2dca8}.kc.alto .kp{color:#895a00}
+.kc.alto{background:#dbe8f7;border-color:#c5d8ee}.kc.alto .kp{color:#1f4e79}
 .tit{font-size:14px;margin:4px 2px 8px;color:var(--azul);font-weight:700}
 .kc{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 .catres{color:var(--mut);font-size:14px;margin:-4px 0 12px}
@@ -114,8 +114,8 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .codbox{margin-top:10px;background:var(--vecl);border:1px solid #bfe3cc;border-radius:12px;padding:12px;font-size:14px;text-align:center}
 .codbox .cod{font-size:34px;font-weight:800;letter-spacing:6px;color:var(--verde);margin:4px 0}
 .catedit span:last-child{display:flex;gap:4px;align-items:center}
-.sol{background:#fbebc7;border:1px solid #f2dca8;border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.sol small{display:block;color:#6b5320;font-size:12px}
+.sol{background:#dbe8f7;border:1px solid #c5d8ee;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.sol small{display:block;color:#5f6b7a;font-size:12px}
 .sol .btn{margin-top:8px;padding:11px;font-size:15px}
 .em.ft{position:relative;cursor:pointer;outline:2px solid var(--azul2);outline-offset:-2px}
 .bdg{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:13px;background:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -181,7 +181,7 @@ function api(ruta, body, metodo){
 /* ---------- login ---------- */
 function pintarLogin(msg, bad){
   $('app').innerHTML = '<div class="login"><h1>💸 Mis gastos</h1><p>Tus gastos personales. Cada uno ve solo los suyos.</p>'
-    + '<div class="quien">'+[['anibal','Aníbal','A','#1f4e79'],['milena','Milena','M','#0f6b39'],['felipe','Aníbal Felipe','AF','#2e75b6'],['nicolas','Nicolás','N','#895a00']].map(function(x){return '<button data-q="'+x[0]+'" class="'+(S.quien===x[0]?'on':'')+'"><i class="av" style="background:'+x[3]+'">'+x[2]+'</i>'+x[1]+'</button>';}).join('')+'</div>'
+    + '<div class="quien">'+[['anibal','Aníbal','A','#1f4e79'],['milena','Milena','M','#0f6b39'],['felipe','Aníbal Felipe','AF','#2e75b6'],['nicolas','Nicolás','N','#2a7d50']].map(function(x){return '<button data-q="'+x[0]+'" class="'+(S.quien===x[0]?'on':'')+'"><i class="av" style="background:'+x[3]+'">'+x[2]+'</i>'+x[1]+'</button>';}).join('')+'</div>'
     + '<button class="equipo'+(S.quien==='equipo'?' on':'')+'" data-q="equipo">👥 Soy del equipo de Pizza Gourmet</button>'
     + (S.quien==='equipo' ? '<input id="lnom" maxlength="40" placeholder="Tu nombre (solo la primera vez)" value="'+esc(S.lnom||'')+'" style="margin-bottom:10px"><input id="lnum" type="tel" inputmode="numeric" maxlength="13" placeholder="Tu celular" value="'+esc(ls('gp_num')||'')+'" style="margin-bottom:10px">'
        + (S.pideCod ? '<input id="lcod" inputmode="numeric" maxlength="6" placeholder="Código que te dio la familia" value="'+esc(S.cod||'')+'" style="margin-bottom:10px">' : '') : '')
