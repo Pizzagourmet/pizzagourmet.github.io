@@ -123,6 +123,8 @@ nav button.on{color:var(--yel)}
 .g-val{font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .g-val[data-gval]{border:1px solid #3a3a3a;border-radius:8px;padding:4px 8px}
 .g-val[data-gval]::after{content:' ✏️';font-size:12px}
+.g-val.duda{color:#f0a040!important;border-color:#f0a040}
+.g-val.duda::after{content:' ¿?';font-size:12px}
 .g-sin{color:var(--yel);border:1px dashed var(--yel);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;white-space:nowrap}
 .g-clases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .g-clase{border:1px solid #3a3a3a;background:#161616;border-radius:12px;padding:9px 4px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.25}
@@ -330,7 +332,7 @@ function pGastos(){
     var mini = it.thumb ? ' style="background-image:url(data:image/png;base64,' + it.thumb + ')"' : '';
     return '<button type="button" class="g-item" data-gver="' + i + '"><span class="g-mini"' + mini + '>' + (it.thumb ? '' : (nq ? '💜' : '🖨️')) + '</span>'
       + '<span class="g-inf"><b>' + esc(it.nota) + '</b><small>' + (it.caja ? 'Caja ' + esc(it.caja) : 'Carpeta del día') + ' · ' + esc(it.hora) + '</small></span>'
-      + (nq ? (it.saldo > 0 ? '<span class="g-val" data-gval="' + i + '">' + $m(it.saldo) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner saldo</span>') : '<span class="g-val">✅</span>')
+      + (nq ? (it.saldo > 0 ? '<span class="g-val' + (it.duda ? ' duda' : '') + '" data-gval="' + i + '">' + $m(it.saldo) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner saldo</span>') : '<span class="g-val">✅</span>')
       + '</button>';
   }).join('') + '</div>';
   var nqH = '';
@@ -341,7 +343,7 @@ function pGastos(){
       var mini = it.thumb ? ' style="background-image:url(data:image/png;base64,' + it.thumb + ')"' : '';
       return '<button type="button" class="g-item" data-gver="' + i + '"><span class="g-mini"' + mini + '>' + (it.thumb ? '' : '💜') + '</span>'
         + '<span class="g-inf"><b>' + esc(it.nota || 'Gasto') + '</b><small>💜 Nequi · ' + esc(it.hora) + (it.corr ? ' · <span style="color:#f0a040">✏️ corregido</span>' : '') + '</small></span>'
-        + (it.valor > 0 ? '<span class="g-val" data-gval="' + i + '" style="color:#b48ce8">' + $m(it.valor) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner valor</span>')
+        + (it.valor > 0 ? '<span class="g-val' + (it.duda ? ' duda' : '') + '" data-gval="' + i + '" style="color:#b48ce8">' + $m(it.valor) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner valor</span>')
         + '</button>';
     }).join('') + '</div>'
     + '<div class="g-total" style="background:#2a1f3d;color:#d9c7ff"><span><span style="font-weight:800">TOTAL NEQUI</span>' + (faltNq ? '<small>' + faltNq + (faltNq === 1 ? ' gasto sin valor' : ' gastos sin valor') + '</small>' : '') + '</span><b>' + $m(totNq) + '</b></div>';
@@ -355,15 +357,20 @@ function pGastos(){
     var mini = it.thumb ? ' style="background-image:url(data:image/png;base64,' + it.thumb + ')"' : '';
     return '<button type="button" class="g-item" data-gver="' + i + '"><span class="g-mini"' + mini + '>' + (it.thumb ? '' : (it.tipo === 'application/pdf' ? '📄' : '📎')) + '</span>'
       + '<span class="g-inf"><b>' + esc(it.nota || 'Gasto') + '</b><small>' + (it.caja ? 'Caja ' + esc(it.caja) : 'Carpeta del día') + ' · ' + esc(it.hora) + (it.corr ? ' · <span style="color:#f0a040">✏️ corregido</span>' : '') + '</small></span>'
-      + (it.valor > 0 ? '<span class="g-val" data-gval="' + i + '">' + $m(it.valor) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner valor</span>')
+      + (it.valor > 0 ? '<span class="g-val' + (it.duda ? ' duda' : '') + '" data-gval="' + i + '">' + $m(it.valor) + '</span>' : '<span class="g-sin" data-gval="' + i + '">poner valor</span>')
       + '</button>';
   }).join('') + '</div>';
   faltan += pg.length;
-  h += '<div class="g-total"><span><span style="font-weight:800">TOTAL CAJA HOY</span>' + (faltan ? '<small>' + faltan + (faltan === 1 ? ' gasto sin valor' : ' gastos sin valor') + '</small>' : '') + '</span><b>' + $m(total) + '</b></div>';
+  h += '<div class="g-total"><span><span style="font-weight:800">TOTAL CAJA HOY</span>' + (faltan ? '<small>' + faltan + (faltan === 1 ? ' gasto sin valor' : ' gastos sin valor') + '</small>' : '') + (function(){ var d = l.filter(function(x){ return x.duda && x.valor > 0; }).length; return d ? '<small style="color:#f0a040">' + d + ' por confirmar (¿?)</small>' : ''; })() + '</span><b>' + $m(total) + '</b></div>';
   return h;
 }
 function gSubir(){
   if (!G.archivos.length){ G.msg = {k:'bad', t:'Toma la foto o escoge el archivo del gasto.'}; pintar(); return; }
+  // 9 dic 2026 (Aníbal): no se sube el cierre si hay gastos sin valor o con valor dudoso (¿?): la cajera los pone o confirma primero
+  if (G.clase === 'cierre'){
+    var malos = (G.lista || []).filter(function(x){ return !x.soporte && !x.leyendo && (!(x.valor > 0) || x.duda); });
+    if (malos.length){ G.msg = {k:'bad', t:'Antes de subir el cierre, pon o confirma el valor de ' + (malos.length === 1 ? 'este gasto' : 'estos ' + malos.length + ' gastos') + ': ' + malos.slice(0, 6).map(function(x){ return (x.nota || 'Gasto') + ' (' + x.hora + ')'; }).join(', ') + '. Toca el valor en "Gasto Caja" o "Gasto Nequi".'}; pintar(); return; }
+  }
   var total = G.archivos.length, ahora = new Intl.DateTimeFormat('es-CO', {timeZone:'America/Bogota', hour:'numeric', minute:'2-digit'}).format(new Date());
   // El gasto aparece de una en la lista y el formulario queda libre; se envía por detrás
   G.archivos.forEach(function(f, i){ G.pend.unshift({f:f, prep:G.preps[i], url:G.urls[i], nota:G.nota, caja:G.caja, clase:G.clase, hora:ahora, n:i + 1, total:total, estado:'subiendo', antes:(G.lista || []).map(function(x){ return x.id; }), intentos:0}); });
@@ -408,9 +415,9 @@ function gEnviar2(it){
 function gValor(i){
   var it = G.lista && G.lista[i]; if (!it) return;
   var nq = it.soporte === 'nequi', cur = nq ? it.saldo : it.valor;
-  var v = prompt((nq ? 'Saldo Nequi' : 'Valor del gasto "' + (it.nota || 'Gasto') + '"') + ' (solo números).\nEl cambio queda registrado con el valor que leyó la app.', cur > 0 ? cur : '');
+  var v = prompt((it.duda && cur > 0 ? '⚠️ La app no está segura de este valor. Mira la foto y confirma o corrige.\n' : '') + (nq ? 'Saldo Nequi' : 'Valor del gasto "' + (it.nota || 'Gasto') + '"') + ' (solo números).\nEl cambio queda registrado con el valor que leyó la app.', cur > 0 ? cur : '');
   if (v == null) return; v = String(v).replace(/[^\d]/g, ''); if (!v) return;
-  if (nq) it.saldo = +v; else it.valor = +v; pintar();
+  if (nq) it.saldo = +v; else it.valor = +v; it.duda = false; pintar();
   fetch(API_G + '?accion=valor&id=' + encodeURIComponent(it.id) + '&v=' + v, {credentials:'omit'}).then(function(r){ return r.json(); })
     .then(function(j){ if (!j.ok) throw new Error(j.error || ''); it.corr = it.corr || {}; pintar(); }).catch(function(e){ alert('No se guardó el valor. ' + ((e && e.message) || 'Revisa el internet e intenta otra vez.')); gCargar(); });
 }
