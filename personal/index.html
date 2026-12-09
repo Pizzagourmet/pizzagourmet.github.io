@@ -249,8 +249,6 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0))}
 .ay summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center}
 .ay summary::-webkit-details-marker{display:none}.ay summary::after{content:'›';margin-left:auto;font-size:20px;color:#8a97a8;transition:transform .2s}.ay[open] summary::after{transform:rotate(90deg)}
 .ay ul{margin:0;padding:0 16px 12px 34px;font-size:14px;line-height:1.45;color:#3b4656}.ay li{margin:0 0 7px}
-.rev{border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:13.5px;line-height:1.4}.rev.ok{background:#e8f6ee;color:#0f6b39}.rev.mal{background:#fff3e0;color:#8a4b00}.rev ul{margin:6px 0 0;padding-left:18px}.rev li{margin:0 0 4px}
-.dq{font-size:12px;color:#8a97a8;margin:-4px 0 6px 4px}
 </style>
 </head>
 <body>
@@ -688,7 +686,7 @@ function cargarPrecios(){ var tok=S.tok, lb=S.libro; api('precios').then(functio
 function normProd(t){ var x=sinTilde(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(), q=1, m=x.match(/(?:^| )x ?(\d{1,2})(?: |$)/);
   if (m) { q=+m[1]||1; x=x.replace(m[0],' ').trim(); } return {k:x, q:q}; }
 function agruparPrecios(){
-  var G={}; (S.precios||[]).forEach(function(it){ var n=normProd(it.d); if (it.q > 0) n.q = it.q; if (!n.k || n.k.length<3) return; var g=G[n.k]||(G[n.k]={k:n.k, n:it.d.replace(/\s*x ?\d{1,2}\b/i,'').trim(), l:[]}); g.l.push({v:Math.round(it.v/n.q), neg:(it.negocio||'Sin negocio').trim(), f:it.fecha}); });
+  var G={}; (S.precios||[]).forEach(function(it){ var n=normProd(it.d); if (!n.k || n.k.length<3) return; var g=G[n.k]||(G[n.k]={k:n.k, n:it.d.replace(/\s*x ?\d{1,2}\b/i,'').trim(), l:[]}); g.l.push({v:Math.round(it.v/n.q), neg:(it.negocio||'Sin negocio').trim(), f:it.fecha}); });
   return Object.keys(G).map(function(k){ var g=G[k]; g.l.sort(function(a,b){ return a.v-b.v || b.f.localeCompare(a.f); }); var negs={}; g.l.forEach(function(x){ var nk=sinTilde(x.neg); if(!negs[nk]||x.v<negs[nk].v) negs[nk]=x; }); g.negs=Object.keys(negs).map(function(k2){ return negs[k2]; }).sort(function(a,b){ return a.v-b.v; }); g.ult=g.l.slice().sort(function(a,b){ return b.f.localeCompare(a.f); })[0]; return g; })
     .sort(function(a,b){ return (b.negs.length>1)-(a.negs.length>1) || b.l.length-a.l.length; });
 }
@@ -948,7 +946,7 @@ function abrirGasto(g){
   pintarChips(); pintarDet(); fechaTxt();
   $('fFecha').onchange = fechaTxt;
   $('fFechaB').onclick = function(){ var i=$('fFecha'); i.style.display='block'; try{ i.showPicker(); }catch(e){ i.focus(); } };
-  $('fMonto').oninput=function(){ var v=fmtMonto(this.value); this.value = v ? '$'+v : ''; pintarRev(); };
+  $('fMonto').oninput=function(){ var v=fmtMonto(this.value); this.value = v ? '$'+v : ''; };
   if ($('fFoto')) $('fFoto').onclick=function(){ $('cam').value=''; $('cam').click(); };
   if ($('fVer')) $('fVer').onclick=function(){ verFoto(g.id); };
   $('fOk').onclick=guardar;
@@ -958,21 +956,9 @@ function fechaTxt(){ var i=$('fFecha'), t=$('fFechaT'); if(!i||!t) return; var v
   t.textContent = v===hoyISO() ? 'Hoy' : v===ay ? 'Ayer' : cap(new Date(v+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'})); }
 function leerDet(){
   var fil = $('hoja').querySelectorAll('.drow'); if (!fil.length && !$('dNeg')) return;
-  var prev = S.f.det.items || [];
-  S.f.det.items = [].map.call(fil, function(r, i){ var o = {d:(r.querySelector('.dd').value||'').trim(), v:Number((r.querySelector('.dv').value||'').replace(/[^\d-]/g,''))||0}, a = prev[i]; if (a && a.q) o.q = a.q; if (a && a.pu) o.pu = a.pu; return o; });
+  S.f.det.items = [].map.call(fil, function(r){ return {d:(r.querySelector('.dd').value||'').trim(), v:Number((r.querySelector('.dv').value||'').replace(/[^\d-]/g,''))||0}; });
   if ($('dNeg')) S.f.det.negocio = ($('dNeg').value||'').trim();
 }
-function revisar(D){
-  var it = (D && D.items) || [], notas = [], tot = Number((($('fMonto')||{}).value||'').replace(/\D/g,''))||0;
-  it.forEach(function(x){ if (x.q && x.pu && x.v > 0) { var m = Math.round(x.q * x.pu); if (Math.abs(m - x.v) > Math.max(50, x.v * 0.01)) notas.push('<b>'+esc(x.d)+'</b>: '+x.q+' × '+pesos(x.pu)+' = '+pesos(m)+', pero dice '+pesos(x.v)); } });
-  var suma = it.reduce(function(a,x){ return a+(x.v||0); },0);
-  if (it.length && tot > 0 && Math.abs(suma - tot) > Math.max(100, tot * 0.01)) notas.push('Los productos suman <b>'+pesos(suma)+'</b> y el total es <b>'+pesos(tot)+'</b> ('+(suma>tot?'sobran ':'faltan ')+pesos(Math.abs(suma-tot))+')');
-  if (!it.length) return '';
-  var nq = it.filter(function(x){ return x.q && x.pu; }).length;
-  return notas.length ? '<div class="rev mal">⚠️ <b>Revisa la factura</b><ul>'+notas.map(function(n){ return '<li>'+n+'</li>'; }).join('')+'</ul></div>'
-    : '<div class="rev ok">✅ La factura cuadra'+(nq?': cantidades × precios bien multiplicados':'')+(tot?' y la suma da el total':'')+'.</div>';
-}
-function pintarRev(){ var e=$('dRev'); if (e) e.innerHTML = revisar(S.f.det); }
 function pintarDet(){
   var D = S.f.det, box = $('fDet'); if (!box) return;
   var hay = D.items.length || D.negocio;
@@ -981,18 +967,18 @@ function pintarDet(){
       + '<button class="dmas" id="dAdd">+ Anotar productos a mano</button>';
   } else if (!S.f.verDet) {
     var sm = D.items.reduce(function(s,x){return s+(x.v||0);},0);
-    box.innerHTML = '<div id="dRev">'+revisar(D)+'</div><button class="dres" id="dVer"><span>🧾 '+(D.negocio?esc(D.negocio)+' · ':'')+D.items.length+(D.items.length===1?' producto':' productos')+' · '+pesos(sm)+'</span><small>Ver / editar</small></button>';
+    box.innerHTML = '<button class="dres" id="dVer"><span>🧾 '+(D.negocio?esc(D.negocio)+' · ':'')+D.items.length+(D.items.length===1?' producto':' productos')+' · '+pesos(sm)+'</span><small>Ver / editar</small></button>';
     $('dVer').onclick=function(){ S.f.verDet=true; pintarDet(); };
     return;
   } else {
     var sum = D.items.reduce(function(s,x){return s+(x.v||0);},0);
     box.innerHTML = '<div class="lbl">Productos del recibo</div><div class="dbox"><input id="dNeg" class="dneg" placeholder="Negocio" value="'+esc(D.negocio||'')+'">'
-      + D.items.map(function(x,i){ return '<div class="drow"><input class="dd" value="'+esc(x.d)+'" placeholder="Producto"><input class="dv" inputmode="numeric" value="'+(x.v?fmtMonto(x.v):'')+'" placeholder="$"><button data-i="'+i+'">✕</button></div>'+(x.q&&x.pu?'<div class="dq">'+x.q+' × '+pesos(x.pu)+'</div>':''); }).join('')
-      + '<button class="dmas" id="dAdd">+ Producto</button><div class="dsum">Suma de productos: <b>'+pesos(sum)+'</b></div></div><div id="dRev">'+revisar(D)+'</div>';
+      + D.items.map(function(x,i){ return '<div class="drow"><input class="dd" value="'+esc(x.d)+'" placeholder="Producto"><input class="dv" inputmode="numeric" value="'+(x.v?fmtMonto(x.v):'')+'" placeholder="$"><button data-i="'+i+'">✕</button></div>'; }).join('')
+      + '<button class="dmas" id="dAdd">+ Producto</button><div class="dsum">Suma de productos: <b>'+pesos(sum)+'</b></div></div>';
   }
   if ($('dAdd')) $('dAdd').onclick=function(){ leerDet(); S.f.verDet=true; S.f.det.items.push({d:'',v:0}); pintarDet(); var r=$('hoja').querySelectorAll('.dd'); if(r.length) r[r.length-1].focus(); };
   [].forEach.call(box.querySelectorAll('.drow button'), function(b){ b.onclick=function(){ leerDet(); S.f.det.items.splice(+b.getAttribute('data-i'),1); pintarDet(); }; });
-  [].forEach.call(box.querySelectorAll('.dv'), function(inp){ inp.oninput=function(){ var neg=/^-/.test(this.value); var v=fmtMonto(this.value); this.value=(neg?'-':'')+v; }; inp.onblur=function(){ leerDet(); var s=S.f.det.items.reduce(function(a,x){return a+(x.v||0);},0); var e=box.querySelector('.dsum b'); if(e) e.textContent=pesos(s); pintarRev(); }; });
+  [].forEach.call(box.querySelectorAll('.dv'), function(inp){ inp.oninput=function(){ var neg=/^-/.test(this.value); var v=fmtMonto(this.value); this.value=(neg?'-':'')+v; }; inp.onblur=function(){ leerDet(); var s=S.f.det.items.reduce(function(a,x){return a+(x.v||0);},0); var e=box.querySelector('.dsum b'); if(e) e.textContent=pesos(s); }; });
   if ($('dLeer')) $('dLeer').onclick=function(){
     var bt=this; bt.disabled=true; bt.textContent='Leyendo el recibo…';
     fetch(API+'foto?id='+S.f.id+'&t='+S.tok+(S.libro?'&libro='+S.libro:'')).then(function(r){ if(!r.ok) throw new Error('Sin foto'); return r.blob(); })
@@ -1043,7 +1029,7 @@ $('cam').onchange = function(){
       if (j.valor > 0) {
         if (!($('fMonto').value||'').replace(/\D/g,'')) $('fMonto').value = '$' + fmtMonto(j.valor);
         if (!$('fNota').value && j.que) $('fNota').value = j.que;
-        pintarRev(); bt.querySelector('.t').innerHTML = (j.seguro ? 'Valor leído: ' : 'Revisa el valor: ') + pesos(j.valor) + '<small>' + esc(j.que||'') + fTx + '</small>';
+        bt.querySelector('.t').innerHTML = (j.seguro ? 'Valor leído: ' : 'Revisa el valor: ') + pesos(j.valor) + '<small>' + esc(j.que||'') + fTx + '</small>';
       } else bt.querySelector('.t').innerHTML = 'No pude leer el valor<small>Escríbelo arriba</small>';
     }).catch(function(){ bt.querySelector('.t').innerHTML = 'Foto lista<small>Escribe el valor arriba</small>'; });
   };
