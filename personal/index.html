@@ -156,6 +156,13 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .dk small{display:block;font-size:12.5px;color:#3d4a59}
 .dk b{display:block;font-size:21px;font-weight:800;margin:3px 0 2px;color:var(--azul);white-space:nowrap}
 .dk .ve b{color:var(--verde)}
+.flu{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;margin-bottom:12px}
+.flu .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;font-size:15px}
+.flu .r b{font-size:19px;white-space:nowrap}.flu .en b{color:var(--verde)}.flu .sa b{color:var(--azul)}
+.flu .qu{background:var(--vecl);border-radius:10px;padding:12px;margin:2px -4px 0;font-weight:700;color:var(--verde)}.flu .qu b{font-size:24px}
+.flu .qu.mal{background:#f4f6f9;color:var(--bad)}
+.flu p{font-size:13.5px;color:var(--mut);margin:4px 0 0}
+.flu .btn{margin-top:12px;padding:12px;font-size:15px}
 .dc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .dc h3{font-size:15px;margin:0 0 2px;color:var(--azul)}
 .dc .ds{font-size:13px;color:var(--mut);margin:0 0 10px;min-height:17px}
@@ -234,7 +241,7 @@ function entrar(){
   }).catch(function(e){ if (/código/i.test(e.message)) S.pideCod = true; pintarLogin(e.message, true); });
 }
 function toastMsg(t){ var m=$('lmsg'); if(m){ m.textContent=t; m.className='msg bad'; } }
-function salir(sinApi){ S.vista=''; S.hist=null; S.gastos=[]; S.saldos=[]; S.movs=[]; if(!sinApi) api('salir',{}).catch(function(){}); S.tok=''; ls('gp_tok',null); pintarLogin(); }
+function salir(sinApi){ S.vista=''; S.hist=null; S.ingresos=null; S.gastos=[]; S.saldos=[]; S.movs=[]; if(!sinApi) api('salir',{}).catch(function(){}); S.tok=''; ls('gp_tok',null); pintarLogin(); }
 /* ---------- principal ---------- */
 function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 function mesTxt(m){ var p=m.split('-'); return cap(new Date(+p[0], +p[1]-1, 15).toLocaleDateString('es-CO',{month:'long',year:'numeric'})); }
@@ -242,7 +249,7 @@ function moverMes(d){ var p=S.mes.split('-'), dt=new Date(+p[0], +p[1]-1+d, 1); 
 function cargar(){
   if (!S.mes) S.mes = hoyISO().slice(0,7);
   S.hist=null; S.diaSel='';
-  api('mes?mes='+S.mes).then(function(j){ S.gastos=j.gastos||[]; S.cats=j.cats||[]; S.nombre=j.nombre; S.fam=!!j.familia; if (S.vista==='dash') cargarHist(); pintar(); return api('saldos').then(function(k){ S.saldos=k.saldos||[]; S.movs=k.movs||[]; pintar(); }); }).catch(function(e){ if(S.tok) { pintar(); toast(e.message); } });
+  api('mes?mes='+S.mes).then(function(j){ S.gastos=j.gastos||[]; S.ingresos=j.ingresos||[]; S.cats=j.cats||[]; S.nombre=j.nombre; S.fam=!!j.familia; if (S.vista==='dash') cargarHist(); pintar(); return api('saldos').then(function(k){ S.saldos=k.saldos||[]; S.movs=k.movs||[]; pintar(); }); }).catch(function(e){ if(S.tok) { pintar(); toast(e.message); } });
 }
 function cabeza(){
   return '<div class="wrap"><div class="top"><h1>Hola, '+esc(S.nombre)+'<small>Tus gastos personales</small></h1><button class="ico" id="menu">⚙️</button></div>'
@@ -268,10 +275,25 @@ function cargarHist(){
 function barras(l, max, tot, cls, attr){
   return l.map(function(x){ return '<'+(attr?'button':'div')+' class="db '+cls+'"'+(attr?' '+attr+'="'+esc(x.k)+'"':'')+'><div class="f"><span>'+x.n+'</span><b>'+pesos(x.v)+'</b></div><div class="p"><i style="width:'+(max?Math.max(1,x.v*100/max):0)+'%"></i></div><small>'+(tot?(x.v*100/tot).toFixed(1).replace('.',','):0)+'% del mes'+(x.s||'')+'</small></'+(attr?'button':'div')+'>'; }).join('');
 }
+function flujo(tot, actual){
+  var l=S.ingresos||[], en=suma(l), q=en-tot;
+  return '<div class="flu"><div class="r en"><span>⬇️ Entró</span><b>'+pesos(en)+'</b></div><div class="r sa"><span>⬆️ Salió</span><b>'+pesos(tot)+'</b></div>'
+    + (l.length ? '<div class="r qu'+(q<0?' mal':'')+'"><span>'+(q<0?'Gastaste de más':(actual?'Te queda':'Te quedó'))+'</span><b>'+pesos(Math.abs(q))+'</b></div>'
+                : '<p>'+(actual?'Anota la plata que te entró este mes y aquí verás cuánto te queda.':'En este mes no hay plata anotada que haya entrado.')+'</p>')
+    + (actual||l.length ? '<button class="btn sec" id="verIng">'+(actual?'+ Me entró plata':'Ver lo que entró')+'</button>' : '')+'</div>';
+}
+function abrirIngresos(){
+  var l=S.ingresos||[], actual=S.mes===hoyISO().slice(0,7), h='<h2>Lo que entró</h2>';
+  if (actual) h += '<div class="lbl">¿A dónde te entró la plata?</div><div class="chips">'+CTAS.filter(function(c){ return c.k!=='tarjeta'; }).map(function(c){ return '<button class="chip" data-ing="'+c.k+'">'+c.i+' '+c.n+'</button>'; }).join('')+'</div>';
+  if (l.length) h += '<div class="lbl">'+esc(mesTxt(S.mes))+'</div>'+l.map(function(m){ var c=ctaInfo(m.cuenta); return '<div class="mv"><span><b>'+esc(m.nota||'Entró plata')+'</b><small>'+esc(cap(new Date(m.fecha+'T12:00:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})))+(c?' · '+c.n:'')+'</small></span><span class="verde">+'+pesos(m.valor)+'</span></div>'; }).join('');
+  abrirHoja(h);
+  [].forEach.call($('hoja').querySelectorAll('[data-ing]'), function(b){ b.onclick=function(){ abrirCuenta(b.getAttribute('data-ing'),'ingreso'); }; });
+}
 function pintarDash(){
   var G=S.gastos, tot=suma(G), hoy=hoyISO(), actual=S.mes===hoy.slice(0,7), p=S.mes.split('-'), nd=new Date(+p[0], +p[1], 0).getDate();
   var h = cabeza(), ant = S.hist ? S.hist[4].gastos : null, corte = actual ? +hoy.slice(8) : 31;
   var hasta = function(l){ return l.filter(function(g){ return +g.fecha.slice(8)<=corte; }); };
+  h += flujo(tot, actual);
   if (!G.length) h += '<div class="vacio">Todavía no hay gastos este mes.<br>Toca <b>+ Gasto</b> y aquí verás el resumen.</div>';
   else {
     var dia={}; G.forEach(function(g){ var d=+g.fecha.slice(8); (dia[d]=dia[d]||[]).push(g); });
@@ -283,7 +305,7 @@ function pintarDash(){
       else { var dif=b-a; comp = dif===0 ? 'Igual' : (dif>0?'▲ ':'▼ ')+Math.round(Math.abs(dif)*100/a)+'%'; csub = dif===0 ? 'Lo mismo que antes' : pesos(Math.abs(dif))+(dif>0?' más':' menos'); }
     }
     var may = G.slice().sort(function(x,y){ return y.valor-x.valor; });
-    h += '<div class="dk"><div class="ve"><small>Gastado en el mes</small><b>'+pesos(tot)+'</b><small>'+G.length+(G.length===1?' gasto':' gastos')+'</small></div>'
+    h += '<div class="dk"><div class="ve"><small>Gastos anotados</small><b>'+G.length+'</b><small>'+pesos(tot/G.length)+' en promedio</small></div>'
       + '<div class="az"><small>Promedio por día</small><b>'+pesos(tot/van)+'</b><small>'+(actual?'En '+van+(van===1?' día':' días')+' del mes':'En los '+nd+' días')+'</small></div>'
       + '<div class="az"><small>Contra el mes anterior</small><b>'+comp+'</b><small>'+csub+(actual&&ant&&a?', a esta fecha':'')+'</small></div>'
       + '<div class="ve"><small>Gasto más grande</small><b>'+pesos(may[0].valor)+'</b><small>'+esc(may[0].nota||may[0].categoria)+'</small></div></div>';
@@ -312,6 +334,7 @@ function pintarDash(){
   $('app').innerHTML = h + '</div><button class="fab" id="nuevo">+ Gasto</button>';
   cabezaClics();
   var cada = function(q,f){ [].forEach.call($('app').querySelectorAll(q), function(b){ b.onclick=function(){ f(b); }; }); };
+  if ($('verIng')) $('verIng').onclick = abrirIngresos;
   cada('[data-d]', function(b){ S.diaSel=+b.getAttribute('data-d'); pintar(); });
   cada('[data-mes]', function(b){ var m=b.getAttribute('data-mes'); if (m!==S.mes){ S.mes=m; cargar(); window.scrollTo(0,0); } });
   cada('[data-cat]', function(b){ abrirCat(b.getAttribute('data-cat')); });
@@ -408,7 +431,7 @@ function abrirCuenta(k, modo){
     api('mov', body).then(function(j){ S.saldos=j.saldos; toast('Listo ✓'); recargarSaldos(function(){ pintar(); abrirCuenta(k); }); }).catch(function(e){ $('mOk').disabled=false; toast(e.message); });
   };
 }
-function recargarSaldos(fn){ api('saldos').then(function(k){ S.saldos=k.saldos||[]; S.movs=k.movs||[]; if(fn) fn(); }).catch(function(){ if(fn) fn(); }); }
+function recargarSaldos(fn){ var mes=S.mes, tok=S.tok; api('saldos').then(function(k){ S.saldos=k.saldos||[]; S.movs=k.movs||[]; return api('mes?mes='+mes).then(function(j){ if (S.mes===mes && S.tok===tok) { S.ingresos=j.ingresos||[]; pintar(); } if(fn) fn(); }); }).catch(function(){ if(fn) fn(); }); }
 /* ---------- foto en grande ---------- */
 function verFoto(id){
   var g = S.gastos.filter(function(x){return x.id===id;})[0] || {};
