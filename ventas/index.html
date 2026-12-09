@@ -236,6 +236,7 @@
 .mesnav select{flex:1;min-width:0;margin:0}
 .mesnav button{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:#1a1a1a;color:#f5c542;font-size:20px;cursor:pointer}
 .mesnav button:disabled{opacity:.3;cursor:default}
+.mvf{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(255,204,0,.15);color:#ffcc00;font-size:12px;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -862,7 +863,8 @@
     h += '<button class="vm" onclick="var l=this.nextElementSibling;l.classList.toggle(\'oculto\');this.textContent=l.classList.contains(\'oculto\')?\'Ver movimientos ('+r.movs.length+')\':\'Ocultar movimientos\';event.stopPropagation()">Ver movimientos ('+r.movs.length+')</button>';
     h += '<div class="oculto">';
     r.movs.forEach(function(m){
-      h += '<div class="mv"><div>'+esc(m.d || m.n)+'<small>'+esc(m.f)+(m.d?' · '+esc(m.n.charAt(0)+m.n.slice(1).toLowerCase()):'')+'</small></div><span>'+$(m.v)+'</span></div>';
+      var lk = m.u && /^[\w-]{20,}$/.test(m.u) ? '<a class="mvf" href="https://drive.google.com/open?id='+m.u+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Ver factura">📎 Ver factura</a>' : '';
+      h += '<div class="mv"><div>'+esc(m.d || m.n)+'<small>'+esc(m.f)+(m.d?' · '+esc(m.n.charAt(0)+m.n.slice(1).toLowerCase()):'')+'</small>'+lk+'</div><span>'+$(m.v)+'</span></div>';
     });
     return h + '</div>';
   }
