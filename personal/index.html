@@ -181,6 +181,18 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .db .p i{display:block;height:100%;background:var(--azul2);border-radius:0 4px 4px 0}
 .db.ve .p i{background:var(--verde)}
 .db small{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}
+.ojo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:18px;color:#fff}
+.pp{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #e3e8ef;font-size:14.5px}
+.pp:last-of-type{border-bottom:0}.pp small{color:var(--mut);display:block;font-size:12.5px}.pp b{white-space:nowrap}
+.pp.tj b{color:var(--bad)}
+.tjc{background:linear-gradient(135deg,#1f4e79,#2e75b6);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.tjc small{color:#cfe0f3;font-size:12.5px}.tjc .big{font-size:28px;font-weight:800;margin:2px 0 6px}
+.tjc .row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-top:8px}
+.tjc .bar{height:8px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:6px}.tjc .bar i{display:block;height:100%;background:#fff;border-radius:5px}
+.chipv{display:inline-block;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 10px;font-size:12.5px;font-weight:700;margin-top:8px}
+.chipv.urg{background:#fbebc7;color:#6b4a00}
+.fj{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+.fj span{flex:1}.fj b{display:block;font-size:14.5px}.fj small{color:var(--mut);font-size:12.5px}.fj button{color:var(--bad);font-size:16px;padding:0 6px}
 /* 9 dic 2026: navegación de abajo (Inicio / Gastos / Cuentas / Más) */
 body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0))}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0));z-index:6;box-shadow:0 -4px 14px rgba(0,0,0,.05)}
@@ -228,11 +240,12 @@ var CTAS = [{k:'efectivo',n:'Efectivo',i:'💵'},{k:'nequi',n:'Nequi',i:'📱'},
 function ctaDeMedio(m){ return {efectivo:'efectivo',nequi:'nequi',transferencia:'banco','débito':'banco',debito:'banco',tarjeta:'tarjeta'}[String(m||'').toLowerCase()]||null; }
 function ctaInfo(k){ return CTAS.filter(function(c){return c.k===k;})[0]; }
 function saldoDe(k){ var x=(S.saldos||[]).filter(function(c){return c.cuenta===k;})[0]; return x||{saldo:0,configurada:false}; }
-var S = {tok:'', nombre:'', mes:'', gastos:[], cats:[], quien:'', f:null};
+var S = {tok:'', nombre:'', mes:'', gastos:[], cats:[], quien:'', f:null, plan:null};
+try { S.disc = localStorage.getItem('gp_disc')==='1'; } catch(e){}
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){ return null; } }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function pesos(v){ return '$' + Math.round(v||0).toLocaleString('es-CO'); }
+function pesos(v){ if (S && S.disc) return '$ •••'; return '$' + Math.round(v||0).toLocaleString('es-CO'); }
 function emo(c){ return EMO[String(c||'').toLowerCase()] || '🏷️'; }
 function hoyISO(){ var d=new Date(Date.now()-5*3600e3); return d.toISOString().slice(0,10); }
 function toast(t){ var e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(function(){e.style.display='none';},2200); }
@@ -278,12 +291,73 @@ function moverMes(d){ var p=S.mes.split('-'), dt=new Date(+p[0], +p[1]-1+d, 1); 
 function cargar(){
   if (!S.mes) S.mes = hoyISO().slice(0,7);
   S.hist=null; S.diaSel='';
-  api('mes?mes='+S.mes).then(function(j){ S.gastos=j.gastos||[]; S.ingresos=j.ingresos||[]; S.cats=j.cats||[]; S.nombre=j.nombre; S.fam=!!j.familia; if (!S.vista || S.vista==='inicio') cargarHist(); S.pres=j.pres||{}; pintar(); return api('saldos').then(function(k){ S.saldos=k.saldos||[]; S.movs=k.movs||[]; pintar(); }); }).catch(function(e){ if(S.tok) { pintar(); toast(e.message); } });
+  api('mes?mes='+S.mes).then(function(j){ S.gastos=j.gastos||[]; S.ingresos=j.ingresos||[]; S.cats=j.cats||[]; S.nombre=j.nombre; S.fam=!!j.familia; if (!S.vista || S.vista==='inicio') cargarHist(); S.pres=j.pres||{}; pintar(); cargarPlan(); return api('saldos').then(function(k){ S.saldos=k.saldos||[]; S.movs=k.movs||[]; pintar(); }); }).catch(function(e){ if(S.tok) { pintar(); toast(e.message); } });
 }
 var VISTAS = [['inicio','🏠','Inicio'],['gastos','🧾','Gastos'],['cuentas','💳','Cuentas'],['mas','⚙️','Más']];
+function cargarPlan(){ var tok=S.tok; return api('plan').then(function(j){ if (S.tok!==tok) return; S.plan=j; pintar(); }).catch(function(){}); }
+function fCorta(f){ var hoy=hoyISO(), d=Math.round((Date.parse(f)-Date.parse(hoy))/864e5); return d===0?'Hoy':d===1?'Mañana':cap(new Date(f+'T12:00:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})); }
+function proxCard(){
+  var P=S.plan; if (!P) return '';
+  var l=P.proximos||[], t30=l.reduce(function(a,x){return a+x.valor;},0), tj=P.tarjeta;
+  if (!l.length && !(P.fijos||[]).length) return '<div class="dc"><h3>📅 Próximos pagos</h3><p class="ds">Anota tus gastos fijos (arriendo, servicios, celular…) y se anotan solos cada mes. También puedes poner el corte y el pago de tu tarjeta.</p><div class="dos"><button class="btn sec" id="fjEdit" style="margin-top:4px">🔁 Gastos fijos</button><button class="btn sec" id="tjEdit" style="margin-top:4px">💳 Tarjeta</button></div></div>';
+  var h='<div class="dc"><h3>📅 Próximos pagos</h3><p class="ds">30 días: <b>'+pesos(t30)+'</b>'+(P.nPend?' · faltan '+pesos(P.pendMes)+' en '+P.nPend+(P.nPend===1?' gasto fijo':' gastos fijos')+' este mes':'')+'</p>';
+  h += l.slice(0,5).map(function(x){ return '<div class="pp'+(x.tipo==='tarjeta'?' tj':'')+'"><span>'+(x.tipo==='tarjeta'?'💳 ':'🔁 ')+esc(x.nombre)+'<small>'+esc(fCorta(x.fecha))+'</small></span><b>'+pesos(x.valor)+'</b></div>'; }).join('');
+  return h + '<button class="btn sec" id="fjEdit" style="margin-top:8px;padding:11px;font-size:14px">🔁 Gastos fijos</button></div>';
+}
+function tjCard(){
+  var tj=S.plan&&S.plan.tarjeta, x=saldoDe('tarjeta');
+  if (!tj || !tj.configurada) return '<div class="dc"><h3>💳 Tarjeta de crédito</h3><p class="ds">Pon el cupo, el día de corte y el día de pago. Te digo cuánto pagar y hasta cuándo, y te aviso por WhatsApp.</p><button class="btn sec" id="tjEdit" style="margin-top:4px">Configurar tarjeta</button></div>';
+  var usado = tj.cupo && x.configurada ? Math.max(0, tj.cupo - x.saldo) : 0, pc = tj.cupo ? Math.min(100, usado*100/tj.cupo) : 0;
+  var vence = tj.falta>0 ? (tj.dias===0?'Vence HOY':tj.dias===1?'Vence mañana':'Vence en '+tj.dias+' días') : '✓ Pagada este mes';
+  return '<div class="tjc"><small>A pagar antes del '+esc(cap(new Date(tj.pago+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'})))+'</small><div class="big">'+pesos(tj.falta)+'</div>'
+    + '<span class="chipv'+(tj.falta>0&&tj.dias<=3?' urg':'')+'">'+vence+'</span>'
+    + '<div class="row"><span>Corte día '+tj.diaCorte+' · pago día '+tj.diaPago+'</span><span>'+(tj.pagado?'Pagado '+pesos(tj.pagado):'')+'</span></div>'
+    + (tj.cupo ? '<div class="row"><span>Usado '+pesos(usado)+' de '+pesos(tj.cupo)+'</span><span>Disponible '+pesos(x.configurada?x.saldo:tj.cupo)+'</span></div><div class="bar"><i style="width:'+Math.max(1,pc)+'%"></i></div>' : '')
+    + '<div class="dos" style="margin-top:10px"><button class="btn sec" id="tjPago" style="margin:0;padding:11px;font-size:14px">Pagué la tarjeta</button><button class="btn sec" id="tjEdit" style="margin:0;padding:11px;font-size:14px">Ajustes</button></div></div>';
+}
+function abrirTarjeta(){
+  var tj=(S.plan&&S.plan.tarjeta)||{};
+  var h='<h2>💳 Tarjeta de crédito</h2>'
+    + '<div class="lbl">Cupo total de la tarjeta</div><input id="tCupo" inputmode="numeric" placeholder="$0" value="'+(tj.cupo?'$'+fmtMonto(tj.cupo):'')+'">'
+    + '<div class="dos"><div><div class="lbl">Día de corte</div><input id="tCorte" inputmode="numeric" maxlength="2" placeholder="Ej. 21" value="'+(tj.diaCorte||tj.corte||'')+'"></div><div><div class="lbl">Día límite de pago</div><input id="tPago" inputmode="numeric" maxlength="2" placeholder="Ej. 11" value="'+(tj.diaPago||tj.pago||'')+'"></div></div>'
+    + (tj.configurada ? '<div class="lbl">Monto a pagar de este corte</div><input id="tAp" inputmode="numeric" placeholder="$0" value="'+(tj.apagar?'$'+fmtMonto(tj.apagar):'')+'"><div class="mhint">Lo calculo con los gastos pagados con tarjeta entre cortes. Si el extracto del banco dice otro valor, escríbelo aquí.</div>' : '')
+    + '<div class="mhint">El cupo disponible lo pones en Cuentas → Tarjeta crédito. Te aviso por WhatsApp 3 días antes, un día antes y el día del pago.</div>'
+    + '<button class="btn pri" id="tOk">Guardar</button>';
+  abrirHoja(h);
+  ['tCupo','tAp'].forEach(function(i){ if($(i)) $(i).oninput=function(){ var v=fmtMonto(this.value); this.value=v?'$'+v:''; }; });
+  $('tOk').onclick=function(){ var c=+$('tCorte').value, pg=+$('tPago').value; if(!(c>=1&&c<=31&&pg>=1&&pg<=31)) return toast('Escribe el día de corte y de pago (1 a 31)');
+    var b={cupo:$('tCupo').value, corte:c, pago:pg}; if ($('tAp') && $('tAp').value && Number($('tAp').value.replace(/\D/g,''))!==tj.apagar) b.apagar=$('tAp').value;
+    this.disabled=true; api('tarjeta',b).then(function(){ cerrarHoja(); toast('Tarjeta guardada ✓'); cargarPlan(); }).catch(function(e){ $('tOk').disabled=false; toast(e.message); }); };
+}
+function abrirFijos(){
+  var L=((S.plan&&S.plan.fijos)||[]).slice(), nf={categoria:'', medio:''};
+  function pint(){
+    var h='<h2>🔁 Gastos fijos</h2><div class="mhint" style="margin:-4px 0 10px">Se anotan solos el día que les toca, cada mes. Si un mes no lo pagaste, borras ese gasto y listo.</div>'
+      + (L.length ? L.map(function(f,i){ return '<div class="fj"><span><b>'+esc(f.nombre)+'</b><small>Día '+f.dia+' · '+esc(f.categoria)+(f.medio?' · '+esc(MED_TXT[f.medio]||f.medio):'')+'</small></span><b>'+pesos(f.valor)+'</b><button data-x="'+i+'">✕</button></div>'; }).join('') : '<div class="mhint">Todavía no tienes gastos fijos.</div>')
+      + '<div class="lbl">Agregar uno</div><input id="nfN" maxlength="40" placeholder="Ej. Arriendo, internet, celular, colegio"><div class="dos" style="margin-top:8px"><input id="nfV" inputmode="numeric" placeholder="$ Valor"><input id="nfD" inputmode="numeric" maxlength="2" placeholder="Día del mes" style="flex:0 0 120px"></div>'
+      + '<div class="lbl">Categoría</div><div class="chips" id="nfC">'+S.cats.map(function(c){ return '<button class="chip'+(nf.categoria===c?' on':'')+'" data-c="'+esc(c)+'">'+emo(c)+' '+esc(c)+'</button>'; }).join('')+'</div>'
+      + '<div class="lbl">¿Cómo lo pagas?</div><div class="chips" id="nfM">'+MEDIOS.map(function(m){ return '<button class="chip'+(nf.medio===m?' on':'')+'" data-m="'+m+'">'+(MED_TXT[m]||m)+'</button>'; }).join('')+'</div>'
+      + '<button class="btn sec" id="nfAdd">+ Agregar a la lista</button><button class="btn pri" id="nfOk">Guardar gastos fijos</button>';
+    abrirHoja(h);
+    $('nfV').oninput=function(){ var v=fmtMonto(this.value); this.value=v?'$'+v:''; };
+    [].forEach.call($('hoja').querySelectorAll('[data-x]'), function(b){ b.onclick=function(){ L.splice(+b.getAttribute('data-x'),1); pint(); }; });
+    [].forEach.call($('nfC').querySelectorAll('[data-c]'), function(b){ b.onclick=function(){ nf.categoria=b.getAttribute('data-c'); [].forEach.call($('nfC').querySelectorAll('.chip'), function(o){ o.classList.toggle('on',o===b); }); }; });
+    [].forEach.call($('nfM').querySelectorAll('[data-m]'), function(b){ b.onclick=function(){ nf.medio=b.getAttribute('data-m'); [].forEach.call($('nfM').querySelectorAll('.chip'), function(o){ o.classList.toggle('on',o===b); }); }; });
+    var agregar=function(){ var n=($('nfN').value||'').trim(), v=Number(($('nfV').value||'').replace(/\D/g,'')), d=+$('nfD').value; if(!n&&!v) return true; if(!n) return toast('Escribe el nombre'); if(!(v>0)) return toast('Escribe el valor'); if(!(d>=1&&d<=31)) return toast('Escribe el día del mes (1 a 31)'); if(!nf.categoria) return toast('Escoge la categoría');
+      L.push({nombre:n, valor:v, dia:d, categoria:nf.categoria, medio:nf.medio}); nf={categoria:'',medio:''}; return true; };
+    $('nfAdd').onclick=function(){ if(agregar()===true) pint(); };
+    $('nfOk').onclick=function(){ if(agregar()!==true) return; var bt=this; bt.disabled=true; api('fijos',{fijos:L}).then(function(){ cerrarHoja(); toast('Gastos fijos guardados ✓'); cargarPlan(); }).catch(function(e){ bt.disabled=false; toast(e.message); }); };
+  }
+  pint();
+}
+function clicsPlan(){
+  [].forEach.call(document.querySelectorAll('#fjEdit'), function(b){ b.onclick=abrirFijos; });
+  [].forEach.call(document.querySelectorAll('#tjEdit'), function(b){ b.onclick=abrirTarjeta; });
+  if ($('tjPago')) $('tjPago').onclick=function(){ abrirCuenta('tarjeta','pago'); };
+}
 function cabeza(sinMes){
   var sub = {inicio:'Así va tu mes', gastos:'Todos tus gastos', cuentas:'Tus saldos y lo que entró', mas:'Ajustes'}[S.vista||'inicio'];
-  return '<div class="wrap"><div class="top"><h1>Hola, '+esc(S.nombre)+'<small>'+sub+'</small></h1></div>'
+  return '<div class="wrap"><div class="top"><h1>Hola, '+esc(S.nombre)+'<small>'+sub+'</small></h1><button class="ojo" id="ojo" title="Ocultar valores">'+(S.disc?'🙈':'👁️')+'</button></div>'
     + (sinMes ? '<div style="height:14px"></div>' : '<div class="mesnav"><button id="mAnt">‹</button><b>'+esc(mesTxt(S.mes))+'</b><button id="mSig">›</button></div>');
 }
 function pie(){
@@ -293,6 +367,7 @@ function irA(v){ S.vista=v; if (v==='inicio' && !S.hist) cargarHist(); pintar();
 function cabezaClics(){
   if ($('mAnt')) { $('mAnt').onclick=function(){moverMes(-1);}; $('mSig').onclick=function(){moverMes(1);}; }
   $('nuevo').onclick=function(){ abrirGasto(null); };
+  $('ojo').onclick=function(){ S.disc=!S.disc; try{ localStorage.setItem('gp_disc', S.disc?'1':'0'); }catch(e){} toast(S.disc?'Valores ocultos 🙈':'Valores visibles'); pintar(); };
   [].forEach.call(document.querySelectorAll('.nav button'), function(b){ b.onclick=function(){ irA(b.getAttribute('data-v')); }; });
 }
 /* ---------- dashboard ---------- */
@@ -326,7 +401,7 @@ function pintarDash(){
   var G=S.gastos, tot=suma(G), hoy=hoyISO(), actual=S.mes===hoy.slice(0,7), p=S.mes.split('-'), nd=new Date(+p[0], +p[1], 0).getDate();
   var h = cabeza(), ant = S.hist ? S.hist[4].gastos : null, corte = actual ? +hoy.slice(8) : 31;
   var hasta = function(l){ return l.filter(function(g){ return +g.fecha.slice(8)<=corte; }); };
-  h += flujo(tot, actual) + presCard(G, tot);
+  h += flujo(tot, actual) + (actual ? proxCard() : '') + presCard(G, tot);
   if (!G.length) h += '<div class="vacio">Todavía no hay gastos este mes.<br>Toca <b>+ Gasto</b> y aquí verás el resumen.</div>';
   else {
     var dia={}; G.forEach(function(g){ var d=+g.fecha.slice(8); (dia[d]=dia[d]||[]).push(g); });
@@ -367,6 +442,7 @@ function pintarDash(){
   $('app').innerHTML = h + pie();
   cabezaClics();
   if ($('pEdit')) $('pEdit').onclick = abrirPres;
+  clicsPlan();
   [].forEach.call($('app').querySelectorAll('.pr'), function(b){ b.onclick=function(){ abrirCat(b.getAttribute('data-pc')); }; });
   var cada = function(q,f){ [].forEach.call($('app').querySelectorAll(q), function(b){ b.onclick=function(){ f(b); }; }); };
   if ($('verIng')) $('verIng').onclick = abrirIngresos;
@@ -384,12 +460,13 @@ function pintar(){
 }
 /* ---------- presupuesto por categoría ---------- */
 function presCard(G, tot){
-  var P=S.pres||{}, ks=Object.keys(P).filter(function(k){ return P[k]>0; });
-  if (!ks.length) return '<div class="dc"><h3>🎯 Presupuesto del mes</h3><p class="ds">Ponle un tope a cada categoría y aquí ves cuánto te queda en cada una.</p><button class="btn sec" id="pEdit" style="margin-top:4px">Poner presupuesto</button></div>';
+  var P=S.pres||{}, TT=P.__total||0, ks=Object.keys(P).filter(function(k){ return P[k]>0 && k!=='__total'; });
+  if (!ks.length && !TT) return '<div class="dc"><h3>🎯 Presupuesto del mes</h3><p class="ds">Ponle un tope a cada categoría y aquí ves cuánto te queda en cada una.</p><button class="btn sec" id="pEdit" style="margin-top:4px">Poner presupuesto</button></div>';
   var por={}; G.forEach(function(g){ por[g.categoria]=(por[g.categoria]||0)+g.valor; });
-  var tp=0, tg=0; ks.forEach(function(k){ tp+=P[k]; tg+=por[k]||0; });
+  var tp=0, tg=0; ks.forEach(function(k){ tp+=P[k]; tg+=por[k]||0; }); if (TT) { tp=TT; tg=tot; }
   ks.sort(function(x,y){ return ((por[y]||0)/P[y]) - ((por[x]||0)/P[x]); });
   var h='<div class="dc pres"><h3>🎯 Presupuesto del mes</h3><p class="ds">Llevas <b>'+pesos(tg)+'</b> de <b>'+pesos(tp)+'</b> ('+Math.round(tg*100/tp)+'%)'+(tg<=tp?' · te quedan '+pesos(tp-tg):' · te pasaste '+pesos(tg-tp))+'</p>';
+  if (TT) { var pt=tot*100/TT, clt=pt>100?'mal':pt>=80?'med':''; h += '<div class="pr '+clt+'" style="padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:4px"><div class="f"><span><b>📆 Todo el mes</b></span><b>'+pesos(tot)+' / '+pesos(TT)+'</b></div><div class="p"><i style="width:'+Math.min(100,Math.max(1,pt))+'%"></i></div><small>'+(pt>100?'Te pasaste '+pesos(tot-TT):'Te quedan '+pesos(TT-tot))+' · '+Math.round(pt)+'%</small></div>'; }
   ks.forEach(function(k){ var g=por[k]||0, pc=g*100/P[k], cl=pc>100?'mal':pc>=80?'med':'';
     h += '<button class="pr '+cl+'" data-pc="'+esc(k)+'"><div class="f"><span>'+emo(k)+' '+esc(k)+'</span><b>'+pesos(g)+' / '+pesos(P[k])+'</b></div><div class="p"><i style="width:'+Math.min(100,Math.max(1,pc))+'%"></i></div><small>'+(pc>100?'Te pasaste '+pesos(g-P[k]):'Te quedan '+pesos(P[k]-g))+' · '+Math.round(pc)+'%</small></button>'; });
   return h + '<button class="btn sec" id="pEdit" style="margin-top:8px;padding:11px;font-size:14px">Cambiar presupuesto</button></div>';
@@ -397,11 +474,12 @@ function presCard(G, tot){
 function abrirPres(){
   var P=S.pres||{};
   var h='<h2>🎯 Presupuesto del mes</h2><div class="mhint" style="margin:-4px 0 12px">Cuánto quieres gastar como máximo en cada categoría al mes. Déjala vacía si no quieres tope.</div>'
+    + '<div class="pedit"><span><b>📆 Todo el mes</b></span><input inputmode="numeric" data-pi="t" placeholder="Sin tope" value="'+(P.__total?'$'+fmtMonto(P.__total):'')+'"></div><div class="mhint" style="margin:0 0 10px">Te aviso por WhatsApp cuando vayas en el 80 % y al llegar al 100 %.</div>'
     + S.cats.map(function(c,i){ return '<div class="pedit"><span>'+emo(c)+' '+esc(c)+'</span><input inputmode="numeric" data-pi="'+i+'" placeholder="Sin tope" value="'+(P[c]?'$'+fmtMonto(P[c]):'')+'"></div>'; }).join('')
     + '<button class="btn pri" id="pOk">Guardar presupuesto</button>';
   abrirHoja(h);
   [].forEach.call($('hoja').querySelectorAll('[data-pi]'), function(inp){ inp.oninput=function(){ var v=fmtMonto(this.value); this.value=v?'$'+v:''; }; });
-  $('pOk').onclick=function(){ var n={}; [].forEach.call($('hoja').querySelectorAll('[data-pi]'), function(inp){ var v=Number((inp.value||'').replace(/\D/g,'')); if(v>0) n[S.cats[+inp.getAttribute('data-pi')]]=v; });
+  $('pOk').onclick=function(){ var n={}; [].forEach.call($('hoja').querySelectorAll('[data-pi]'), function(inp){ var v=Number((inp.value||'').replace(/\D/g,'')); if(v>0) n[inp.getAttribute('data-pi')==='t'?'__total':S.cats[+inp.getAttribute('data-pi')]]=v; });
     this.disabled=true; api('pres',{pres:n}).then(function(j){ S.pres=j.pres||n; cerrarHoja(); toast('Presupuesto guardado ✓'); pintar(); }).catch(function(e){ $('pOk').disabled=false; toast(e.message); }); };
 }
 /* ---------- Gastos: lista con buscador ---------- */
@@ -439,7 +517,7 @@ function pintarLista(){
     var f = cap(new Date(d+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'}));
     h += '<div class="dia"><span>'+esc(f)+'</span><span>'+pesos(st)+'</span></div>';
     dias[d].forEach(function(g){
-      h += '<button class="g" data-id="'+g.id+'">'+(g.foto?'<span class="em ft" data-foto="'+g.id+'">'+emo(g.categoria)+'<i class="bdg">📷</i></span>':'<span class="em">'+emo(g.categoria)+'</span>')+'<span class="mid"><b>'+esc(g.nota||g.categoria)+'</b><small>'+esc(g.categoria)+(g.medio?' · '+esc(MED_TXT[g.medio]||g.medio):'')+(nDet(g)?' · 🧾 '+nDet(g):'')+(g.origen==='whatsapp'?' · 💬':'')+'</small></span><span class="val">'+pesos(g.valor)+'</span></button>';
+      h += '<button class="g" data-id="'+g.id+'">'+(g.foto?'<span class="em ft" data-foto="'+g.id+'">'+emo(g.categoria)+'<i class="bdg">📷</i></span>':'<span class="em">'+emo(g.categoria)+'</span>')+'<span class="mid"><b>'+esc(g.nota||g.categoria)+'</b><small>'+esc(g.categoria)+(g.medio?' · '+esc(MED_TXT[g.medio]||g.medio):'')+(nDet(g)?' · 🧾 '+nDet(g):'')+(g.origen==='whatsapp'?' · 💬':'')+(g.origen==='fijo'?' · 🔁 fijo':'')+'</small></span><span class="val">'+pesos(g.valor)+'</span></button>';
     });
   });
   var box=$('glist'); box.innerHTML=h;
@@ -451,6 +529,7 @@ function pintarCuentas(){
   var l=S.ingresos||[], en=l.reduce(function(a,m){return a+m.valor;},0);
   var h = cabeza(true)
     + '<div class="lista"><h3 class="tit">Mis saldos</h3><div class="sgrid">' + CTAS.map(function(c){ var x=saldoDe(c.k); return '<button class="sc'+(x.saldo<0?' neg':'')+'" data-cta="'+c.k+'"><b>'+c.i+' '+c.n+'</b>'+(x.configurada?'<div class="sv">'+pesos(x.saldo).replace('$-','-$')+'</div><small>'+(c.k==='tarjeta'?'cupo disponible':'disponible')+'</small>':'<div class="sv sin">Poner saldo</div><small>toca aquí</small>')+'</button>'; }).join('') + '</div></div>'
+    + tjCard()
     + '<div class="flu"><div class="r en"><span>⬇️ Entró en '+esc(mesTxt(S.mes).split(' ')[0].toLowerCase())+'</span><b>'+pesos(en)+'</b></div><button class="btn pri" id="verIng" style="margin-top:4px">+ Me entró plata</button></div>';
   var mv=(S.movs||[]).slice(0,25);
   if (mv.length) h += '<div class="dc"><h3>Últimos movimientos</h3>'+mv.map(function(m){ var c=ctaInfo(m.cuenta), t={ingreso:'Entró',ajuste:'Ajuste de saldo',traslado:(m.valor<0?'Pasó a otra cuenta':'Llegó de otra cuenta')}[m.tipo]||m.tipo; return '<div class="mv"><span><b>'+esc(m.nota||t)+'</b><small>'+esc(cap(new Date(m.fecha+'T12:00:00').toLocaleDateString('es-CO',{day:'numeric',month:'short'})))+(c?' · '+c.i+' '+c.n:'')+(m.nota?' · '+esc(t):'')+'</small></span><span class="'+(m.valor<0?'rojo':'verde')+'">'+(m.valor<0?'-':'+')+pesos(Math.abs(m.valor))+'</span></div>'; }).join('')+'</div>';
@@ -458,17 +537,21 @@ function pintarCuentas(){
   $('app').innerHTML = h + pie();
   cabezaClics();
   $('verIng').onclick = abrirIngresos;
+  clicsPlan();
   [].forEach.call(document.querySelectorAll('.sc'), function(b){ b.onclick=function(){ abrirCuenta(b.getAttribute('data-cta')); }; });
 }
 /* ---------- Más ---------- */
 function pintarMas(){
   var h = cabeza(true)
     + '<div class="dc"><h3>🎯 Presupuesto</h3><p class="ds">El tope de cada categoría al mes.</p><button class="btn sec" id="pEdit" style="margin-top:4px">'+(Object.keys(S.pres||{}).length?'Cambiar presupuesto':'Poner presupuesto')+'</button></div>'
+    + '<div class="dc"><h3>🔁 Gastos fijos</h3><p class="ds">'+(((S.plan&&S.plan.fijos)||[]).length ? ((S.plan.fijos).length+' gastos fijos que se anotan solos cada mes.') : 'Arriendo, servicios, celular… se anotan solos el día que les toca.')+'</p><button class="btn sec" id="fjEdit" style="margin-top:4px">Ver gastos fijos</button></div>'
+    + '<div class="dc"><h3>💳 Tarjeta de crédito</h3><p class="ds">Cupo, día de corte y día de pago.</p><button class="btn sec" id="tjEdit" style="margin-top:4px">Ajustes de la tarjeta</button></div>'
     + '<div class="dc"><h3>⬇️ Excel</h3><p class="ds">Los gastos de '+esc(mesTxt(S.mes))+' con categorías, productos y saldos.</p><button class="btn sec" id="xls" style="margin-top:4px">⬇️ Descargar Excel del mes</button></div>'
     + '<div class="dc">'+menuHTML()+'</div>';
   $('app').innerHTML = h + pie();
   cabezaClics();
   $('pEdit').onclick = abrirPres;
+  clicsPlan();
   $('xls').onclick = function(){ if(!S.gastos.length) return toast('No hay gastos en '+mesTxt(S.mes)); excelMes(); };
   menuClics();
 }
@@ -546,6 +629,7 @@ function verFoto(id){
 /* ---------- Excel del mes ---------- */
 function cargarXlsx(){ return window.XLSX ? Promise.resolve() : new Promise(function(ok, no){ var sc=document.createElement('script'); sc.src='xlsx.min.js?v=2'; sc.onload=ok; sc.onerror=function(){ no(new Error('No se pudo preparar el Excel. Revisa el internet.')); }; document.head.appendChild(sc); }); }
 function excelMes(){
+  var dd=S.disc; S.disc=false; setTimeout(function(){ S.disc=dd; }, 4000);
   var b=$('xls'); b.disabled=true; b.textContent='Preparando…';
   cargarXlsx().then(function(){
     var AZ='1F4E79', AZ2='2E75B6', AZCL='DBE8F7', VE='0F6B39', VECL='D9F1E2', GRIS='F4F6F9', BL='FFFFFF', AMB='FCE9C9';
