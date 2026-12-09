@@ -81,6 +81,14 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .catedit{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
 .catedit button{color:var(--bad);font-size:18px;padding:2px 8px}
 .verfoto{width:100%;border-radius:12px;margin-top:10px;display:none}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;overflow:hidden}
+.kc{background:#f4f6f9;padding:10px 12px 11px;border:1px solid var(--line)}
+.kc b{display:block;font-size:13px;color:#2b3a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .kp{font-size:24px;font-weight:800;margin:3px 0 1px}
+.kc small{font-size:13px;color:#3d4a59}
+.kc.ok{background:#d9f1e2;border-color:#c3e6d0}.kc.ok .kp{color:#0f6b39}
+.kc.alto{background:#fbebc7;border-color:#f2dca8}.kc.alto .kp{color:#895a00}
+.tit{font-size:14px;margin:4px 2px 8px;color:var(--azul);font-weight:700}
 </style>
 </head>
 <body>
@@ -146,9 +154,9 @@ function pintar(){
     + '<div class="mesnav"><button id="mAnt">‹</button><b>'+esc(mesTxt(S.mes))+'</b><button id="mSig">›</button></div>'
     + '<div class="total"><div class="lab">Gastado en el mes</div><div class="num">'+pesos(tot)+'</div><div class="sub">'+S.gastos.length+(S.gastos.length===1?' gasto':' gastos')+'</div></div>';
   if (cats.length){
-    h += '<div class="cats"><h3>Por categoría</h3>';
-    cats.forEach(function(c){ h += '<div class="cat"><div class="fila"><span>'+emo(c)+' '+esc(c)+'</span><span>'+pesos(por[c])+' · '+Math.round(por[c]*100/tot)+'%</span></div><div class="barra"><i style="width:'+Math.max(3,por[c]*100/max)+'%"></i></div></div>'; });
-    h += '</div>';
+    h += '<div class="lista"><h3 class="tit">Por categoría</h3><div class="kgrid">';
+    cats.forEach(function(c){ var pc = por[c]*100/tot; h += '<div class="kc '+(pc>=30?'alto':'ok')+'"><b>'+emo(c)+' '+esc(c)+'</b><div class="kp">'+pc.toFixed(1).replace('.',',')+'%</div><small>'+pesos(por[c])+'</small></div>'; });
+    h += '</div></div>';
   }
   h += '<div class="lista">';
   var ds = Object.keys(dias).sort().reverse();
