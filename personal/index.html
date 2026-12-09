@@ -109,6 +109,11 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .drow button{color:var(--bad);font-size:16px;padding:0 6px}
 .dmas{color:var(--azul2);font-weight:700;font-size:14px;padding:8px 4px;margin-top:6px}
 .dsum{font-size:13px;color:var(--mut);text-align:right;padding:4px 2px}
+.equipo{width:100%;background:#fff;border:2px dashed var(--line);border-radius:14px;padding:13px;font-size:15px;font-weight:700;color:var(--azul);margin-bottom:14px}
+.equipo.on{border-style:solid;border-color:var(--azul);background:var(--azcl)}
+.codbox{margin-top:10px;background:var(--vecl);border:1px solid #bfe3cc;border-radius:12px;padding:12px;font-size:14px;text-align:center}
+.codbox .cod{font-size:34px;font-weight:800;letter-spacing:6px;color:var(--verde);margin:4px 0}
+.catedit span:last-child{display:flex;gap:4px;align-items:center}
 </style>
 </head>
 <body>
@@ -138,10 +143,12 @@ function api(ruta, body, metodo){
 function pintarLogin(msg, bad){
   $('app').innerHTML = '<div class="login"><h1>💸 Mis gastos</h1><p>Tus gastos personales. Cada uno ve solo los suyos.</p>'
     + '<div class="quien">'+[['anibal','Aníbal','A','#1f4e79'],['milena','Milena','M','#0f6b39'],['felipe','Aníbal Felipe','AF','#2e75b6'],['nicolas','Nicolás','N','#895a00']].map(function(x){return '<button data-q="'+x[0]+'" class="'+(S.quien===x[0]?'on':'')+'"><i class="av" style="background:'+x[3]+'">'+x[2]+'</i>'+x[1]+'</button>';}).join('')+'</div>'
+    + '<button class="equipo'+(S.quien==='equipo'?' on':'')+'" data-q="equipo">👥 Soy del equipo de Pizza Gourmet</button>'
+    + (S.quien==='equipo' ? '<input id="lnum" type="tel" inputmode="numeric" maxlength="13" placeholder="Tu celular" value="'+esc(ls('gp_num')||'')+'" style="margin-bottom:10px"><input id="lcod" inputmode="numeric" maxlength="6" placeholder="Código (solo la primera vez)" value="'+esc(S.cod||'')+'" style="margin-bottom:10px">' : '')
     + '<input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off">'
     + '<button class="btn pri" id="entrar">Entrar</button>'
     + '<div class="msg '+(bad?'bad':'')+'" id="lmsg">'+esc(msg||'La primera vez, el PIN que escribas queda como tu PIN (4 a 6 números).')+'</div></div>';
-  [].forEach.call(document.querySelectorAll('.quien button'), function(b){ b.onclick=function(){ S.quien=b.getAttribute('data-q'); pintarLogin(); $('pin').focus(); }; });
+  [].forEach.call(document.querySelectorAll('.quien button, .equipo'), function(b){ b.onclick=function(){ S.quien=b.getAttribute('data-q'); pintarLogin(); $('pin').focus(); }; });
   $('entrar').onclick = entrar;
   $('pin').onkeydown = function(e){ if(e.key==='Enter') entrar(); };
 }
@@ -150,12 +157,15 @@ function entrar(){
   if (!S.quien) return pintarLogin('Escoge quién eres.', true);
   if (!/^\d{4,6}$/.test(pin)) return pintarLogin('El PIN es de 4 a 6 números.', true);
   $('entrar').disabled = true; $('entrar').textContent = 'Entrando…';
-  api('login', {persona:S.quien, pin:pin}).then(function(j){
-    S.tok=j.token; S.nombre=j.nombre; ls('gp_tok', j.token); ls('gp_nom', j.nombre);
+  var cuerpo = {persona:S.quien, pin:pin};
+  if (S.quien==='equipo') { var num=($('lnum').value||'').replace(/\D/g,''); if (num.length<10) { $('entrar').disabled=false; $('entrar').textContent='Entrar'; return toastMsg('Escribe tu celular.'); } S.cod=($('lcod').value||'').trim(); cuerpo = {num:num, pin:pin, codigo:S.cod}; ls('gp_num', num); }
+  api('login', cuerpo).then(function(j){
+    S.tok=j.token; S.nombre=j.nombre; S.fam=!!j.familia; ls('gp_tok', j.token); ls('gp_nom', j.nombre);
     if (j.nuevo) toast('PIN creado. ¡Bienvenido!');
     cargar();
   }).catch(function(e){ pintarLogin(e.message, true); });
 }
+function toastMsg(t){ var m=$('lmsg'); if(m){ m.textContent=t; m.className='msg bad'; } }
 function salir(sinApi){ if(!sinApi) api('salir',{}).catch(function(){}); S.tok=''; ls('gp_tok',null); pintarLogin(); }
 /* ---------- principal ---------- */
 function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
@@ -163,7 +173,7 @@ function mesTxt(m){ var p=m.split('-'); return cap(new Date(+p[0], +p[1]-1, 15).
 function moverMes(d){ var p=S.mes.split('-'), dt=new Date(+p[0], +p[1]-1+d, 1); S.mes = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'); cargar(); }
 function cargar(){
   if (!S.mes) S.mes = hoyISO().slice(0,7);
-  api('mes?mes='+S.mes).then(function(j){ S.gastos=j.gastos||[]; S.cats=j.cats||[]; S.nombre=j.nombre; pintar(); }).catch(function(e){ if(S.tok) { pintar(); toast(e.message); } });
+  api('mes?mes='+S.mes).then(function(j){ S.gastos=j.gastos||[]; S.cats=j.cats||[]; S.nombre=j.nombre; S.fam=!!j.familia; pintar(); }).catch(function(e){ if(S.tok) { pintar(); toast(e.message); } });
 }
 function pintar(){
   var tot=0, por={}, dias={};
@@ -207,7 +217,7 @@ function abrirCat(c){
     var d = det(g), f = cap(new Date(g.fecha+'T12:00:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}));
     h += '<div class="cg"><button class="cgh" data-id="'+g.id+'"><span><b>'+esc(g.nota||(d&&d.negocio)||c)+'</b><small>'+esc(f)+(g.medio?' · '+esc(g.medio):'')+(d&&d.negocio&&d.negocio!==g.nota?' · '+esc(d.negocio):'')+'</small></span><span class="val">'+pesos(g.valor)+'</span></button>';
     if (d && d.items && d.items.length) h += '<div class="items">'+d.items.map(function(it){ return '<div><span>'+esc(it.d)+'</span><span>'+pesos(it.v)+'</span></div>'; }).join('')+'</div>';
-    else if (g.foto) h += '<div class="items sin">📷 Tiene foto. Ábrelo y toca «Sacar productos de la foto».</div>';
+    else if (g.foto && S.fam) h += '<div class="items sin">📷 Tiene foto. Ábrelo y toca «Sacar productos de la foto».</div>';
     h += '</div>';
   });
   abrirHoja(h);
@@ -223,7 +233,7 @@ function abrirGasto(g){
   var h = '<h2>'+(g?'Editar gasto':'Nuevo gasto')+'</h2>'
     + '<input id="fMonto" class="monto" inputmode="numeric" placeholder="$0" value="'+(S.f.valor?'$'+fmtMonto(S.f.valor):'')+'">'
     + (g ? (g.foto ? '<button class="foto" id="fVer"><span style="font-size:22px">📷</span><span class="t">Ver foto del recibo</span></button><img class="verfoto" id="fImg">' : '')
-         : '<div class="lbl">Foto del recibo (opcional)</div><button class="foto" id="fFoto"><span style="font-size:22px">📷</span><span class="t">Tomar foto<small>La app lee el valor y los productos</small></span></button>')
+         : '<div class="lbl">Foto del recibo (opcional)</div><button class="foto" id="fFoto"><span style="font-size:22px">📷</span><span class="t">Tomar foto<small>'+(S.fam?'La app lee el valor y los productos':'Se guarda con el gasto')+'</small></span></button>')
     + '<div id="fDet"></div>'
     + '<div class="lbl">Categoría</div><div class="chips" id="fCats"></div>'
     + '<div class="lbl">¿Cómo pagaste?</div><div class="chips" id="fMed"></div>'
@@ -248,7 +258,7 @@ function pintarDet(){
   var D = S.f.det, box = $('fDet'); if (!box) return;
   var hay = D.items.length || D.negocio;
   if (!hay) {
-    box.innerHTML = (S.f.id && S.f.tieneFoto ? '<button class="btn sec" id="dLeer" style="margin-top:12px">🧾 Sacar productos de la foto</button>' : '')
+    box.innerHTML = (S.fam && S.f.id && S.f.tieneFoto ? '<button class="btn sec" id="dLeer" style="margin-top:12px">🧾 Sacar productos de la foto</button>' : '')
       + '<button class="dmas" id="dAdd">+ Anotar productos a mano</button>';
   } else {
     var sum = D.items.reduce(function(s,x){return s+(x.v||0);},0);
@@ -298,6 +308,7 @@ $('cam').onchange = function(){
     var d = c.toDataURL('image/jpeg', 0.75); URL.revokeObjectURL(url);
     S.f.foto = d.split(',')[1]; S.f.tipo = 'image/jpeg';
     var bt = $('fFoto'); if (!bt) return;
+    if (!S.fam) { bt.innerHTML = '<img src="'+d+'"><span class="t">Foto lista ✓<small>Escribe el valor arriba</small></span>'; return; }
     bt.innerHTML = '<img src="'+d+'"><span class="t">Leyendo el recibo…<small>Puedes seguir llenando</small></span>';
     api('leer', {foto:S.f.foto, tipo:'image/jpeg'}).then(function(j){
       if (j.detalle) { S.f.det = j.detalle; pintarDet(); }
@@ -314,11 +325,30 @@ $('cam').onchange = function(){
 function abrirMenu(){
   var h = '<h2>Ajustes</h2><div class="lbl">Tus categorías</div><div id="cList"></div>'
     + '<div class="dos" style="margin-top:8px"><input id="cNueva" maxlength="24" placeholder="Nueva categoría"><button class="btn sec" style="margin:0;flex:0 0 90px" id="cAdd">Añadir</button></div>'
-    + '<div class="lbl">Por WhatsApp</div><div style="font-size:14px;color:var(--mut);line-height:1.4">También puedes escribirle a Pizzerito IAsistente: «anota en mis gastos personales 35.000 de almuerzo» o mandarle la foto del recibo diciendo que es gasto personal.</div>'
+    + (S.fam ? '<div class="lbl">Por WhatsApp</div><div style="font-size:14px;color:var(--mut);line-height:1.4">También puedes escribirle a Pizzerito IAsistente: «anota en mis gastos personales 35.000 de almuerzo» o mandarle la foto del recibo diciendo que es gasto personal.</div>'
+      + '<div class="lbl">Equipo de la pizzería</div><div style="font-size:13px;color:var(--mut);margin-bottom:8px">Solo la familia inscribe. Cada empleado ve solo sus gastos; nadie más los puede ver.</div><div id="eList">Cargando…</div>'
+      + '<div class="dos" style="margin-top:8px"><input id="eNom" maxlength="40" placeholder="Nombre"><input id="eNum" type="tel" inputmode="numeric" maxlength="13" placeholder="Celular"></div><button class="btn sec" id="eAdd" style="margin-top:8px">Inscribir empleado</button><div id="eCod"></div>' : '')
     + '<button class="btn sec" id="cSalir">Cerrar sesión</button>';
   abrirHoja(h); pintarCatList();
+  if (S.fam) { cargarEquipo(); $('eAdd').onclick=function(){ inscribir(($('eNom').value||'').trim(), ($('eNum').value||'').replace(/\D/g,'')); }; }
   $('cAdd').onclick=function(){ var n=($('cNueva').value||'').trim(); if(!n) return; if(S.cats.some(function(x){return x.toLowerCase()===n.toLowerCase();})) return toast('Ya existe'); guardarCats(S.cats.concat([n])); $('cNueva').value=''; };
   $('cSalir').onclick=function(){ cerrarHoja(); salir(); };
+}
+function cargarEquipo(){
+  api('equipo').then(function(j){
+    var l = j.equipo||[];
+    $('eList').innerHTML = l.length ? l.map(function(x){ return '<div class="catedit"><span><b>'+esc(x.nombre)+'</b><small style="display:block;color:var(--mut)">'+esc(x.num.slice(2))+' · '+(x.activo?'✅ ya entró':(x.codigo_vigente?'⏳ falta entrar':'⌛ código vencido'))+'</small></span><span><button class="ecod" data-n="'+x.num+'" data-nom="'+esc(x.nombre)+'" style="color:var(--azul2);font-size:13px">Código</button><button class="equi" data-n="'+x.num+'" data-nom="'+esc(x.nombre)+'">✕</button></span></div>'; }).join('') : '<div style="font-size:14px;color:var(--mut)">Todavía no hay nadie inscrito.</div>';
+    [].forEach.call($('eList').querySelectorAll('.ecod'), function(b){ b.onclick=function(){ if(!confirm('¿Dar un código nuevo a '+b.getAttribute('data-nom')+'? Tendrá que crear su PIN otra vez.')) return; inscribir(b.getAttribute('data-nom'), b.getAttribute('data-n')); }; });
+    [].forEach.call($('eList').querySelectorAll('.equi'), function(b){ b.onclick=function(){ if(!confirm('¿Quitar a '+b.getAttribute('data-nom')+'? Ya no podrá entrar a la app.')) return; api('quitar',{num:b.getAttribute('data-n')}).then(function(){ toast('Quitado'); cargarEquipo(); }).catch(function(e){ toast(e.message); }); }; });
+  }).catch(function(e){ $('eList').textContent = e.message; });
+}
+function inscribir(nom, num){
+  if (!nom) return toast('Escribe el nombre'); if (num.length<10) return toast('Escribe el celular');
+  api('inscribir',{nombre:nom, num:num}).then(function(j){
+    var txt = 'Hola '+j.nombre+', ya puedes usar tu app de gastos personales: '+j.link+'\n\n1. Toca «Soy del equipo de Pizza Gourmet».\n2. Escribe tu celular y este código: '+j.codigo+'\n3. Crea tu PIN de 4 a 6 números.\n\nTus gastos solo los ves tú. El código sirve una sola vez y vence en 15 días.';
+    $('eCod').innerHTML = '<div class="codbox"><div>Código de <b>'+esc(j.nombre)+'</b></div><div class="cod">'+j.codigo+'</div><a class="btn pri" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/'+j.num+'?text='+encodeURIComponent(txt)+'">Enviárselo por WhatsApp</a></div>';
+    $('eNom').value=''; $('eNum').value=''; cargarEquipo();
+  }).catch(function(e){ toast(e.message); });
 }
 function pintarCatList(){
   $('cList').innerHTML = S.cats.map(function(c,i){ return '<div class="catedit"><span>'+emo(c)+' '+esc(c)+'</span><button data-i="'+i+'">✕</button></div>'; }).join('');
