@@ -117,6 +117,19 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 .sol{background:#fbebc7;border:1px solid #f2dca8;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .sol small{display:block;color:#6b5320;font-size:12px}
 .sol .btn{margin-top:8px;padding:11px;font-size:15px}
+.em.ft{position:relative;cursor:pointer;outline:2px solid var(--azul2);outline-offset:-2px}
+.bdg{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:13px;background:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.xls{margin-top:12px;background:var(--azcl);color:var(--azul);font-weight:700;font-size:14px;border-radius:10px;padding:10px 14px}
+.vrec{display:block;width:100%;text-align:left;padding:8px 12px;font-size:14px;font-weight:700;color:var(--azul2);border-top:1px solid var(--line)}
+.visor{position:fixed;inset:0;background:#0d1520;z-index:30;display:none;flex-direction:column}
+.vtop{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:calc(12px + env(safe-area-inset-top,0)) 16px 10px;font-size:15px}
+.vtop button{color:#fff;font-size:22px;padding:4px 10px}
+.vimg{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;padding:0 8px}
+.vimg img{max-width:100%;max-height:100%;object-fit:contain}
+.vimg iframe{width:100%;height:100%;border:0;background:#fff}
+.vcarga{color:#cfd8e3}
+.vbar{display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0))}
+.vbar .btn{margin:0}
 </style>
 </head>
 <body>
@@ -124,6 +137,7 @@ input:focus{border-color:var(--azul2);box-shadow:0 0 0 3px var(--azcl)}
 <div class="velo" id="velo"></div>
 <div class="hoja" id="hoja"></div>
 <div class="toast" id="toast"></div>
+<div class="visor" id="visor"></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <script>
 var API = 'https://pizzerito-equipo.soyanibaldiaz.workers.dev/personal/api/';
@@ -187,7 +201,7 @@ function pintar(){
   var max = cats.length ? por[cats[0]] : 1;
   var h = '<div class="wrap"><div class="top"><h1>Hola, '+esc(S.nombre)+'<small>Tus gastos personales</small></h1><button class="ico" id="menu">⚙️</button></div>'
     + '<div class="mesnav"><button id="mAnt">‹</button><b>'+esc(mesTxt(S.mes))+'</b><button id="mSig">›</button></div>'
-    + '<div class="total"><div class="lab">Gastado en el mes</div><div class="num">'+pesos(tot)+'</div><div class="sub">'+S.gastos.length+(S.gastos.length===1?' gasto':' gastos')+'</div></div>';
+    + '<div class="total"><div class="lab">Gastado en el mes</div><div class="num">'+pesos(tot)+'</div><div class="sub">'+S.gastos.length+(S.gastos.length===1?' gasto':' gastos')+'</div>'+(S.gastos.length?'<button class="xls" id="xls">⬇️ Descargar Excel del mes</button>':'')+'</div>';
   if (cats.length){
     h += '<div class="lista"><h3 class="tit">Por categoría</h3><div class="kgrid">';
     cats.forEach(function(c){ var pc = por[c]*100/tot; h += '<button class="kc '+(pc>=30?'alto':'ok')+'" data-cat="'+esc(c)+'"><b>'+emo(c)+' '+esc(c)+'</b><div class="kp">'+pc.toFixed(1).replace('.',',')+'%</div><small>'+pesos(por[c])+'</small></button>'; });
@@ -201,7 +215,7 @@ function pintar(){
     var f = cap(new Date(d+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'}));
     h += '<div class="dia"><span>'+esc(f)+'</span><span>'+pesos(st)+'</span></div>';
     dias[d].forEach(function(g){
-      h += '<button class="g" data-id="'+g.id+'"><span class="em">'+emo(g.categoria)+'</span><span class="mid"><b>'+esc(g.nota||g.categoria)+'</b><small>'+esc(g.categoria)+(g.medio?' · '+esc(g.medio):'')+(g.foto?' · 📷':'')+(nDet(g)?' · 🧾 '+nDet(g):'')+(g.origen==='whatsapp'?' · 💬':'')+'</small></span><span class="val">'+pesos(g.valor)+'</span></button>';
+      h += '<button class="g" data-id="'+g.id+'">'+(g.foto?'<span class="em ft" data-foto="'+g.id+'">'+emo(g.categoria)+'<i class="bdg">📷</i></span>':'<span class="em">'+emo(g.categoria)+'</span>')+'<span class="mid"><b>'+esc(g.nota||g.categoria)+'</b><small>'+esc(g.categoria)+(g.medio?' · '+esc(g.medio):'')+(g.foto?' · 📷':'')+(nDet(g)?' · 🧾 '+nDet(g):'')+(g.origen==='whatsapp'?' · 💬':'')+'</small></span><span class="val">'+pesos(g.valor)+'</span></button>';
     });
   });
   h += '</div></div><button class="fab" id="nuevo">+ Gasto</button>';
@@ -209,6 +223,8 @@ function pintar(){
   $('mAnt').onclick=function(){moverMes(-1);}; $('mSig').onclick=function(){moverMes(1);};
   $('nuevo').onclick=function(){ abrirGasto(null); };
   $('menu').onclick=abrirMenu;
+  if ($('xls')) $('xls').onclick = excelMes;
+  [].forEach.call(document.querySelectorAll('.ft'), function(f){ f.onclick=function(ev){ ev.stopPropagation(); verFoto(+f.getAttribute('data-foto')); }; });
   [].forEach.call(document.querySelectorAll('.kc'), function(b){ b.onclick=function(){ abrirCat(b.getAttribute('data-cat')); }; });
   [].forEach.call(document.querySelectorAll('.g'), function(b){ b.onclick=function(){ var id=+b.getAttribute('data-id'); abrirGasto(S.gastos.filter(function(g){return g.id===id;})[0]); }; });
 }
@@ -221,12 +237,51 @@ function abrirCat(c){
   gs.forEach(function(g){
     var d = det(g), f = cap(new Date(g.fecha+'T12:00:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}));
     h += '<div class="cg"><button class="cgh" data-id="'+g.id+'"><span><b>'+esc(g.nota||(d&&d.negocio)||c)+'</b><small>'+esc(f)+(g.medio?' · '+esc(g.medio):'')+(d&&d.negocio&&d.negocio!==g.nota?' · '+esc(d.negocio):'')+'</small></span><span class="val">'+pesos(g.valor)+'</span></button>';
+    if (g.foto) h += '<button class="vrec" data-foto="'+g.id+'">📷 Ver recibo</button>';
     if (d && d.items && d.items.length) h += '<div class="items">'+d.items.map(function(it){ return '<div><span>'+esc(it.d)+'</span><span>'+pesos(it.v)+'</span></div>'; }).join('')+'</div>';
     else if (g.foto && S.fam) h += '<div class="items sin">📷 Tiene foto. Ábrelo y toca «Sacar productos de la foto».</div>';
     h += '</div>';
   });
   abrirHoja(h);
+  [].forEach.call($('hoja').querySelectorAll('.vrec'), function(b){ b.onclick=function(){ verFoto(+b.getAttribute('data-foto')); }; });
   [].forEach.call($('hoja').querySelectorAll('.cgh'), function(b){ b.onclick=function(){ var id=+b.getAttribute('data-id'); abrirGasto(S.gastos.filter(function(g){return g.id===id;})[0]); }; });
+}
+/* ---------- foto en grande ---------- */
+function verFoto(id){
+  var g = S.gastos.filter(function(x){return x.id===id;})[0] || {};
+  var v = $('visor'); v.innerHTML = '<div class="vtop"><span>'+esc(g.nota||g.categoria||'Recibo')+(g.valor?' · '+pesos(g.valor):'')+'</span><button id="vX">✕</button></div><div class="vimg"><div class="vcarga">Cargando…</div></div><div class="vbar"><button class="btn sec" id="vDesc" disabled>⬇️ Descargar</button><button class="btn pri" id="vCom" disabled>Compartir</button></div>';
+  v.style.display='flex'; $('vX').onclick=function(){ v.style.display='none'; v.innerHTML=''; };
+  fetch(API+'foto?id='+id+'&t='+S.tok).then(function(r){ if(!r.ok) throw new Error('No encontré la foto'); return r.blob(); }).then(function(bl){
+    var u = URL.createObjectURL(bl), nom = 'recibo-'+(g.fecha||'')+'-'+id+(/png/.test(bl.type)?'.png':/pdf/.test(bl.type)?'.pdf':'.jpg');
+    v.querySelector('.vimg').innerHTML = /pdf/.test(bl.type) ? '<iframe src="'+u+'"></iframe>' : '<img src="'+u+'">';
+    $('vDesc').disabled=false; $('vDesc').onclick=function(){ var a=document.createElement('a'); a.href=u; a.download=nom; document.body.appendChild(a); a.click(); a.remove(); };
+    var f = null; try { f = new File([bl], nom, {type: bl.type}); } catch(e) {}
+    if (f && navigator.canShare && navigator.canShare({files:[f]})) { $('vCom').disabled=false; $('vCom').onclick=function(){ navigator.share({files:[f], title:'Recibo'}).catch(function(){}); }; } else $('vCom').style.display='none';
+  }).catch(function(e){ v.querySelector('.vimg').innerHTML='<div class="vcarga">'+esc(e.message)+'</div>'; });
+}
+/* ---------- Excel del mes ---------- */
+function cargarXlsx(){ return window.XLSX ? Promise.resolve() : new Promise(function(ok, no){ var sc=document.createElement('script'); sc.src='xlsx.min.js'; sc.onload=ok; sc.onerror=function(){ no(new Error('No se pudo preparar el Excel. Revisa el internet.')); }; document.head.appendChild(sc); }); }
+function excelMes(){
+  var b=$('xls'); b.disabled=true; b.textContent='Preparando…';
+  cargarXlsx().then(function(){
+    var gs = S.gastos.slice().sort(function(a,c){ return (a.fecha+(a.hora||'')).localeCompare(c.fecha+(c.hora||'')); });
+    var filas = [['Fecha','Hora','Categoría','Descripción','Cómo pagó','Valor','Negocio','Productos','Foto']];
+    var prods = [['Fecha','Gasto','Negocio','Producto','Valor']], tot=0, por={};
+    gs.forEach(function(g){ var d=det(g)||{items:[]}; tot+=g.valor; por[g.categoria]=(por[g.categoria]||0)+g.valor;
+      filas.push([g.fecha, g.hora||'', g.categoria, g.nota||'', g.medio||'', g.valor, d.negocio||'', (d.items||[]).map(function(x){return x.d+' '+pesos(x.v);}).join('; '), g.foto?'Sí':'']);
+      (d.items||[]).forEach(function(x){ prods.push([g.fecha, g.nota||g.categoria, d.negocio||'', x.d, x.v]); }); });
+    filas.push([]); filas.push(['','','','','TOTAL', tot]);
+    var cats = [['Categoría','Valor','%']]; Object.keys(por).sort(function(a,c){return por[c]-por[a];}).forEach(function(c){ cats.push([c, por[c], Math.round(por[c]*1000/tot)/10]); }); cats.push(['TOTAL', tot, 100]);
+    var wb = XLSX.utils.book_new();
+    var h1 = XLSX.utils.aoa_to_sheet(filas); h1['!cols']=[{wch:11},{wch:6},{wch:16},{wch:28},{wch:13},{wch:12},{wch:22},{wch:50},{wch:5}];
+    for (var i=2;i<=filas.length;i++){ var c=h1['F'+i]; if(c&&typeof c.v==='number') c.z='$#,##0'; }
+    XLSX.utils.book_append_sheet(wb, h1, 'Gastos');
+    var h2 = XLSX.utils.aoa_to_sheet(cats); h2['!cols']=[{wch:18},{wch:12},{wch:6}]; for (var k=2;k<=cats.length;k++){ var c2=h2['B'+k]; if(c2) c2.z='$#,##0'; }
+    XLSX.utils.book_append_sheet(wb, h2, 'Por categoría');
+    if (prods.length>1) { var h3 = XLSX.utils.aoa_to_sheet(prods); h3['!cols']=[{wch:11},{wch:24},{wch:22},{wch:30},{wch:12}]; for (var m=2;m<=prods.length;m++){ var c3=h3['E'+m]; if(c3) c3.z='$#,##0'; } XLSX.utils.book_append_sheet(wb, h3, 'Productos'); }
+    XLSX.writeFile(wb, 'Gastos '+S.nombre+' '+mesTxt(S.mes)+'.xlsx');
+    b.disabled=false; b.textContent='⬇️ Descargar Excel del mes';
+  }).catch(function(e){ b.disabled=false; b.textContent='⬇️ Descargar Excel del mes'; toast(e.message); });
 }
 /* ---------- hoja ---------- */
 function abrirHoja(html){ $('hoja').innerHTML='<div class="asa"></div>'+html; $('velo').style.display='block'; requestAnimationFrame(function(){ $('hoja').classList.add('ver'); }); }
@@ -250,7 +305,7 @@ function abrirGasto(g){
   pintarChips(); pintarDet();
   $('fMonto').oninput=function(){ var v=fmtMonto(this.value); this.value = v ? '$'+v : ''; };
   if ($('fFoto')) $('fFoto').onclick=function(){ $('cam').value=''; $('cam').click(); };
-  if ($('fVer')) $('fVer').onclick=function(){ var im=$('fImg'); im.src=API+'foto?id='+g.id+'&t='+S.tok; im.style.display='block'; this.style.display='none'; };
+  if ($('fVer')) $('fVer').onclick=function(){ verFoto(g.id); };
   $('fOk').onclick=guardar;
   if ($('fDel')) $('fDel').onclick=function(){ if(!confirm('¿Borrar este gasto de '+pesos(g.valor)+'?')) return; api('borrar',{id:g.id}).then(function(){ cerrarHoja(); toast('Gasto borrado'); cargar(); }).catch(function(e){ toast(e.message); }); };
 }
