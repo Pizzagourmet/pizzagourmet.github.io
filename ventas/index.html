@@ -104,6 +104,14 @@
   .tab .ic{display:block;font-size:21px;margin-bottom:2px;filter:grayscale(1);opacity:.6}
   .tab.on{color:var(--oro)} .tab.on .ic{filter:none;opacity:1}
   /* tarjeta compacta de sede (estilo Glide, fondo blanco) */
+  .eq{background:var(--tarjeta);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:14px;font-size:13.5px}
+  .eq h3{margin:0 0 2px}
+  .eq .sub{color:var(--suave);font-size:12px;margin-bottom:10px}
+  .eq .cf{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;margin:3px 0}
+  .eq .br{height:8px;background:#2a2a2a;border-radius:4px;margin:6px 0 8px;overflow:hidden}
+  .eq .br i{display:block;height:8px;border-radius:4px}
+  .eq .ok{color:var(--bien);font-weight:800}
+  .eq .pie{color:var(--suave);font-size:11.5px;margin-top:8px}
   .sm-card{background:var(--tarjeta);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:14px}
   .sm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
   .sm-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
@@ -613,6 +621,50 @@
   }
   function chipVivo(v){ return v>0 ? '<span class="vivo"><i></i>+'+$(v)+' en vivo</span>' : ''; }
 
+
+  /* ---------- 9 dic 2026 (Aníbal): PUNTO DE EQUILIBRIO ----------
+     Gastos fijos del último mes cerrado (sin salario de dueños) ÷ margen (lo que queda tras costo de producto y gastos variables). */
+  var EQUI = null, EQUI_P = false;
+  function cargarEqui(){
+    if (EQUI || EQUI_P || !CLAVE) return; EQUI_P = true;
+    fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/ventas/equilibrio?k=' + encodeURIComponent(CLAVE), {cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (j && j.sedes){ EQUI = j; if (RES) pintarMes(); } })
+      .catch(function(){}).then(function(){ EQUI_P = false; });
+  }
+  function diaCruce(sede, pe){
+    if (!DIARIO || !Array.isArray(DIARIO.dias)) return null;
+    var pref = hoyKey().slice(0,8), acum = 0;
+    var dias = DIARIO.dias.filter(function(x){ return String(x.fecha||'').slice(0,8)===pref; }).sort(function(a,b){ return a.fecha<b.fecha?-1:1; });
+    for (var i = 0; i < dias.length; i++){
+      var ss = dias[i].sedes || {};
+      acum += sede ? (Number(ss[sede])||0) : Object.keys(ss).reduce(function(a,k){ return a + (Number(ss[k])||0); }, 0);
+      if (acum >= pe) return Number(String(dias[i].fecha).slice(8,10));
+    }
+    return null;
+  }
+  function cajaEqui(sede, ing, actual){
+    cargarEqui(); if (!EQUI || !EQUI.sedes) return '';
+    var fijos = 0, mcN = 0, mcD = 0;
+    (sede ? [sede] : Object.keys(EQUI.sedes)).forEach(function(k){ var e = EQUI.sedes[k]; if (!e) return; fijos += e.fijos; mcN += e.mc * e.ventas; mcD += e.ventas; });
+    if (!fijos || !mcD) return '';
+    var mc = mcN / mcD, pe = fijos / mc;
+    var d = new Date(), diasMes = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), quedan = Math.max(diasMes - d.getDate() + 1, 1);
+    var pct = ing / pe * 100, paso = ing >= pe;
+    var h = '<div class="eq"><h3>🎯 Punto de equilibrio</h3><div class="sub">Con los gastos fijos de '+esc(EQUI.mes)+' (sin salario de dueños)</div>'
+      + '<div class="cf"><span>Meta del mes</span><span><b>'+$(pe)+'</b> · '+$(pe/diasMes)+' al día</span></div>'
+      + '<div class="br"><i style="width:'+Math.max(Math.min(pct,100),1)+'%;background:'+(paso?'var(--bien)':'#f0b90b')+'"></i></div>'
+      + '<div class="cf"><span>Vendido</span><span><b>'+$(ing)+'</b> · '+Math.round(pct)+'%</span></div>';
+    if (paso){
+      var dc = actual ? diaCruce(sede, pe) : null;
+      h += '<div class="cf"><span class="ok">✅ Ya pasó el punto de equilibrio'+(dc?' el día '+dc:'')+'</span></div>'
+         + '<div class="cf"><span>Ganancia por encima de la línea (aprox.)</span><span class="ok">'+$((ing-pe)*mc)+'</span></div>';
+    } else {
+      h += '<div class="cf"><span>Faltan</span><span><b style="color:var(--mal)">'+$(pe-ing)+'</b></span></div>'
+         + (actual ? '<div class="cf"><span>Hay que vender</span><span><b>'+$((pe-ing)/quedan)+'</b> al día · '+quedan+' días</span></div>' : '');
+    }
+    return h + '<div class="pie">Fijos '+$(fijos)+' ÷ margen '+(mc*100).toFixed(1)+'% (lo que queda de cada venta después del costo de producto y los gastos variables)</div></div>';
+  }
   function pintarMes(){
     var T0 = RES && RES.mes, el = document.getElementById('v-mes');
     if (!T0 || !T0.filas.length){ el.innerHTML = '<div class="card">No hay datos del mes todavía.</div>'; return; }
@@ -641,7 +693,7 @@
 
     if (sedeMesSel !== 'Todas'){
       var fs = orden.filter(function(f){ return corto(D(T,f,'SEDE'))===sedeMesSel; })[0];
-      el.innerHTML = h + (fs ? tarjetaSedeMes(T, fs) : '<div class="card">Sin datos para esta sede.</div>');
+      el.innerHTML = h + (fs ? tarjetaSedeMes(T, fs) + cajaEqui(sedeMesSel, V(T,fs,'INGRESOS'), esMesActual(mesSel)) : '<div class="card">Sin datos para esta sede.</div>');
       return;
     }
 
@@ -653,6 +705,7 @@
           + '<div class="kpi"><b style="color:'+(uti>=0?'var(--bien)':'var(--mal)')+'">'+M(uti)+'</b><span>Utilidad</span></div>'
           + '<div class="kpi"><b>'+(ing?((ing-cp)/ing*100).toLocaleString('es-CO',{maximumFractionDigits:1}):0)+'%</b><span>Margen bruto</span></div></div></div>';
 
+    h += cajaEqui(null, ing, esMesActual(mesSel));
     h += '<div class="card"><h3>Ingresos y utilidad por sede</h3>'
        + grafico(orden.map(function(f){ var u=V(T,f,'UTILIDAD'), i=V(T,f,'INGRESOS'); return {nombre:corto(D(T,f,'SEDE')), valores:{u:Math.max(u,0), g:i-Math.max(u,0)}}; }),
                  [['u','Utilidad','var(--bien)'],['g','Gastos','#444444']], 0, true)
