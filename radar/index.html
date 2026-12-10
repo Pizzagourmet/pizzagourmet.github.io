@@ -671,8 +671,8 @@ function panelCompacto(titulo,cls,medio,lista,full){
   var ks=Object.keys(T).sort(function(a,b){var x=a==='Sin asignar'?1:0,y=b==='Sin asignar'?1:0;return x-y||a.localeCompare(b,'es',{numeric:true})});
   h+='<div class="pc"><i>POR<br>CAJA</i>'+(ks.length?ks.map(function(k){return '<span'+(k==='Sin asignar'?' class="sa"':'')+'>'+esc(k)+' '+cop(T[k].v)+' · '+T[k].n+' pago'+(T[k].n===1?'':'s')+'</span>'}).join(''):'<span class="mu">Sin pagos cruzados todavía</span>')+'</div>';
   if(!L.length)return h+'<div class="pe">Sin pagos</div></div>';
-  var cols=full?[['Hora',52,''],['Nombre',0,''],['WhatsApp',100,'c'],['Valor',84,'r'],['Orden',70,'c'],['H. orden',72,'c'],['Facturado',84,'r'],['Caja',46,'c'],['Cajero',82,''],['Estado',118,'c']]
-               :[['Hora',52,''],['Nombre',0,''],['WhatsApp',96,'c'],['Valor',76,'r'],['Orden',84,'c'],['Caja',46,'c'],['Estado',118,'c']];
+  var cols=full?[['Hora',52,''],['Nombre',0,''],['WhatsApp',124,'c'],['Valor',84,'r'],['Orden',70,'c'],['H. orden',72,'c'],['Facturado',84,'r'],['Caja',46,'c'],['Cajero',82,''],['Estado',118,'c']]
+               :[['Hora',52,''],['Nombre',0,''],['WhatsApp',120,'c'],['Valor',76,'r'],['Orden',84,'c'],['Caja',46,'c'],['Estado',118,'c']];
   h+='<table class="pgt"><tr>'+cols.map(function(c){return '<th class="'+c[2]+'"'+(c[1]?' style="width:'+c[1]+'px"':'')+'>'+c[0]+'</th>'}).join('')+'</tr>';
   L.forEach(function(p){
     var e=estadoChip(p), k=claveP(p), ab=S.ab===k, caja=cajaDe(p).replace(/^Caja\s*/i,'C');
@@ -686,7 +686,7 @@ function panelCompacto(titulo,cls,medio,lista,full){
   return h+'</table></div>';
 }
 /* 8 dic 2026 (Aníbal): teléfono de WhatsApp de quien mandó el comprobante, para encontrarlo si hay que buscarlo */
-function waTd(p){var d=String(p.wa||'').replace(/[^0-9]/g,'');if(d.length<10)return '<td class="c"></td>';var t=d.slice(-10);return '<td class="c" style="white-space:nowrap;font-weight:700">'+t.slice(0,3)+' '+t.slice(3,6)+' '+t.slice(6)+'</td>'}
+function waTd(p){var d=String(p.wa||'').replace(/[^0-9]/g,'');if(d.length<10)return '<td class="c"></td>';var t=d.slice(-10);return '<td class="c" style="white-space:nowrap;overflow:visible;text-overflow:clip;font-weight:700;font-size:13px;letter-spacing:-.2px">'+t.slice(0,3)+' '+t.slice(3,6)+' '+t.slice(6)+'</td>'}
 function cuadraHTML(L,conW){
   var M=[['Bancolombia','Bancolombia'],['Nequi','Nequi']];if(conW)M.push(['Wompi','Wompi']);
   var h='<div class="pgp pgq"><div class="pt">¿CUADRA EL DÍA? · radar contra lo facturado en el sistema</div><table><tr><th>Medio</th><th>Llegó</th><th>Facturado</th><th>Diferencia</th><th>Resultado</th></tr>';var TL=0,TF=0;
