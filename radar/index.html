@@ -641,6 +641,7 @@ function entrar(){S.pin=$('pin').value;try{localStorage.setItem('pg_radar_pin',S
 // Cada cuadro crece solo hacia abajo a medida que entran pagos. En el celular sigue la vista de tarjetas.
 // 28 nov 2026 (Aníbal): el cruce a mano también queda en VERDE (chip y renglón), solo dice «A MANO».
 function estadoChip(p){
+  if(p.estado==='ok'&&p.acept)return ['DIF. ACEPTADA','eOk','xOk'];
   if(p.estado==='ok')return /a mano/i.test(p.nota||'')?['A MANO','eOk','xOk']:(/por Pizzerito/i.test(p.nota||'')?['POR PIZZERITO','eOk','xOk']:['CON ORDEN','eOk','xOk']);
   // 28 nov 2026 (Aníbal): si pagó DE MÁS la plata entró: renglón verde (el cuadrito PAGÓ DISTINTO se queda). De menos sigue amarillo.
   if(p.estado==='dif')return ['PAGÓ DISTINTO','eAmb',(Number(p.fact)>0&&Number(p.valor)>Number(p.fact))?'xOk':'xRev'];
@@ -837,7 +838,9 @@ var CLAVES={URA:'ura-7zjqfm',MTR:'mtr-vjvhrk',ORT:'ort-duoy87',TUR:'tur-3swqco'}
 function conWompi(clave,fecha,pagos){
   pagos=pagos||[];
   if(!clave)return Promise.resolve(pagos);
-  var marca=function(L,rev){L.forEach(function(p){p._k=clave;if(rev&&p.id&&rev[p.id]&&p.estado==='verificar')p.rev=rev[p.id]});return L};
+  var marca=function(L,rev){L.forEach(function(p){p._k=clave;if(rev&&p.id&&rev[p.id]&&p.estado==='verificar')p.rev=rev[p.id];
+    // 9 dic 2026 (Aníbal): «Diferencia aceptada» en la nota → el pago queda en verde y la diferencia ya no cuenta
+    if(p.estado==='dif'&&/diferencia aceptada/i.test(p.nota||'')){p.estado='ok';p.acept=Number(p.fact)||0;p.fact=Number(p.valor)||0}});return L};
   return fetch(WURL+'?s='+encodeURIComponent(clave)+'&f='+encodeURIComponent(fecha)).then(function(r){return r.json()}).then(function(j){
     if(!j||!j.ok)return marca(pagos);
     return marca((clave===CLAVES.TUR?pagos:pagos.concat(j.pagos||[])).sort(function(a,b){return b.min-a.min}),j.revision||{});
