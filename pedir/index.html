@@ -67,6 +67,9 @@ h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
 .qty button{border:0;background:transparent;width:34px;height:34px;font-size:20px;font-weight:900}
 .qty span{min-width:18px;text-align:center;font-weight:900}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.item{overflow:hidden}
+.item .mini{float:left;width:84px;height:84px;margin:0 10px 4px 0}
+.item .mini svg{width:84px;height:84px;display:block}
 .item .r1{display:flex;gap:8px;justify-content:space-between;font-weight:900}
 .item .det{color:var(--mut);font-size:12.5px;margin-top:4px}
 .item .acc{display:flex;gap:10px;margin-top:8px}
@@ -91,6 +94,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .cae{animation:llueve .9s cubic-bezier(.4,.1,.7,1) both}
 @keyframes llueve{0%{transform:translateY(-150px);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
 .pz .listo{position:absolute;bottom:10px;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
+.pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
+@keyframes corta{to{stroke-dashoffset:0}}
 @keyframes caer{from{transform:translateY(-14px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
@@ -231,7 +236,7 @@ function bloqueIng(k, titulo) {
 }
 
 /* ===== Pizza en vivo: se va llenando con lo que el cliente escoge (11 dic 2026) ===== */
-let ULTIMO = "", PZLISTA = false, LLUVIA = false, YA_LISTA = false;
+let CORTE = "", ULTIMO = "", PZLISTA = false, LLUVIA = false, YA_LISTA = false;
 function hashS(t) { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rnd(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
 const limpio = x => x.replace(/[^\wáéíóúñ ]/gi, "").trim();
@@ -267,7 +272,7 @@ function pieza(nom, x, y, r) {
   if (n.startsWith("papa")) return g('<path d="M-9 -2 L9 -4 M-8 3 L8 1" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/>');
   return g('<circle r="5" fill="#888"/>');
 }
-function pizzaSVG(s) {
+function pizzaSVG(s, est) {
   /* borde: sin borde = delgado; con borde = normal; borde extra (queso, arequipe, bocadillo) = gruesito con su relleno */
   const R = 100, C = 110, bd = s.borde || "Sin borde", extra = /extra|arequipe|bocadillo/i.test(bd), grosor = bd === "Sin borde" ? 9 : extra ? 22 : 14, cheese = R - grosor;
   const relleno = /arequipe/i.test(bd) ? "#b5651d" : /bocadillo/i.test(bd) ? "#a3203a" : "#fff3c4";
@@ -295,21 +300,30 @@ function pizzaSVG(s) {
     }
     lista.forEach((x, j) => {
       usados[x] = (usados[x] || 0) + 1;
-      const r = rnd(hashS(x + "|" + k + "|" + usados[x])), nuevo = ULTIMO === k + "|" + x;
+      const r = rnd(hashS(x + "|" + k + "|" + usados[x])), nuevo = !est && ULTIMO === k + "|" + x;
       h += '<g class="' + (nuevo ? "nuevo" : "") + '" style="transform-origin:110px 110px">';
       for (const [px, py] of mios[j]) h += pieza(x, C + px, C + py, r);
       h += "</g>";
     });
   }
   /* 11 dic 2026 (Aníbal): al completar el último ingrediente, cae una lluvia de queso que se queda en la pizza */
-  if (PZLISTA) {
+  if (est || PZLISTA) {
     const rl = rnd(99);
     for (let i = 0; i < 64; i++) {
       const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 8), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 8 + rl() * 8;
-      h += '<g' + (LLUVIA ? ' class="cae" style="animation-delay:' + (rl() * 0.6).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
+      h += '<g' + (LLUVIA && !est ? ' class="cae" style="animation-delay:' + (rl() * 0.6).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
     }
   }
   if (s.mitad) h += '<line x1="110" y1="' + (110 - cheese) + '" x2="110" y2="' + (110 + cheese) + '" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
+  /* 11 dic 2026 (Aníbal): la pizza se ve cortada en las porciones escogidas */
+  const nP = parseInt(s.porc, 10) || 0;
+  if (nP > 1) {
+    const anima = !est && CORTE !== nP + "|" + P.id; if (!est) CORTE = nP + "|" + P.id;
+    for (let i = 0; i < nP / 2; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / nP, L = R - 3, x1 = C + Math.cos(a) * L, y1 = C + Math.sin(a) * L, x2 = C - Math.cos(a) * L, y2 = C - Math.sin(a) * L;
+      h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#7a4a1e" stroke-width="2.2" stroke-linecap="round" opacity=".55"' + (anima ? ' class="corta" style="animation-delay:' + (i * 0.12).toFixed(2) + 's"' : "") + "/>";
+    }
+  }
   return h + "</svg>";
 }
 function pintarProd() {
@@ -391,7 +405,7 @@ function horasProg() {
 function pintarCarrito() {
   if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
   const ab = abierta();
-  let h = carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="item"><div class="r1"><span>' + i.q + " × " + esc(p.nom) + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(detalle(p, i.s)).replace(/\n/g, "<br>") + '</div><div class="acc"><button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
+  let h = carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="item">' + (p.t ? '<div class="mini">' + pizzaSVG(i.s, true) + "</div>" : "") + '<div class="r1"><span>' + i.q + " × " + esc(p.nom) + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(detalle(p, i.s)).replace(/\n/g, "<br>") + '</div><div class="acc"><button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
   h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger en la sede</button></div>';
   h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000");
   if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + campo("barrio", "Barrio", "text", "Barrio") + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
