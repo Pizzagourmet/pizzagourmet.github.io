@@ -225,9 +225,9 @@ function pintarProd() {
   } else {
     const T = TAM[P.t];
     h += '<div class="grp"><div class="gt"><b>Presentación</b></div><div class="ops"><button class="op' + (!S.mitad ? " on" : "") + '" onclick="S.mitad=false;pintarProd()">🍕 Completa</button><button class="op' + (S.mitad ? " on" : "") + '" onclick="S.mitad=true;pintarProd()">🌓 Mitad y mitad</button></div></div>';
+    h += '<div class="grp"><div class="gt"><b>⭕ Borde</b></div><div class="ops">' + BORDES.map(([x, c]) => '<button class="op' + (S.borde === x ? " on" : "") + '" onclick="S.borde=\'' + x + '\';pintarProd()">' + x + (c ? " <small>+" + plata(T.borde) + "</small>" : "") + "</button>").join("") + "</div></div>";
     if (!S.mitad) h += bloqueIng(0, "Escoge tus ingredientes");
     else h += '<div class="mitad"><b>Mitad 1</b>' + bloqueIng(0, "Ingredientes de la mitad 1") + '</div><div class="mitad"><b>Mitad 2</b>' + bloqueIng(1, "Ingredientes de la mitad 2") + "</div>";
-    h += '<div class="grp"><div class="gt"><b>⭕ Borde</b></div><div class="ops">' + BORDES.map(([x, c]) => '<button class="op' + (S.borde === x ? " on" : "") + '" onclick="S.borde=\'' + x + '\';pintarProd()">' + x + (c ? " <small>+" + plata(T.borde) + "</small>" : "") + "</button>").join("") + "</div></div>";
     if (T.porc.length > 1) h += '<div class="grp"><div class="gt"><b>➗ ¿En cuántas porciones?</b></div><div class="ops">' + T.porc.map(x => '<button class="op' + (S.porc === x ? " on" : "") + '" onclick="S.porc=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
     h += '<div class="grp"><div class="gt"><b>🧂 Especias</b><span class="tag">opcional</span></div><div class="ops">' + ESPECIAS.map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div></div>";
   }
