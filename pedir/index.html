@@ -85,9 +85,12 @@ textarea{min-height:64px;resize:vertical}
 .vacio{color:var(--mut);text-align:center;padding:30px 10px}
 footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 
-.pz{position:sticky;top:0;z-index:2;background:#fff;display:flex;justify-content:center;padding:4px 0 8px;margin:0 -16px;border-bottom:1px solid var(--line)}
+.pz{position:sticky;top:0;position:-webkit-sticky;z-index:2;background:#fff;display:flex;justify-content:center;padding:4px 0 8px;margin:0 -16px;border-bottom:1px solid var(--line)}
 .pz svg{width:190px;height:190px;display:block}
 .pz .nuevo{animation:caer .35s ease-out both}
+.pz .cae{animation:llueve .9s cubic-bezier(.4,.1,.7,1) both}
+@keyframes llueve{0%{transform:translateY(-150px);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+.pz .listo{position:absolute;bottom:10px;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 @keyframes caer{from{transform:translateY(-14px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
@@ -211,7 +214,7 @@ function abrirProd(id, idx) {
   P = prodPorId(id); editando = idx == null ? -1 : idx;
   S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
   Q = editando >= 0 ? carrito[editando].q : 1;
-  $("pNom").textContent = P.nom; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
+  $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
 }
 function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
 function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
@@ -228,7 +231,7 @@ function bloqueIng(k, titulo) {
 }
 
 /* ===== Pizza en vivo: se va llenando con lo que el cliente escoge (11 dic 2026) ===== */
-let ULTIMO = "";
+let ULTIMO = "", PZLISTA = false, LLUVIA = false, YA_LISTA = false;
 function hashS(t) { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rnd(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
 const limpio = x => x.replace(/[^\wáéíóúñ ]/gi, "").trim();
@@ -298,11 +301,20 @@ function pizzaSVG(s) {
       h += "</g>";
     });
   }
+  /* 11 dic 2026 (Aníbal): al completar el último ingrediente, cae una lluvia de queso que se queda en la pizza */
+  if (PZLISTA) {
+    const rl = rnd(99);
+    for (let i = 0; i < 64; i++) {
+      const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 8), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 8 + rl() * 8;
+      h += '<g' + (LLUVIA ? ' class="cae" style="animation-delay:' + (rl() * 0.6).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
+    }
+  }
   if (s.mitad) h += '<line x1="110" y1="' + (110 - cheese) + '" x2="110" y2="' + (110 + cheese) + '" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
   return h + "</svg>";
 }
 function pintarProd() {
-  let h = (P.t ? '<div class="pz">' + pizzaSVG(S) + "</div>" : P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
+  let h = (P.t ? '<div class="pz">' + pizzaSVG(S) + (LLUVIA ? '<span class="listo">🧀 ¡Tu pizza está lista!</span>' : "") + "</div>" : P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
