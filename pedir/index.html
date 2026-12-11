@@ -264,24 +264,37 @@ function pieza(nom, x, y, r) {
   if (n.startsWith("papa")) return g('<path d="M-9 -2 L9 -4 M-8 3 L8 1" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/>');
   return g('<circle r="5" fill="#888"/>');
 }
-function pizzaSVG(s, conBorde) {
-  const R = 100, C = 110, cheese = R - (conBorde ? 14 : 10);
-  let h = '<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="' + R + '" fill="' + (conBorde ? "#d99a4e" : "#e0aa63") + '"/>' + (conBorde ? '<circle cx="110" cy="110" r="' + (R - 6) + '" fill="none" stroke="#f6d38a" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>' : "") +
+function pizzaSVG(s) {
+  /* borde: sin borde = delgado; con borde = normal; borde extra (queso, arequipe, bocadillo) = gruesito con su relleno */
+  const R = 100, C = 110, bd = s.borde || "Sin borde", extra = /extra|arequipe|bocadillo/i.test(bd), grosor = bd === "Sin borde" ? 9 : extra ? 22 : 14, cheese = R - grosor;
+  const relleno = /arequipe/i.test(bd) ? "#b5651d" : /bocadillo/i.test(bd) ? "#a3203a" : "#fff3c4";
+  let h = '<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="' + R + '" fill="' + (extra ? "#d38f43" : "#e0aa63") + '"/>' +
+    (extra ? '<circle cx="110" cy="110" r="' + (R - grosor / 2) + '" fill="none" stroke="' + relleno + '" stroke-width="7" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="110" cy="110" r="' + (R - 1) + '" fill="none" stroke="#b9772f" stroke-width="2"/>' : bd !== "Sin borde" ? '<circle cx="110" cy="110" r="' + (R - 7) + '" fill="none" stroke="#f0c37a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>' : "") +
     '<circle cx="110" cy="110" r="' + (cheese + 2) + '" fill="#c8412b"/><circle cx="110" cy="110" r="' + (cheese - 2) + '" fill="#f6d37a"/>';
   const rq = rnd(7); for (let i = 0; i < 14; i++) { const a = rq() * 6.283, d = Math.sqrt(rq()) * (cheese - 12); h += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + (5 + rq() * 7).toFixed(1) + '" fill="#fbe3a0" opacity=".8"/>'; }
   const mitades = s.mitad ? [0, 1] : [0];
   for (const k of mitades) {
     const m = s.m[k], lista = [...Object.entries(m.ing).flatMap(([x, q]) => Array(q).fill(x)), ...m.gratis];
-    const usados = {};
+    const usados = {}, nIng = lista.length, cant = s.mitad ? 6 : 11, rmax = cheese - 12;
+    /* PAREJO: puntos uniformes (girasol) en toda la pizza o su mitad; cada pieza tiene su propio puesto y
+       cada ingrediente escoge, por turnos, el puesto libre más lejos de sus otras piezas */
+    const pts = [], tot = nIng * cant;
+    if (!s.mitad) for (let q = 0; q < tot; q++) { const d = Math.sqrt((q + 0.5) / tot) * rmax, a = q * 2.39996; pts.push([Math.cos(a) * d, Math.sin(a) * d]); }
+    else { const T = tot * 2 + 4; for (let q = 0; q < T; q++) { const d = Math.sqrt((q + 0.5) / T) * rmax, a = q * 2.39996, px = Math.cos(a) * d; if ((k === 0 ? px < -7 : px > 7)) pts.push([px, Math.sin(a) * d]); } }
+    const libre = pts.map(() => true), mios = lista.map(() => []);
+    for (let i = 0; i < cant; i++) for (let j = 0; j < nIng; j++) {
+      let best = -1, bd = -1;
+      for (let q = 0; q < pts.length; q++) if (libre[q]) {
+        const m = mios[j].length ? Math.min(...mios[j].map(([x, y]) => (x - pts[q][0]) ** 2 + (y - pts[q][1]) ** 2)) : (q === j ? 1e12 : -q);
+        if (m > bd) { bd = m; best = q; }
+      }
+      if (best >= 0) { libre[best] = false; mios[j].push(pts[best]); }
+    }
     lista.forEach((x, j) => {
       usados[x] = (usados[x] || 0) + 1;
-      const r = rnd(hashS(x + "|" + k + "|" + usados[x])), cant = s.mitad ? 5 : 8, nuevo = ULTIMO === k + "|" + x;
+      const r = rnd(hashS(x + "|" + k + "|" + usados[x])), nuevo = ULTIMO === k + "|" + x;
       h += '<g class="' + (nuevo ? "nuevo" : "") + '" style="transform-origin:110px 110px">';
-      for (let i = 0; i < cant; i++) {
-        let a = r() * 6.283; if (s.mitad) a = (k === 0 ? Math.PI : 0) + (r() - 0.5) * (Math.PI - 0.5);
-        const d = 14 + Math.sqrt(r()) * (cheese - 26);
-        h += pieza(x, C + Math.cos(a) * d, C + Math.sin(a) * d, r);
-      }
+      for (const [px, py] of mios[j]) h += pieza(x, C + px, C + py, r);
       h += "</g>";
     });
   }
@@ -289,7 +302,7 @@ function pizzaSVG(s, conBorde) {
   return h + "</svg>";
 }
 function pintarProd() {
-  let h = (P.t ? '<div class="pz">' + pizzaSVG(S, S.borde !== "Sin borde") + "</div>" : P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + pizzaSVG(S) + "</div>" : P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
