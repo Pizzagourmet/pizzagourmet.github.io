@@ -53,6 +53,9 @@ h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
 .tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#efefef;color:var(--mut);white-space:nowrap}
 .tag.ok{background:#e3f6ea;color:#1f7a44}.tag.req{background:#fff1e0;color:#b25a00}
 .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ops.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ops.g .op{justify-content:center;text-align:center;min-height:42px;padding:8px 6px}
+.ops.g .op.full{grid-column:1/-1}
 .op{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
 .op.on{background:var(--yel);color:var(--on);border-color:var(--yel)}
 .op .q{background:#fff;color:#111;border-radius:999px;padding:0 7px;font-size:12px}
@@ -209,11 +212,11 @@ function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
 function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
 function bloqueIng(k, titulo) {
   const m = S.m[k], need = necesarios(), n = cuenta(m.ing), T = TAM[P.t];
-  let h = '<div class="grp"><div class="gt"><b>' + titulo + '</b>' + (need ? '<span class="tag ' + (n === need ? "ok" : "req") + '">' + n + " de " + need + "</span>" : '<span class="tag">' + n + " escogidos</span>") + '</div><div class="nota">' + (need ? "Tu pizza es de <b>" + P.n + " ingredientes</b>: el <b>queso mozzarella ya cuenta como el 1.º</b> y va incluido. Escoge los otros <b>" + need + "</b>." : "🧀 El queso mozzarella ya va incluido.") + '</div><div class="ops"><button class="op on" style="opacity:.75" disabled>🧀 Queso mozzarella ✓ incluido</button>';
+  let h = '<div class="grp"><div class="gt"><b>' + titulo + '</b>' + (need ? '<span class="tag ' + (n === need ? "ok" : "req") + '">' + n + " de " + need + "</span>" : '<span class="tag">' + n + " escogidos</span>") + '</div><div class="nota">' + (need ? "Tu pizza es de <b>" + P.n + " ingredientes</b>: el <b>queso mozzarella ya cuenta como el 1.º</b> y va incluido. Escoge los otros <b>" + need + "</b>." : "🧀 El queso mozzarella ya va incluido.") + '</div><div class="ops g"><button class="op on full" style="opacity:.75" disabled>🧀 Queso mozzarella ✓ incluido</button>';
   h += INGR.map(x => { const q = m.ing[x] || 0; return '<button class="op' + (q ? " on" : "") + '" onclick="tIng(' + k + ',\'' + esc(x).replace(/'/g, "\\'") + '\')">' + esc(x) + (q > 1 ? '<span class="q">x' + q + "</span>" : "") + "</button>"; }).join("");
   h += "</div></div>";
   if (T.sinCosto) {
-    h += '<div class="grp"><div class="gt"><b>🎁 Ingredientes sin costo</b><span class="tag">' + m.gratis.length + " de 2 · opcional</span></div><div class=\"ops\">" +
+    h += '<div class="grp"><div class="gt"><b>🎁 Ingredientes sin costo</b><span class="tag">' + m.gratis.length + " de 2 · opcional</span></div><div class=\"ops g\">" +
       GRATIS.map(x => '<button class="op' + (m.gratis.includes(x) ? " on" : "") + '" onclick="tGratis(' + k + ',\'' + esc(x) + '\')">' + esc(x) + "</button>").join("") + "</div></div>";
   }
   return h;
