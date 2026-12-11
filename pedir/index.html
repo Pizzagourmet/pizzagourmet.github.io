@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pide en Pizza Gourmet</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#141414;--card2:#1d1d1d;--line:#2a2a2a;--yel:#FFC400;--yel2:#FFD84D;--red:#E53935;--grn:#2ECC71;--txt:#f6f6f6;--mut:#a3a3a3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 Nunito,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.prueba{background:var(--yel);color:#000;text-align:center;font-weight:900;font-size:12px;padding:5px 8px;letter-spacing:.3px}
+header{padding:14px 16px 10px;display:flex;gap:12px;align-items:center}
+header img{height:44px}
+.sede{flex:1;min-width:0}
+.sede b{display:block;font-size:17px;font-weight:900}
+.estado{font-size:12.5px;color:var(--mut);margin-top:2px}
+.estado .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.cerrado-banner{margin:0 16px 10px;background:#2a1414;border:1px solid #5a2424;border-radius:14px;padding:10px 12px;font-size:13.5px}
+.chips{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:8px 16px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px;white-space:nowrap}
+.chip.on{background:var(--yel);color:#000;border-color:var(--yel)}
+main{padding:6px 16px 120px}
+h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
+.prod{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;width:100%;text-align:left}
+.prod .ph{width:92px;height:92px;border-radius:12px;background:#222 center/cover no-repeat;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:36px}
+.prod .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.prod .nm{font-weight:900;font-size:15.5px}
+.prod .ds{color:var(--mut);font-size:12.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod .pr{margin-top:auto;font-weight:900;color:var(--yel);font-size:15.5px;padding-top:6px}
+.barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 30%);z-index:10;display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 16px;font-weight:900;font-size:16px;background:var(--yel);color:#000}
+.btn:disabled{opacity:.45}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn .cnt{background:#000;color:var(--yel);border-radius:999px;padding:1px 9px;font-size:13px}
+.hoja{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:rgba(0,0,0,.65)}
+.hoja.on{display:flex}
+.hoja .box{margin-top:auto;background:#0d0d0d;border-top:1px solid var(--line);border-radius:22px 22px 0 0;max-height:94vh;display:flex;flex-direction:column}
+.hoja .top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.hoja .top b{flex:1;font-size:17px;font-weight:900}
+.x{border:0;background:var(--card2);width:36px;height:36px;border-radius:50%;font-size:18px}
+.scroll{overflow-y:auto;padding:0 16px 16px}
+.foto{width:100%;aspect-ratio:16/10;border-radius:16px;background:#222 center/cover no-repeat;margin-bottom:10px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.grp .gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp .gt b{font-size:15px}
+.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#2b2b2b;color:var(--mut);white-space:nowrap}
+.tag.ok{background:#14361f;color:#7CE3A1}.tag.req{background:#3a2b00;color:var(--yel2)}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.op{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.op.on{background:var(--yel);color:#000;border-color:var(--yel)}
+.op .q{background:#000;color:var(--yel);border-radius:999px;padding:0 7px;font-size:12px}
+.op small{opacity:.75;font-weight:800}
+.mitad{border:1px dashed #444;border-radius:16px;padding:2px 10px 10px;margin-top:12px}
+.mitad>b{display:block;margin:10px 2px 0;color:var(--yel)}
+.pie{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.qty{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:4px}
+.qty button{border:0;background:transparent;width:34px;height:34px;font-size:20px;font-weight:900}
+.qty span{min-width:18px;text-align:center;font-weight:900}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.item .r1{display:flex;gap:8px;justify-content:space-between;font-weight:900}
+.item .det{color:var(--mut);font-size:12.5px;margin-top:4px}
+.item .acc{display:flex;gap:10px;margin-top:8px}
+.item .acc button{border:0;background:transparent;color:var(--yel);font-weight:800;padding:0}
+.fila{display:flex;justify-content:space-between;padding:4px 2px;font-size:14px}
+.fila.t{font-size:17px;font-weight:900;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:12px 2px 4px;font-weight:800}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;font-size:15px}
+textarea{min-height:64px;resize:vertical}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px;font-weight:900}
+.seg button.on{background:var(--yel);color:#000;border-color:var(--yel)}
+.nota{font-size:12.5px;color:var(--mut);margin-top:8px}
+.ticket{background:#fff;color:#000;border-radius:12px;padding:14px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin-top:10px}
+.err{color:#ff8a80;font-size:13px;margin-top:8px;font-weight:800}
+.vacio{color:var(--mut);text-align:center;padding:30px 10px}
+footer{color:#666;font-size:11.5px;text-align:center;padding:10px 16px 0}
+</style>
+</head>
+<body>
+<div class="prueba">🧪 VERSIÓN DE PRUEBA · Los pedidos todavía no llegan a la sede</div>
+<header>
+  <img src="logo.png" alt="Pizza Gourmet">
+  <div class="sede"><b id="sedeNom">Pizza Gourmet Turbo</b><div class="estado" id="estado"></div></div>
+</header>
+<div id="banner"></div>
+<nav class="chips" id="chips"></nav>
+<main id="menu"></main>
+<footer>Pizza Gourmet · Menú propio (fase 1)</footer>
+
+<div class="barra" id="barra"><button class="btn" onclick="abrirCarrito()"><span class="cnt" id="bCnt">0</span><span>Ver mi pedido</span><span id="bTot">$0</span></button></div>
+
+<div class="hoja" id="hProd"><div class="box">
+  <div class="top"><b id="pNom"></b><button class="x" onclick="cerrar('hProd')">✕</button></div>
+  <div class="scroll" id="pBody"></div>
+  <div class="pie"><div class="qty"><button onclick="cant(-1)">−</button><span id="pQ">1</span><button onclick="cant(1)">+</button></div><button class="btn" id="pAdd" onclick="agregar()"></button></div>
+</div></div>
+
+<div class="hoja" id="hCar"><div class="box">
+  <div class="top"><b>🛒 Tu pedido</b><button class="x" onclick="cerrar('hCar')">✕</button></div>
+  <div class="scroll" id="cBody"></div>
+  <div class="pie" id="cPie"></div>
+</div></div>
+
+<script>
+/* ============ DATOS DE LA SEDE (fase 1: Turbo; menú copiado de OlaClick el 11 dic 2026) ============ */
+const IMG = "https://assets.olaclick.app/companies/products/images/800/";
+const SEDE = {
+  id: "turbo", nombre: "Pizza Gourmet Turbo", wa: "573228692857", domicilio: 5000,
+  abre: 17, cierra: { 0: 22.5, 1: 22, 2: 22, 3: 22, 4: 22, 5: 22, 6: 22.5 },
+  horarioTxt: "Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm",
+  pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"]
+};
+const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
+const TAM = {
+  micro:   { cm: 12, porc: ["4 porciones"], borde: 3000, sinCosto: false },
+  mini:    { cm: 20, porc: ["4 porciones"], borde: 4000, sinCosto: true },
+  junior:  { cm: 27, porc: ["4 porciones", "6 porciones"], borde: 5000, sinCosto: true },
+  estandar:{ cm: 30, porc: ["6 porciones", "8 porciones"], borde: 5000, sinCosto: true },
+  mediana: { cm: 35, porc: ["6 porciones", "8 porciones"], borde: 6000, sinCosto: true },
+  grande:  { cm: 40, porc: ["8 porciones", "10 porciones"], borde: 7000, sinCosto: true },
+  familiar:{ cm: 50, porc: ["8 porciones", "10 porciones", "12 porciones"], borde: 8000, sinCosto: true }
+};
+const INGR = ["Piña 🍍","Piña caramelizada 🍍","Pollo 🐥","Jamón","Salami","Chorizo","Peperoni","Pollo BBQ 🐥","Boloñesa 🥩","Salchicha 🌭","Bocadillo 🍬","Ropa vieja 🥩","Maíz tierno 🌽","Carne molida","Champiñones 🍄","Chicharrón 🐷","Pernil de cerdo 🐖","Queso mozzarella 🧀","Tocineta ahumada 🥓","Tocineta caramelizada 🥓"];
+const DOBLE = ["Pollo 🐥","Pollo BBQ 🐥","Chicharrón 🐷"];   // se pueden pedir 2 veces
+const GRATIS = ["Tomate 🍅","Cebolla 🧅","Madurito 🍌","Jalapeño 🌶","Pimentón","Aceitunas","Pico de gallo 🥗","Papa fosforito 🥔"];
+const BORDES = [["Sin borde",0],["Con borde",0],["Borde extra queso",1],["Borde queso y arequipe",1],["Borde queso y bocadillo",1]];
+const ESPECIAS = [["Sal de ajo",0],["Pimienta",0],["Orégano",0],["Lecherita 25 g",1500]];
+const SABORES = { hit: ["Mango","Naranja piña","Mora","Frutas tropicales"], pos5: ["Uva","Manzana","Pepsi","Colombiana"], pos: ["Uva","Colombiana","Manzana"] };
+
+function pizzas(t, nombre, img, lista) {
+  return lista.map(([n, pr, im]) => ({ id: t + "-" + n, nom: nombre + " " + (n === "full" ? "Full ingredientes" : n + " ingredientes"), t, n: n === "full" ? 99 : +n, pr, img: im,
+    desc: n === "full" ? "El queso 🧀 y todos los ingredientes que quieras. " + TAM[t].cm + " cm." : "Queso 🧀 + " + (n - 1) + " ingredientes" + (TAM[t].sinCosto ? " + 2 sin costo" : "") + ". " + TAM[t].cm + " cm · " + TAM[t].porc.join(" o ") + "." }));
+}
+const MENU = [
+  { cat: "🍕 Micro 12 cm", items: [
+    ...pizzas("micro", "Micro", "", [["3", 10900, ""]]),
+    { id: "combo-micro", nom: "Combo Micro + Coca-Cola mini", t: "micro", n: 3, pr: 12900, img: "13b941b1-b9eb-40fa-89cf-79322af2c795.png", desc: "Pizza Micro de 3 ingredientes + Coca-Cola mini 🥤. 12 cm.", combo: true } ] },
+  { cat: "🍕 Mini 20 cm", items: [
+    ...pizzas("mini", "Mini", "", [["3", 17900, "8e87ed56-432e-4451-8981-25d9267a6d3d.png"], ["4", 19900, "d023742f-f2d3-46d5-b92a-c11a9439bff9.png"], ["5", 21900, "f732cd8b-fa56-49f2-8df8-0d796a89d007.png"]]),
+    { id: "combo-mini3", nom: "Combo Mini 3 ing. + Coca-Cola mini", t: "mini", n: 3, pr: 19900, img: "0a302bbb-a1db-431d-94b5-b86d479f06e1.png", desc: "Mini de 3 ingredientes + Coca-Cola mini 🥤. 20 cm.", combo: true },
+    { id: "combo-mini4", nom: "Combo Mini 4 ing. + Coca-Cola mini", t: "mini", n: 4, pr: 21900, img: "c267761f-c4fa-4d49-8473-1d7f8caf1955.png", desc: "Mini de 4 ingredientes + Coca-Cola mini 🥤. 20 cm.", combo: true },
+    { id: "combo-mini5", nom: "Combo Mini 5 ing. + Coca-Cola mini", t: "mini", n: 5, pr: 23900, img: "43886178-7a6d-44bf-b244-190ac066fb67.png", desc: "Mini de 5 ingredientes + Coca-Cola mini 🥤. 20 cm.", combo: true } ] },
+  { cat: "🍕 Junior 27 cm", items: pizzas("junior", "Junior", "", [["3", 32900, "e7b45439-7859-4721-bfb3-4bfada99344a.jpg"], ["4", 34900, "b16e9486-a810-4638-93c2-0682c86dc060.jpg"], ["5", 36900, "e19b1a38-657a-4627-86d6-f00351e7b88e.jpg"], ["6", 40900, "9b26bc6f-56c9-4740-b4bf-31d362bd6b07.jpg"], ["7", 45900, "70026935-f9f0-4a51-b836-e51638c1c0d5.jpg"], ["full", 57900, "9ded8855-9a44-4fc7-b18e-07aef2fd1d32.jpg"]]) },
+  { cat: "🍕 Estándar 30 cm", items: pizzas("estandar", "Estándar", "", [["3", 41900, "9353d34e-e47a-4394-a903-d52f162543ed.png"], ["4", 43900, "ace8e8ab-bb21-4382-ba14-6d80349401eb.png"], ["5", 46900, "574564be-63fa-4cc9-a312-1798ad410098.png"], ["6", 48900, "0b5864c6-31bc-4c62-ab83-cd2bdefba9fc.png"], ["7", 50900, "64d27002-36ca-465b-a2b2-5d0402c3d7be.png"], ["full", 65900, "e13bc005-fae5-4da4-b6b5-0177cb8e41f7.png"]]) },
+  { cat: "🍕 Mediana 35 cm", items: pizzas("mediana", "Mediana", "", [["3", 51900, "5673ad62-6d88-4cce-bfc5-98d70d49794f.png"], ["4", 57900, "0a685f11-241d-415a-9f73-d23ebead7df1.png"], ["5", 62900, "e4a76ccd-6068-47e7-8ed7-0c1530c4be0e.png"], ["6", 66900, "f247183b-e021-4aaa-8ba7-f60f38ea86ad.png"], ["7", 72900, "7aad4689-3718-4e6a-9037-29bfa08e5884.png"], ["full", 84900, "834275ad-127f-4a12-bc2d-e8cf457bdbf0.png"]]) },
+  { cat: "🍕 Grande 40 cm", items: pizzas("grande", "Grande", "", [["3", 58900, "12bbb0ca-4d25-4c4d-828b-347fd5059443.png"], ["4", 67900, "2e63d43d-e7a5-4c5f-ae92-78d620702aaa.png"], ["5", 77900, "0aca639f-3630-4f55-ab53-14cdfdff4bfe.png"], ["6", 81900, "0b209627-4894-4160-8b52-53a2b5a0c895.png"], ["7", 84900, "02ec5bb3-e731-474e-bd0f-dcb81f74ad5b.png"], ["full", 96900, "89c4e8aa-9f41-47d6-86cc-c0df61532d32.png"]]) },
+  { cat: "🍕 Familiar 50 cm", items: pizzas("familiar", "Familiar", "", [["3", 83900, "561359f1-c927-442e-a11e-306779beca96.jpg"], ["4", 94900, "1022248c-2424-470a-8ea8-9de89d48d0a0.jpg"], ["5", 104900, "a86527c9-5bb4-45b9-9459-9094ca019fda.jpg"], ["6", 117900, "b5e1079f-5f26-4618-b58c-3b66051b3846.jpg"], ["7", 128900, "f18a834f-d9f3-462b-a8e3-5534e13b2293.jpg"], ["full", 159900, "b0355a9a-f109-45f3-8cab-000235603dd5.jpg"]]) },
+  { cat: "🥤 Bebidas", items: [
+    { id: "coca250", nom: "Coca-Cola 250 ml", pr: 3500, img: "79765742-794d-4342-9a0b-da2c90bd96f5.jpg" },
+    { id: "coca400", nom: "Coca-Cola 400 ml", pr: 5900, img: "6585ab42-129c-46e3-884e-0823b0f1bfe4.png" },
+    { id: "coca400sa", nom: "Coca-Cola 400 ml sin azúcar", pr: 5900, img: "" },
+    { id: "coca600", nom: "Coca-Cola 600 ml", pr: 6900, img: "84b59d47-0014-4b0d-b74a-4dbd57d2d40c.jpg" },
+    { id: "coca15", nom: "Coca-Cola 1,5 L", pr: 10900, img: "91bebb42-8f29-4e75-845e-dbd59592d926.png" },
+    { id: "coca25", nom: "Coca-Cola 2,5 L", pr: 14900, img: "1e2abb91-c275-4b7a-ae5d-50c1cdd00c37.jpg" },
+    { id: "hit500", nom: "Hit personal 500 ml", pr: 5900, img: "", sab: "hit" },
+    { id: "hitl", nom: "Hit litro", pr: 8900, img: "1ef4f94e-d5f7-41e7-85c7-102ab8cc26da.jpg", sab: "hit" },
+    { id: "pos500", nom: "Postobón 500 ml", pr: 5900, img: "7333675e-0213-41a6-a084-0dbc02d6fb49.jpg", sab: "pos5" },
+    { id: "pos15", nom: "Postobón 1,5 L", pr: 10900, img: "", sab: "pos" },
+    { id: "pos25", nom: "Postobón 2,5 L", pr: 14900, img: "", sab: "pos" } ] }
+];
+
+/* ============ UTILIDADES ============ */
+const $ = id => document.getElementById(id);
+const plata = v => "$" + Math.round(v || 0).toLocaleString("es-CO");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function bogota() { const d = new Date(Date.now() - 5 * 3600e3); return { d, h: d.getUTCHours() + d.getUTCMinutes() / 60, fecha: d.toISOString().slice(0, 10), dow: d.getUTCDay() }; }
+function cierraHoy(b) { const dow = FESTIVOS.includes(b.fecha) ? 0 : b.dow; return SEDE.cierra[dow]; }
+function h12(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return ((hh + 11) % 12 + 1) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); }
+function abierta() { const b = bogota(); return b.h >= SEDE.abre && b.h < cierraHoy(b); }
+
+/* ============ MENÚ ============ */
+let carrito = []; try { carrito = JSON.parse(localStorage.getItem("pg_carrito_" + SEDE.id) || "[]"); } catch (e) { carrito = []; }
+function guardar() { try { localStorage.setItem("pg_carrito_" + SEDE.id, JSON.stringify(carrito)); } catch (e) {} }
+
+function pintarEstado() {
+  const b = bogota(), ab = abierta(), c = cierraHoy(b);
+  $("estado").innerHTML = '<span class="dot" style="background:' + (ab ? "var(--grn)" : "var(--red)") + '"></span>' + (ab ? "Abierto · cierra a las " + h12(c) : (b.h < SEDE.abre ? "Cerrado · abre hoy a las " + h12(SEDE.abre) : "Cerrado · abre mañana a las " + h12(SEDE.abre)));
+  $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner">🌙 <b>Estamos cerrados en este momento.</b> Puedes armar tu pedido y dejarlo <b>programado</b> para cuando abramos.<div class="nota">' + esc(SEDE.horarioTxt) + '</div></div>';
+}
+function pintarMenu() {
+  $("chips").innerHTML = MENU.map((c, i) => '<button class="chip' + (i ? "" : " on") + '" onclick="irA(' + i + ',this)">' + esc(c.cat) + "</button>").join("");
+  $("menu").innerHTML = MENU.map((c, i) => '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+    '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (p.img ? "background-image:url(" + IMG + p.img + ")" : "") + '">' + (p.img ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
+}
+function irA(i, el) { document.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); el.classList.add("on"); const t = $("cat" + i); window.scrollTo({ top: t.offsetTop - 64, behavior: "smooth" }); }
+const prodPorId = id => MENU.flatMap(c => c.items).find(p => p.id === id);
+
+/* ============ ARMAR UN PRODUCTO ============ */
+let P = null, S = null, Q = 1, editando = -1;
+function nuevoEstado(p) {
+  if (!p.t) return { sabor: null };
+  const T = TAM[p.t];
+  return { mitad: false, m: [{ ing: {}, gratis: [] }, { ing: {}, gratis: [] }], borde: "Sin borde", porc: T.porc[0], esp: [] };
+}
+function abrirProd(id, idx) {
+  P = prodPorId(id); editando = idx == null ? -1 : idx;
+  S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
+  Q = editando >= 0 ? carrito[editando].q : 1;
+  $("pNom").textContent = P.nom; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
+}
+function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
+function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
+function bloqueIng(k, titulo) {
+  const m = S.m[k], need = necesarios(), n = cuenta(m.ing), T = TAM[P.t];
+  let h = '<div class="grp"><div class="gt"><b>' + titulo + '</b>' + (need ? '<span class="tag ' + (n === need ? "ok" : "req") + '">' + n + " de " + need + "</span>" : '<span class="tag">' + n + " escogidos</span>") + '</div><div class="nota">🧀 El queso mozzarella ya va incluido.</div><div class="ops">';
+  h += INGR.map(x => { const q = m.ing[x] || 0; return '<button class="op' + (q ? " on" : "") + '" onclick="tIng(' + k + ',\'' + esc(x).replace(/'/g, "\\'") + '\')">' + esc(x) + (q > 1 ? '<span class="q">x' + q + "</span>" : "") + "</button>"; }).join("");
+  h += "</div></div>";
+  if (T.sinCosto) {
+    h += '<div class="grp"><div class="gt"><b>🎁 Ingredientes sin costo</b><span class="tag">' + m.gratis.length + " de 2 · opcional</span></div><div class=\"ops\">" +
+      GRATIS.map(x => '<button class="op' + (m.gratis.includes(x) ? " on" : "") + '" onclick="tGratis(' + k + ',\'' + esc(x) + '\')">' + esc(x) + "</button>").join("") + "</div></div>";
+  }
+  return h;
+}
+function pintarProd() {
+  let h = (P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  if (!P.t) {
+    if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
+  } else {
+    const T = TAM[P.t];
+    h += '<div class="grp"><div class="gt"><b>Presentación</b></div><div class="ops"><button class="op' + (!S.mitad ? " on" : "") + '" onclick="S.mitad=false;pintarProd()">🍕 Completa</button><button class="op' + (S.mitad ? " on" : "") + '" onclick="S.mitad=true;pintarProd()">🌓 Mitad y mitad</button></div></div>';
+    if (!S.mitad) h += bloqueIng(0, "Escoge tus ingredientes");
+    else h += '<div class="mitad"><b>Mitad 1</b>' + bloqueIng(0, "Ingredientes de la mitad 1") + '</div><div class="mitad"><b>Mitad 2</b>' + bloqueIng(1, "Ingredientes de la mitad 2") + "</div>";
+    h += '<div class="grp"><div class="gt"><b>⭕ Borde</b></div><div class="ops">' + BORDES.map(([x, c]) => '<button class="op' + (S.borde === x ? " on" : "") + '" onclick="S.borde=\'' + x + '\';pintarProd()">' + x + (c ? " <small>+" + plata(T.borde) + "</small>" : "") + "</button>").join("") + "</div></div>";
+    if (T.porc.length > 1) h += '<div class="grp"><div class="gt"><b>➗ ¿En cuántas porciones?</b></div><div class="ops">' + T.porc.map(x => '<button class="op' + (S.porc === x ? " on" : "") + '" onclick="S.porc=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
+    h += '<div class="grp"><div class="gt"><b>🧂 Especias</b><span class="tag">opcional</span></div><div class="ops">' + ESPECIAS.map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div></div>";
+  }
+  $("pBody").innerHTML = h;
+  const err = falta(); $("pQ").textContent = Q;
+  $("pAdd").disabled = !!err;
+  $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q);
+}
+function tIng(k, x) {
+  const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
+  if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
+  else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
+  else m.ing[x] = q + 1;
+  pintarProd();
+}
+function tGratis(k, x) { const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) g.splice(i, 1); else if (g.length < 2) g.push(x); else return aviso("Máximo 2 sin costo."); pintarProd(); }
+function tEsp(x) { const i = S.esp.indexOf(x); if (i >= 0) S.esp.splice(i, 1); else S.esp.push(x); pintarProd(); }
+function aviso(t) { $("pAdd").innerHTML = "⚠️ " + esc(t); setTimeout(pintarProd, 1400); }
+function falta() {
+  if (!P.t) return P.sab && !S.sabor ? "Escoge el sabor" : "";
+  const need = necesarios();
+  if (!need) return cuenta(S.m[0].ing) ? "" : "Escoge tus ingredientes";
+  for (let k = 0; k < (S.mitad ? 2 : 1); k++) { const n = cuenta(S.m[k].ing); if (n < need) return "Te " + (need - n === 1 ? "falta 1 ingrediente" : "faltan " + (need - n) + " ingredientes") + (S.mitad ? " en la mitad " + (k + 1) : ""); }
+  return "";
+}
+function precioUnit(p, s) {
+  let v = p.pr; if (!p.t) return v;
+  if (BORDES.find(b => b[0] === s.borde)[1]) v += TAM[p.t].borde;
+  for (const e of s.esp) v += (ESPECIAS.find(x => x[0] === e) || [0, 0])[1];
+  return v;
+}
+function cant(d) { Q = Math.max(1, Math.min(20, Q + d)); pintarProd(); }
+function detalle(p, s) {
+  if (!p.t) return s.sabor ? "Sabor: " + s.sabor : "";
+  const lin = m => ["Queso mozzarella 🧀", ...Object.entries(m.ing).map(([x, q]) => x + (q > 1 ? " x" + q : ""))].join(", ") + (m.gratis.length ? " · Sin costo: " + m.gratis.join(", ") : "");
+  const a = s.mitad ? ["Mitad 1: " + lin(s.m[0]), "Mitad 2: " + lin(s.m[1])] : [lin(s.m[0])];
+  a.push(s.borde + " · " + s.porc); if (s.esp.length) a.push("Especias: " + s.esp.join(", "));
+  return a.join("\n");
+}
+function agregar() {
+  if (falta()) return;
+  const it = { id: P.id, s: S, q: Q, u: precioUnit(P, S) };
+  if (editando >= 0) carrito[editando] = it; else carrito.push(it);
+  guardar(); cerrar("hProd"); pintarBarra();
+}
+
+/* ============ CARRITO ============ */
+let ped = { tipo: "domicilio", nombre: "", cel: "", dir: "", barrio: "", ref: "", pago: "Efectivo", pagaCon: "", nota: "", prog: "" };
+try { Object.assign(ped, JSON.parse(localStorage.getItem("pg_datos") || "{}")); } catch (e) {}
+const subtotal = () => carrito.reduce((a, i) => a + i.u * i.q, 0);
+const domi = () => ped.tipo === "domicilio" ? SEDE.domicilio : 0;
+function pintarBarra() {
+  const n = carrito.reduce((a, i) => a + i.q, 0);
+  $("barra").style.display = n ? "block" : "none"; $("bCnt").textContent = n; $("bTot").textContent = plata(subtotal());
+}
+function abrirCarrito() { pintarCarrito(); $("hCar").classList.add("on"); }
+function horasProg() {
+  const b = bogota(), out = [], hoyC = cierraHoy(b);
+  const mk = (fecha, etiqueta, desde, hasta) => { for (let h = Math.ceil(desde * 2) / 2; h <= hasta - 0.5; h += 0.5) out.push([fecha + " " + h, etiqueta + " " + h12(h)]); };
+  if (b.h < hoyC - 0.75) mk(b.fecha, "Hoy", Math.max(SEDE.abre + 0.5, b.h + 0.75), hoyC);
+  const m = new Date(Date.parse(b.fecha + "T12:00:00Z") + 864e5), mf = m.toISOString().slice(0, 10), mc = SEDE.cierra[FESTIVOS.includes(mf) ? 0 : m.getUTCDay()];
+  mk(mf, "Mañana", SEDE.abre + 0.5, mc);
+  return out;
+}
+function pintarCarrito() {
+  if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
+  const ab = abierta();
+  let h = carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="item"><div class="r1"><span>' + i.q + " × " + esc(p.nom) + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(detalle(p, i.s)).replace(/\n/g, "<br>") + '</div><div class="acc"><button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
+  h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger en la sede</button></div>';
+  h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000");
+  if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + campo("barrio", "Barrio", "text", "Barrio") + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
+  h += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
+  if (ped.pago === "Efectivo") h += campo("pagaCon", "¿Con cuánto pagas? (para llevarte las devueltas)", "number", "Ej. 50000");
+  if (!ab) { const op = horasProg(); h += '<label class="f">📅 ¿Para cuándo lo programamos?</label><select onchange="ped.prog=this.value;pintarCarrito()"><option value="">Escoge la hora</option>' + op.map(([v, t]) => '<option value="' + v + '"' + (ped.prog === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"; }
+  h += '<label class="f">Nota para la cocina (opcional)</label><textarea oninput="ped.nota=this.value" placeholder="Ej. bien tostada">' + esc(ped.nota) + "</textarea>";
+  h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi()) + "</span></div></div>";
+  if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
+  h += '<div id="cErr"></div><div id="cRes"></div>';
+  $("cBody").innerHTML = h;
+  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi()) + "</button>";
+}
+function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value">'; }
+function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarrito(); }
+function validar() {
+  if (ped.nombre.trim().length < 3) return "Escribe tu nombre.";
+  if (ped.cel.replace(/\D/g, "").length !== 10) return "Escribe tu celular de 10 números.";
+  if (ped.tipo === "domicilio" && (ped.dir.trim().length < 5 || ped.barrio.trim().length < 3)) return "Escribe la dirección y el barrio.";
+  if (!abierta() && !ped.prog) return "La sede está cerrada: escoge la hora para programarlo.";
+  return "";
+}
+function enviar() {
+  const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
+  try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, ref: ped.ref })); } catch (x) {}
+  const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
+  const t = ["PIZZA GOURMET TURBO", "PEDIDO WEB (PRUEBA)", prog ? "📅 PROGRAMADO: " + prog[1] : "Para ya", "", ped.tipo === "domicilio" ? "🛵 DOMICILIO" : "🏃 RECOGE EN LA SEDE", ped.nombre + " · " + ped.cel,
+    ...(ped.tipo === "domicilio" ? [ped.dir + " · " + ped.barrio + (ped.ref ? " · " + ped.ref : "")] : []), "--------------------------------",
+    ...carrito.flatMap(i => { const p = prodPorId(i.id); return [i.q + " x " + p.nom + "  " + plata(i.u * i.q), ...detalle(p, i.s).split("\n").filter(Boolean).map(x => "   " + x)]; }),
+    "--------------------------------", "Productos: " + plata(subtotal()), ...(domi() ? ["Domicilio: " + plata(domi())] : []), "TOTAL: " + plata(subtotal() + domi()),
+    "Pago: " + ped.pago + (ped.pago === "Efectivo" && +ped.pagaCon ? " (paga con " + plata(+ped.pagaCon) + ")" : ""), ...(ped.nota.trim() ? ["Nota: " + ped.nota.trim()] : [])].join("\n");
+  $("cRes").innerHTML = '<div class="grp" style="border-color:var(--yel)"><b>🧪 Así le llegaría la comanda a la caja</b><div class="nota">Esta es la versión de prueba: el pedido NO se envió. En la fase 2 entra directo a la caja de Odoo y Pizzerito le confirma al cliente por WhatsApp.</div><div class="ticket">' + esc(t) + "</div></div>";
+  $("cRes").scrollIntoView({ behavior: "smooth" });
+}
+function cerrar(id) { $(id).classList.remove("on"); }
+
+pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000);
+</script>
+</body>
+</html>
