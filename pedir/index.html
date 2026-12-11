@@ -84,7 +84,7 @@ footer{color:#666;font-size:11.5px;text-align:center;padding:10px 16px 0}
 </style>
 </head>
 <body>
-<div class="prueba">🧪 VERSIÓN DE PRUEBA · Los pedidos todavía no llegan a la sede</div>
+<div class="prueba">🧪 VERSIÓN DE PRUEBA · Solo pedidos de prueba (salen en la caja como «NO PREPARAR»)</div>
 <header>
   <img src="logo.png" alt="Pizza Gourmet">
   <div class="sede"><b id="sedeNom">Pizza Gourmet Turbo</b><div class="estado" id="estado"></div></div>
@@ -318,17 +318,27 @@ function validar() {
   if (!abierta() && !ped.prog) return "La sede está cerrada: escoge la hora para programarlo.";
   return "";
 }
-function enviar() {
+const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
+const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
+let enviando = false;
+async function enviar() {
+  if (enviando) return;
   const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
   try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, ref: ped.ref })); } catch (x) {}
   const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
-  const t = ["PIZZA GOURMET TURBO", "PEDIDO WEB (PRUEBA)", prog ? "📅 PROGRAMADO: " + prog[1] : "Para ya", "", ped.tipo === "domicilio" ? "🛵 DOMICILIO" : "🏃 RECOGE EN LA SEDE", ped.nombre + " · " + ped.cel,
-    ...(ped.tipo === "domicilio" ? [ped.dir + " · " + ped.barrio + (ped.ref ? " · " + ped.ref : "")] : []), "--------------------------------",
-    ...carrito.flatMap(i => { const p = prodPorId(i.id); return [i.q + " x " + p.nom + "  " + plata(i.u * i.q), ...detalle(p, i.s).split("\n").filter(Boolean).map(x => "   " + x)]; }),
-    "--------------------------------", "Productos: " + plata(subtotal()), ...(domi() ? ["Domicilio: " + plata(domi())] : []), "TOTAL: " + plata(subtotal() + domi()),
-    "Pago: " + ped.pago + (ped.pago === "Efectivo" && +ped.pagaCon ? " (paga con " + plata(+ped.pagaCon) + ")" : ""), ...(ped.nota.trim() ? ["Nota: " + ped.nota.trim()] : [])].join("\n");
-  $("cRes").innerHTML = '<div class="grp" style="border-color:var(--yel)"><b>🧪 Así le llegaría la comanda a la caja</b><div class="nota">Esta es la versión de prueba: el pedido NO se envió. En la fase 2 entra directo a la caja de Odoo y Pizzerito le confirma al cliente por WhatsApp.</div><div class="ticket">' + esc(t) + "</div></div>";
-  $("cRes").scrollIntoView({ behavior: "smooth" });
+  const items = carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
+    return p.t ? { clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det }
+               : { producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
+  const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio, referencia: ped.ref, pago: ped.pago,
+    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", nota: ped.nota, items };
+  enviando = true; $("cPie").innerHTML = '<button class="btn" disabled>Enviando tu pedido… ⏳</button>';
+  let r = null; try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); r = await res.json(); } catch (x) { r = { error: "No hay conexión. Intenta otra vez." }; }
+  enviando = false;
+  if (!r || !r.ok) { pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>"; $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
+  carrito = []; guardar(); pintarBarra();
+  const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Acabo de hacer mi pedido en la web: " + r.code);
+  $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:56px">🎉</div><h2 style="margin:8px 0">¡Pedido enviado!</h2><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> ya está en la caja de " + esc(SEDE.nombre) + "." + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
+  $("cPie").innerHTML = '<a class="btn" style="text-decoration:none" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a>';
 }
 function cerrar(id) { $(id).classList.remove("on"); }
 
