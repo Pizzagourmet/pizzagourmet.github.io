@@ -84,6 +84,11 @@ textarea{min-height:64px;resize:vertical}
 .err{color:#d32f2f;font-size:13px;margin-top:8px;font-weight:800}
 .vacio{color:var(--mut);text-align:center;padding:30px 10px}
 footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
+
+.pz{position:sticky;top:0;z-index:2;background:#fff;display:flex;justify-content:center;padding:4px 0 8px;margin:0 -16px;border-bottom:1px solid var(--line)}
+.pz svg{width:190px;height:190px;display:block}
+.pz .nuevo{animation:caer .35s ease-out both}
+@keyframes caer{from{transform:translateY(-14px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -221,8 +226,70 @@ function bloqueIng(k, titulo) {
   }
   return h;
 }
+
+/* ===== Pizza en vivo: se va llenando con lo que el cliente escoge (11 dic 2026) ===== */
+let ULTIMO = "";
+function hashS(t) { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rnd(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
+const limpio = x => x.replace(/[^\wáéíóúñ ]/gi, "").trim();
+function pieza(nom, x, y, r) {
+  const a = Math.round(r() * 360), t = "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + a + ")";
+  const g = c => '<g transform="' + t + '">' + c + "</g>", n = limpio(nom).toLowerCase();
+  if (n.startsWith("peperoni")) return g('<circle r="9" fill="#b3261e"/><circle cx="-3" cy="-2" r="1.6" fill="#7a140f"/><circle cx="3" cy="3" r="1.3" fill="#7a140f"/>');
+  if (n.startsWith("salami")) return g('<circle r="10" fill="#8e1b2b"/><circle cx="-4" cy="2" r="1.4" fill="#f3d6d6"/><circle cx="3" cy="-4" r="1.2" fill="#f3d6d6"/><circle cx="2" cy="4" r="1" fill="#f3d6d6"/>');
+  if (n.startsWith("jamón")) return g('<rect x="-9" y="-7" width="18" height="14" rx="3" fill="#f4a7b2"/><rect x="-9" y="-7" width="18" height="14" rx="3" fill="none" stroke="#e07f8f" stroke-width="1.5"/>');
+  if (n.startsWith("chorizo")) return g('<circle r="8" fill="#a8421f"/><circle r="5" fill="#c4562a"/>');
+  if (n.startsWith("salchicha")) return g('<circle r="7" fill="#c97a5a"/><circle r="4.5" fill="#e9a487"/>');
+  if (n.startsWith("carne") || n.startsWith("boloñesa")) return g('<circle r="3.5" fill="#6b3a1f"/><circle cx="5" cy="2" r="3" fill="#7d4524"/><circle cx="1" cy="-5" r="2.6" fill="#5e3219"/>');
+  if (n.startsWith("ropa")) return g('<path d="M-9 -2 q4 -4 9 0 t9 0 M-8 3 q4 -3 8 0 t8 0" stroke="#7a3d1c" stroke-width="2.4" fill="none" stroke-linecap="round"/>');
+  if (n.startsWith("pollo bbq")) return g('<rect x="-7" y="-5" width="14" height="10" rx="4" fill="#8a4a1c"/>');
+  if (n.startsWith("pollo")) return g('<rect x="-7" y="-5" width="14" height="10" rx="4" fill="#f1dcae" stroke="#d9b97a" stroke-width="1"/>');
+  if (n.startsWith("piña caram")) return g('<path d="M0 -8 L7 6 L-7 6 Z" fill="#e8a21a" stroke="#b9770c" stroke-width="1"/>');
+  if (n.startsWith("piña")) return g('<path d="M0 -8 L7 6 L-7 6 Z" fill="#ffd84a" stroke="#e2b400" stroke-width="1"/>');
+  if (n.startsWith("bocadillo")) return g('<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#a3203a"/>');
+  if (n.startsWith("maíz")) return g('<circle r="3" fill="#ffd23f"/><circle cx="6" cy="1" r="3" fill="#ffc81f"/>');
+  if (n.startsWith("champi")) return g('<path d="M-8 1 a8 7 0 0 1 16 0 Z" fill="#d8c3a5"/><rect x="-2.5" y="0" width="5" height="6" rx="1.5" fill="#efe2cc"/>');
+  if (n.startsWith("chicharr")) return g('<rect x="-8" y="-5" width="16" height="10" rx="3" fill="#c98a2b"/><rect x="-8" y="-5" width="16" height="4" rx="2" fill="#e7b25a"/>');
+  if (n.startsWith("pernil")) return g('<path d="M-8 -4 q8 -6 16 0 q2 6 -6 8 q-10 2 -10 -8z" fill="#b8754a"/>');
+  if (n.startsWith("queso")) return g('<circle r="7" fill="#fffaf0" stroke="#f1e2c0" stroke-width="1"/>');
+  if (n.startsWith("tocineta caram")) return g('<rect x="-10" y="-4" width="20" height="8" rx="3" fill="#9c3d22"/><rect x="-10" y="-1" width="20" height="2" fill="#d98a5a"/>');
+  if (n.startsWith("tocineta")) return g('<rect x="-10" y="-4" width="20" height="8" rx="3" fill="#c0503a"/><rect x="-10" y="-1" width="20" height="2" fill="#f2b6a0"/>');
+  if (n.startsWith("tomate")) return g('<circle r="8" fill="#e53935"/><circle r="5" fill="#ff7a6b"/>');
+  if (n.startsWith("cebolla")) return g('<circle r="7" fill="none" stroke="#9b5ba5" stroke-width="2"/><circle r="4" fill="none" stroke="#c18fcb" stroke-width="1.5"/>');
+  if (n.startsWith("madurito")) return g('<ellipse rx="8" ry="5" fill="#f0a030"/>');
+  if (n.startsWith("jalape")) return g('<circle r="6" fill="none" stroke="#2e8b3a" stroke-width="3"/>');
+  if (n.startsWith("pimentón")) return g('<path d="M-9 0 q9 -7 18 0" stroke="#d62828" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
+  if (n.startsWith("aceitunas")) return g('<circle r="5.5" fill="none" stroke="#222" stroke-width="3"/>');
+  if (n.startsWith("pico")) return g('<circle r="2.5" fill="#e53935"/><circle cx="4" cy="2" r="2" fill="#2e8b3a"/><circle cx="-3" cy="3" r="2" fill="#f2f2f2"/>');
+  if (n.startsWith("papa")) return g('<path d="M-9 -2 L9 -4 M-8 3 L8 1" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/>');
+  return g('<circle r="5" fill="#888"/>');
+}
+function pizzaSVG(s, conBorde) {
+  const R = 100, C = 110, cheese = R - (conBorde ? 14 : 10);
+  let h = '<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="' + R + '" fill="' + (conBorde ? "#d99a4e" : "#e0aa63") + '"/>' + (conBorde ? '<circle cx="110" cy="110" r="' + (R - 6) + '" fill="none" stroke="#f6d38a" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>' : "") +
+    '<circle cx="110" cy="110" r="' + (cheese + 2) + '" fill="#c8412b"/><circle cx="110" cy="110" r="' + (cheese - 2) + '" fill="#f6d37a"/>';
+  const rq = rnd(7); for (let i = 0; i < 14; i++) { const a = rq() * 6.283, d = Math.sqrt(rq()) * (cheese - 12); h += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + (5 + rq() * 7).toFixed(1) + '" fill="#fbe3a0" opacity=".8"/>'; }
+  const mitades = s.mitad ? [0, 1] : [0];
+  for (const k of mitades) {
+    const m = s.m[k], lista = [...Object.entries(m.ing).flatMap(([x, q]) => Array(q).fill(x)), ...m.gratis];
+    const usados = {};
+    lista.forEach((x, j) => {
+      usados[x] = (usados[x] || 0) + 1;
+      const r = rnd(hashS(x + "|" + k + "|" + usados[x])), cant = s.mitad ? 5 : 8, nuevo = ULTIMO === k + "|" + x;
+      h += '<g class="' + (nuevo ? "nuevo" : "") + '" style="transform-origin:110px 110px">';
+      for (let i = 0; i < cant; i++) {
+        let a = r() * 6.283; if (s.mitad) a = (k === 0 ? Math.PI : 0) + (r() - 0.5) * (Math.PI - 0.5);
+        const d = 14 + Math.sqrt(r()) * (cheese - 26);
+        h += pieza(x, C + Math.cos(a) * d, C + Math.sin(a) * d, r);
+      }
+      h += "</g>";
+    });
+  }
+  if (s.mitad) h += '<line x1="110" y1="' + (110 - cheese) + '" x2="110" y2="' + (110 + cheese) + '" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
+  return h + "</svg>";
+}
 function pintarProd() {
-  let h = (P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + pizzaSVG(S, S.borde !== "Sin borde") + "</div>" : P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
@@ -234,19 +301,20 @@ function pintarProd() {
     else h += '<div class="mitad"><b>Mitad 1</b>' + bloqueIng(0, "Ingredientes de la mitad 1") + '</div><div class="mitad"><b>Mitad 2</b>' + bloqueIng(1, "Ingredientes de la mitad 2") + "</div>";
     h += '<div class="grp"><div class="gt"><b>🧂 Especias</b><span class="tag">opcional</span></div><div class="ops">' + ESPECIAS.map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div></div>";
   }
-  $("pBody").innerHTML = h;
+  $("pBody").innerHTML = h; ULTIMO = "";
   const err = falta(); $("pQ").textContent = Q;
   $("pAdd").disabled = !!err;
   $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q);
 }
 function tIng(k, x) {
+  ULTIMO = k + "|" + x;
   const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
   if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
   else m.ing[x] = q + 1;
   pintarProd();
 }
-function tGratis(k, x) { const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) g.splice(i, 1); else if (g.length < 2) g.push(x); else return aviso("Máximo 2 sin costo."); pintarProd(); }
+function tGratis(k, x) { ULTIMO = k + "|" + x; const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) g.splice(i, 1); else if (g.length < 2) g.push(x); else return aviso("Máximo 2 sin costo."); pintarProd(); }
 function tEsp(x) { const i = S.esp.indexOf(x); if (i >= 0) S.esp.splice(i, 1); else S.esp.push(x); pintarProd(); }
 function aviso(t) { $("pAdd").innerHTML = "⚠️ " + esc(t); setTimeout(pintarProd, 1400); }
 function falta() {
