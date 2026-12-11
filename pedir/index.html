@@ -209,7 +209,7 @@ function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
 function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
 function bloqueIng(k, titulo) {
   const m = S.m[k], need = necesarios(), n = cuenta(m.ing), T = TAM[P.t];
-  let h = '<div class="grp"><div class="gt"><b>' + titulo + '</b>' + (need ? '<span class="tag ' + (n === need ? "ok" : "req") + '">' + n + " de " + need + "</span>" : '<span class="tag">' + n + " escogidos</span>") + '</div><div class="nota">🧀 El queso mozzarella ya va incluido.</div><div class="ops">';
+  let h = '<div class="grp"><div class="gt"><b>' + titulo + '</b>' + (need ? '<span class="tag ' + (n === need ? "ok" : "req") + '">' + n + " de " + need + "</span>" : '<span class="tag">' + n + " escogidos</span>") + '</div><div class="nota">' + (need ? "Tu pizza es de <b>" + P.n + " ingredientes</b>: el <b>queso mozzarella ya cuenta como el 1.º</b> y va incluido. Escoge los otros <b>" + need + "</b>." : "🧀 El queso mozzarella ya va incluido.") + '</div><div class="ops"><button class="op on" style="opacity:.75" disabled>🧀 Queso mozzarella ✓ incluido</button>';
   h += INGR.map(x => { const q = m.ing[x] || 0; return '<button class="op' + (q ? " on" : "") + '" onclick="tIng(' + k + ',\'' + esc(x).replace(/'/g, "\\'") + '\')">' + esc(x) + (q > 1 ? '<span class="q">x' + q + "</span>" : "") + "</button>"; }).join("");
   h += "</div></div>";
   if (T.sinCosto) {
