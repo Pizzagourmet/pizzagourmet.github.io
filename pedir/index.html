@@ -283,7 +283,7 @@ function pizzaSVG(s, est) {
   const mitades = s.mitad ? [0, 1] : [0];
   for (const k of mitades) {
     const m = s.m[k], lista = [...Object.entries(m.ing).flatMap(([x, q]) => Array(q).fill(x)), ...m.gratis];
-    const usados = {}, nIng = lista.length, cant = s.mitad ? 6 : 11, rmax = cheese - 12;
+    const usados = {}, nIng = lista.length, cant = s.mitad ? 10 : 18, rmax = cheese - 12;
     /* PAREJO: puntos uniformes (girasol) en toda la pizza o su mitad; cada pieza tiene su propio puesto y
        cada ingrediente escoge, por turnos, el puesto libre más lejos de sus otras piezas */
     const pts = [], tot = nIng * cant;
@@ -309,7 +309,7 @@ function pizzaSVG(s, est) {
   /* 11 dic 2026 (Aníbal): al completar el último ingrediente, cae una lluvia de queso que se queda en la pizza */
   if (est || PZLISTA) {
     const rl = rnd(99);
-    for (let i = 0; i < 230; i++) {
+    for (let i = 0; i < 380; i++) {
       const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 2), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 9 + rl() * 10;
       h += '<g' + (LLUVIA && !est ? ' class="cae" style="animation-delay:' + (rl() * 1.1).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
     }
