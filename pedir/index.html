@@ -142,6 +142,9 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #sedes .est{font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}#sedes .est i{width:8px;height:8px;border-radius:50%;display:inline-block}
 #sedes .sbtn{flex:none;background:#ffcc00;color:#111;border-radius:12px;padding:10px 12px;font-weight:900;font-size:14px}
 #sedes .spie{text-align:center;color:#888;font-size:12px;padding:4px 16px 24px}
+.subt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.subt::-webkit-scrollbar{display:none}
+.subt button{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px}
+.subt button.on{background:#ffcc00;border-color:#ffcc00;color:#111}
 .armar{display:block;width:100%;text-align:left;background:#111;color:#fff;border:0;border-radius:16px;padding:16px;margin:6px 0 12px}
 .armar b{display:block;font-size:19px}.armar span{display:block;opacity:.75;font-size:13px;margin-top:3px}
 .tamgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -362,9 +365,12 @@ const SUG = [
   ["Carnívora de 6","familiar",6,["Carne molida","Pollo 🐥","Jamón","Chorizo","Salami"],[]],
   ["Especial","familiar",7,["Champiñones 🍄","Boloñesa 🥩","Ropa vieja 🥩","Maíz tierno 🌽","Salchicha 🌭","Jamón"],[]]
 ];
+let SUG_T = "mini";   /* 12 dic 2026 (Aníbal): las sugerencias por tamaño, para no tener que bajar */
 function listaSug() {
-  return '<div class="nota" style="margin:2px 0 10px">Las pizzas de nuestra carta. Tócala y te sale armada: la puedes pedir en <b>cualquier tamaño</b> y cambiarle lo que quieras.</div>' +
-    SUG.map((g, i) => { const p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return ""; const f = fotoDe(p);
+  const ts = ORD_T.filter(t => SUG.some(g => g[1] === t));
+  return '<div class="nota" style="margin:2px 0 10px">Tócala y te sale armada: la puedes pedir en <b>cualquier tamaño</b> y cambiarle lo que quieras.</div><div class="subt">' +
+    ts.map(t => '<button class="' + (t === SUG_T ? "on" : "") + '" onclick="SUG_T=\'' + t + '\';pintarMenu()">' + TAMN[t] + "</button>").join("") + "</div>" +
+    SUG.map((g, i) => { if (g[1] !== SUG_T) return ""; const p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return ""; const f = fotoDe(p);
       return '<button class="prod" onclick="abrirSug(' + i + ')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><div class="tx"><div class="nm">' + esc(g[0]) + '</div><div class="ds">🧀 Queso · ' + esc(g[3].map(limpio).join(" · ")) + (g[4].length ? " · gratis: " + esc(g[4].map(limpio).join(", ")) : "") + '</div><div class="pr">' + TAMN[g[1]] + " " + g[2] + " ing. · " + plata(p.pr) + "</div></div></button>"; }).join("");
 }
 function abrirSug(i) {
