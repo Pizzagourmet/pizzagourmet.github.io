@@ -108,13 +108,14 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .sug{display:flex;align-items:center;gap:10px;border:1.5px dashed #111;border-radius:14px;padding:12px;margin:10px 0}.sug div{flex:1}.sug b{display:block}.sug span{color:var(--mut);font-size:13px}.sug button{border:0;background:#111;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font:inherit;font-weight:800}
 .microb{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.microb span{font-size:20px;opacity:.18;filter:grayscale(1)}.microb span.on{opacity:1;filter:none}
 .chk{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:14px}.chk input{width:auto;flex:none;margin:3px 0 0;padding:0;min-height:0}
+.sedesel{font:inherit;font-weight:900;font-size:17px;border:0;background:transparent;color:inherit;padding:0;max-width:100%;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#111 50%),linear-gradient(135deg,#111 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:18px}
 </style>
 </head>
 <body>
 <div class="prueba">🧪 VERSIÓN DE PRUEBA · Solo pedidos de prueba (salen en la caja como «NO PREPARAR»)</div>
 <header>
   <img src="logo.png" alt="Pizza Gourmet">
-  <div class="sede"><b id="sedeNom">Pizza Gourmet Turbo</b><div class="estado" id="estado"></div></div>
+  <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
 </header>
 <div id="banner"></div>
 <nav class="chips" id="chips"></nav>
@@ -138,18 +139,38 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 <script>
 /* ============ DATOS DE LA SEDE (fase 1: Turbo; menú copiado de OlaClick el 11 dic 2026) ============ */
 const IMG = "https://assets.olaclick.app/companies/products/images/800/";
-const SEDE = {
-  id: "turbo", nombre: "Pizza Gourmet Turbo", wa: "573228692857", domicilio: 5000,
-  abre: 17, cierra: { 0: 22.5, 1: 22, 2: 22, 3: 22, 4: 22, 5: 22, 6: 22.5 },
-  horarioTxt: "Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm",
-  pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"],
-  /* datos de pago de la sede (los mismos que manda Pizzerito por WhatsApp) */
-  cuentas: {
-    "Nequi": [["Nequi", "3228692857"], ["A nombre de", "Aníbal Díaz"]],
-    "Bancolombia": [["Llave Bre-B", "0042743740"], ["Bancolombia ahorros", "64553477857"], ["A nombre de", "Nicolás Díaz"]],
-    "Tarjeta (link Wompi)": "Te enviamos el link de pago con tarjeta por WhatsApp al confirmar 💳"
-  }
+const SEDES = {
+  turbo: { id: "turbo", nombre: "Pizza Gourmet Turbo", wa: "573228692857", domicilio: 5000,
+    abre: 17, cierra: { 0: 22.5, 1: 22, 2: 22, 3: 22, 4: 22, 5: 22, 6: 22.5 },
+    horarioTxt: "Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm",
+    pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"],
+    cuentas: { "Nequi": [["Nequi", "3228692857"], ["A nombre de", "Aníbal Díaz"]],
+      "Bancolombia": [["Llave Bre-B", "0042743740"], ["Bancolombia ahorros", "64553477857"], ["A nombre de", "Nicolás Díaz"]],
+      "Tarjeta (link Wompi)": "Te enviamos el link de pago con tarjeta por WhatsApp al confirmar 💳" } },
+  ortiz: { id: "ortiz", nombre: "Pizza Gourmet Ortíz", wa: "573226692181", domicilio: 7000,
+    abre: 17, cierra: { 0: 22.5, 1: 22, 2: 22, 3: 22, 4: 22, 5: 22, 6: 22.5 },
+    horarioTxt: "Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm",
+    pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"],
+    cuentas: { "Nequi": [["Nequi", "3127769223"], ["A nombre de", "Aníbal Felipe Díaz Quiroga"]],
+      "Bancolombia": [["Llave Bre-B", "0091052449"], ["Bancolombia ahorros", "54940500012"], ["A nombre de", "Aníbal Felipe Díaz Quiroga"]],
+      "Tarjeta (link Wompi)": "Te enviamos el link de pago con tarjeta por WhatsApp al confirmar 💳" } },
+  uraba: { id: "uraba", nombre: "Pizza Gourmet Nuestro Urabá", wa: "573134897100", domicilio: 7000,
+    abre: 12, cierra: { 0: 21, 1: 21, 2: 21, 3: 21, 4: 21, 5: 21, 6: 21 },
+    horarioTxt: "Todos los días 12:00 m – 9:00 pm",
+    pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"],
+    cuentas: { "Nequi": [["Nequi", "3215719148"], ["A nombre de", "Yor Milena Quiroga Rey"]],
+      "Bancolombia": [["Llave Bre-B", "0091729364"], ["Bancolombia ahorros", "63265719814"], ["A nombre de", "Yor Milena Quiroga Rey"]],
+      "Tarjeta (link Wompi)": "Paga con tarjeta aquí: https://checkout.wompi.co/l/VPOS_fAsI1p 💳" } },
+  monteria: { id: "monteria", nombre: "Pizza Gourmet Nuestro Montería", wa: "573147273717", domicilio: 6500,
+    abre: 12, cierra: { 0: 21, 1: 21, 2: 21, 3: 21, 4: 21, 5: 21.5, 6: 21.5 },
+    horarioTxt: "Todos los días 12:00 m – 9:00 pm · Viernes y sábado hasta 9:30 pm",
+    pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"],
+    cuentas: { "Nequi": [["Nequi", "3147273717"], ["A nombre de", "Ana Díaz Márquez"]],
+      "Bancolombia": [["Llave Bre-B", "0091731426"], ["Bancolombia ahorros", "09131701575"], ["A nombre de", "Ana Díaz Márquez"]],
+      "Tarjeta (link Wompi)": "Paga con tarjeta aquí: https://checkout.wompi.co/l/VPOS_dW0o5A 💳" } }
 };
+const SEDE = (() => { let k = new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) k = "turbo"; try { localStorage.setItem("pg_sede", k); } catch (e) {} return SEDES[k]; })();
+function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); } catch (e) {} location.href = location.pathname + "?sede=" + k; }
 const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
 const TAM = {
   micro:   { cm: 12, porc: ["4 porciones"], borde: 3000, sinCosto: false },
@@ -455,7 +476,7 @@ function pintarCarrito() {
   h += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
   { const cu = (SEDE.cuentas || {})[ped.pago];
     if (Array.isArray(cu)) h += '<div class="cuenta"><div class="ct">💳 Paga a esta cuenta</div>' + cu.map(([a, b]) => '<div class="cr"><span>' + esc(a) + '</span><b>' + esc(b) + '</b>' + (/^\d+$/.test(b) ? '<button onclick="copiar(\'' + b + '\',this)">Copiar</button>' : "") + "</div>").join("") + '<div class="cn">📸 Después de pagar, envíanos el comprobante por WhatsApp.</div></div>';
-    else if (cu) h += '<div class="cuenta"><div class="cn">' + esc(cu) + "</div></div>"; }
+    else if (cu) h += '<div class="cuenta"><div class="cn">' + esc(cu).replace(/(https:\/\/\S+)/, '<a href="$1" target="_blank" style="color:#111;font-weight:900">Pagar con tarjeta</a>') + "</div></div>"; }
   if (ped.pago === "Efectivo") h += campo("pagaCon", "¿Con cuánto pagas? (para llevarte las devueltas)", "number", "Ej. 50000");
   if (!ab) { const op = horasProg(); h += '<label class="f">📅 ¿Para cuándo lo programamos?</label><select onchange="ped.prog=this.value;pintarCarrito()"><option value="">Escoge la hora</option>' + op.map(([v, t]) => '<option value="' + v + '"' + (ped.prog === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"; }
   h += '<label class="f">Nota para la cocina (opcional)</label><textarea oninput="ped.nota=this.value" placeholder="Ej. bien tostada">' + esc(ped.nota) + "</textarea>";
@@ -524,6 +545,7 @@ async function enviar() {
 }
 function cerrar(id) { $(id).classList.remove("on"); }
 
+$("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
 </script>
 </body>
