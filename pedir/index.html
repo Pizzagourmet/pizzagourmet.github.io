@@ -169,8 +169,9 @@ const SEDES = {
       "Bancolombia": [["Llave Bre-B", "0091731426"], ["Bancolombia ahorros", "09131701575"], ["A nombre de", "Ana Díaz Márquez"]],
       "Tarjeta (link Wompi)": "Paga con tarjeta aquí: https://checkout.wompi.co/l/VPOS_dW0o5A 💳" } }
 };
-const SEDE = (() => { let k = new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) k = "turbo"; try { localStorage.setItem("pg_sede", k); } catch (e) {} return SEDES[k]; })();
-function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); } catch (e) {} location.href = location.pathname + "?sede=" + k; }
+const SEDE_HOST = (location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/) || [])[1] || "";
+const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) k = "turbo"; try { localStorage.setItem("pg_sede", k); } catch (e) {} return SEDES[k]; })();
+function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); } catch (e) {} location.href = SEDE_HOST ? "https://pizzagourmet.github.io/pedir/?sede=" + k : location.pathname + "?sede=" + k; }
 const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
 const TAM = {
   micro:   { cm: 12, porc: ["4 porciones"], borde: 3000, sinCosto: false },
