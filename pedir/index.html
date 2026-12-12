@@ -309,7 +309,7 @@ function vista() {
   return [{ cat: "🍕 Arma tu pizza", arma: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
 }
 function tarjetasTam() {
-  return '<button class="armar" onclick="abrirArmador()"><b>🍕 Arma tu pizza</b><span>Escoge tamaño, borde e ingredientes y mírala armarse en vivo</span></button><div class="tamgrid">' +
+  return '<button class="armar" onclick="abrirArmador()"><b>🍕 Crea la pizza de tus sueños</b><span>Escoge tamaño, borde e ingredientes y mírala armarse en vivo</span></button><div class="tamgrid">' +
     ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[ps.length - 1]) || fotoDe(ps[0]);
       return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><b>' + TAMN[t] + "</b><small>" + TAM[t].cm + " cm · desde " + plata(ps[0].pr) + "</small></button>"; }).join("") + "</div>";
 }
