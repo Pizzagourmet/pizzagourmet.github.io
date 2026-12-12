@@ -81,6 +81,13 @@ input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--
 textarea{min-height:64px;resize:vertical}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px;font-weight:900}
+.cuenta{margin-top:10px;border:1.5px solid #111;border-radius:14px;padding:12px 14px;background:#fafafa}
+.cuenta .ct{font-weight:900;margin-bottom:6px}
+.cuenta .cr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cuenta .cr span{color:var(--mut);font-size:13px;flex:1}
+.cuenta .cr b{font-size:16px}
+.cuenta .cr button{border:0;background:#111;color:#fff;border-radius:999px;padding:5px 10px;font-weight:800;font-size:12px}
+.cuenta .cn{font-size:13px;color:var(--mut);margin-top:8px}
 .seg button.on{background:var(--yel);color:var(--on);border-color:var(--yel)}
 .nota{font-size:12.5px;color:var(--mut);margin-top:8px}
 .ticket{background:#f7f7f7;color:#000;border-radius:12px;padding:14px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin-top:10px}
@@ -131,7 +138,13 @@ const SEDE = {
   id: "turbo", nombre: "Pizza Gourmet Turbo", wa: "573228692857", domicilio: 5000,
   abre: 17, cierra: { 0: 22.5, 1: 22, 2: 22, 3: 22, 4: 22, 5: 22, 6: 22.5 },
   horarioTxt: "Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm",
-  pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"]
+  pagos: ["Efectivo", "Nequi", "Bancolombia", "Tarjeta (link Wompi)"],
+  /* datos de pago de la sede (los mismos que manda Pizzerito por WhatsApp) */
+  cuentas: {
+    "Nequi": [["Nequi", "3228692857"], ["A nombre de", "Aníbal Díaz"]],
+    "Bancolombia": [["Llave Bre-B", "0042743740"], ["Bancolombia ahorros", "64553477857"], ["A nombre de", "Nicolás Díaz"]],
+    "Tarjeta (link Wompi)": "Te enviamos el link de pago con tarjeta por WhatsApp al confirmar 💳"
+  }
 };
 const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
 const TAM = {
@@ -410,6 +423,9 @@ function pintarCarrito() {
   h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000");
   if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + campo("barrio", "Barrio", "text", "Barrio") + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
   h += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
+  { const cu = (SEDE.cuentas || {})[ped.pago];
+    if (Array.isArray(cu)) h += '<div class="cuenta"><div class="ct">💳 Paga a esta cuenta</div>' + cu.map(([a, b]) => '<div class="cr"><span>' + esc(a) + '</span><b>' + esc(b) + '</b>' + (/^\d+$/.test(b) ? '<button onclick="copiar(\'' + b + '\',this)">Copiar</button>' : "") + "</div>").join("") + '<div class="cn">📸 Después de pagar, envíanos el comprobante por WhatsApp.</div></div>';
+    else if (cu) h += '<div class="cuenta"><div class="cn">' + esc(cu) + "</div></div>"; }
   if (ped.pago === "Efectivo") h += campo("pagaCon", "¿Con cuánto pagas? (para llevarte las devueltas)", "number", "Ej. 50000");
   if (!ab) { const op = horasProg(); h += '<label class="f">📅 ¿Para cuándo lo programamos?</label><select onchange="ped.prog=this.value;pintarCarrito()"><option value="">Escoge la hora</option>' + op.map(([v, t]) => '<option value="' + v + '"' + (ped.prog === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"; }
   h += '<label class="f">Nota para la cocina (opcional)</label><textarea oninput="ped.nota=this.value" placeholder="Ej. bien tostada">' + esc(ped.nota) + "</textarea>";
@@ -431,6 +447,7 @@ function validar() {
 const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
 const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
 let enviando = false;
+function copiar(t, b) { try { navigator.clipboard.writeText(t); } catch (x) {} b.textContent = "✓ Copiado"; setTimeout(() => { b.textContent = "Copiar"; }, 1500); }
 async function enviar() {
   if (enviando) return;
   const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
