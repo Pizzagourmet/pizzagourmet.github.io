@@ -98,8 +98,10 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz{position:sticky;top:0;position:-webkit-sticky;z-index:2;background:#fff;display:flex;justify-content:center;padding:4px 0 8px;margin:0 -16px;border-bottom:1px solid var(--line)}
 .pz svg{width:190px;height:190px;display:block}
 .pz .nuevo{animation:caer .35s ease-out both}
-.pz .cae{animation:llueve .9s cubic-bezier(.4,.1,.7,1) both}
-@keyframes llueve{0%{transform:translateY(-150px);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+.pz .cae{animation:llueve 1.5s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}
+.pz .baja{animation:baja 1.1s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}
+@keyframes baja{0%{transform:translateY(-150px) scale(1.3) rotate(-25deg);opacity:0}18%{opacity:1}82%{transform:translateY(3px) scale(1) rotate(0)}100%{transform:none;opacity:1}}
+@keyframes llueve{0%{transform:translateY(-170px) rotate(-40deg);opacity:0}20%{opacity:1}85%{transform:translateY(2px) rotate(0)}100%{transform:none;opacity:1}}
 .pz .listo{position:absolute;bottom:10px;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
 @keyframes corta{to{stroke-dashoffset:0}}
@@ -394,31 +396,30 @@ function pizzaSVG(s, est, prod) {
     lista.forEach((x, j) => {
       usados[x] = (usados[x] || 0) + 1;
       const r = rnd(hashS(x + "|" + k + "|" + usados[x])), nuevo = !est && ULTIMO === k + "|" + x;
-      h += '<g class="' + (nuevo ? "nuevo" : "") + '" style="transform-origin:110px 110px">';
-      for (const [px, py] of mios[j]) h += pieza(x, C + px, C + py, r);
+      /* 12 dic 2026 (Aníbal): cada pieza cae suave y fluida, como en cámara lenta; el queso extra cae como lluvia de queso rallado */
+      h += "<g>";
+      const esQ = /^queso/i.test(x);
+      mios[j].forEach(([px, py], i) => {
+        const pz = pieza(x, C + px, C + py, r);
+        h += nuevo ? '<g class="baja" style="transform-box:fill-box;transform-origin:center;animation-delay:' + (i * (esQ ? 0.03 : 0.07) + r() * 0.08).toFixed(2) + 's">' + pz + "</g>" : pz;
+      });
+      if (esQ) { const rq = rnd(hashS("qx|" + k)); /* hilitos de queso de más, regados como la lluvia */
+        for (let i = 0; i < 70; i++) { const a = s.mitad ? (k ? -1.45 : 1.69) + rq() * 2.9 : rq() * 6.283, d = Math.sqrt(rq()) * (cheese - 4), w = 8 + rq() * 9;
+          const sh = '<g transform="translate(' + (C + Math.cos(a) * d).toFixed(1) + " " + (C + Math.sin(a) * d).toFixed(1) + ") rotate(" + Math.round(rq() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g>';
+          h += nuevo ? '<g class="cae" style="animation-delay:' + (rq() * 0.9).toFixed(2) + 's">' + sh + "</g>" : sh; } }
       h += "</g>";
     });
   }
   /* 11 dic 2026 (Aníbal): al completar el último ingrediente, cae una lluvia de queso que se queda en la pizza */
   if (est || PZLISTA) {
-    /* 12 dic 2026 (Aníbal): el queso queda por ENCIMA, gratinado doradito y punteado, y los ingredientes se asoman medio debajo */
-    const rq2 = rnd(77); let mz = '<g clip-path="url(#pzc)">';
-    for (let i = 0; i < 110; i++) { const a = rq2() * 6.283, d = Math.sqrt(rq2()) * (cheese - 2), r = 4 + rq2() * 7;
-      mz += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (i % 3 ? "#f3c860" : "#f8da86") + '" opacity=".72"/>'; }
-    for (let i = 0; i < 90; i++) { const a = rq2() * 6.283, d = Math.sqrt(rq2()) * (cheese - 4);
-      mz += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + (1.2 + rq2() * 2.8).toFixed(1) + '" fill="' + (i % 2 ? "#c47f22" : "#a8641a") + '" opacity=".75"/>'; }
-    mz += "</g>";
-    h += '<defs><clipPath id="pzc"><circle cx="110" cy="110" r="' + (cheese + 1) + '"/></clipPath></defs>';
-    const anima = LLUVIA && !est;
-    if (anima) {
-      const rl = rnd(99); h += '<g class="ralla">';
+    /* 12 dic 2026 (Aníbal): el queso final queda tal como cae, rallado y deshilachado (sin derretir) */
+    const anima = LLUVIA && !est, rl = rnd(99);
+    h += "<g>";
     for (let i = 0; i < 380; i++) {
-      const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 2), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 9 + rl() * 10;
-      h += '<g' + (anima ? ' class="cae" style="animation-delay:' + (rl() * 1.1).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
+      const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 2), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 9 + rl() * 10, dl = rl() * 1.4, rot = Math.round(rl() * 180);
+      h += '<g' + (anima ? ' class="cae" style="animation-delay:' + dl.toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + rot + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
     }
-      h += "</g>";
-    }
-    h += '<g' + (anima ? ' class="derrite"' : "") + '>' + mz + "</g>";
+    h += "</g>";
   }
   if (s.mitad) h += '<line x1="110" y1="' + (110 - cheese) + '" x2="110" y2="' + (110 + cheese) + '" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
   /* 11 dic 2026 (Aníbal): la pizza se ve cortada en las porciones escogidas */
