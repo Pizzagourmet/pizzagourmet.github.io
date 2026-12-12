@@ -106,6 +106,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 @keyframes caer{from{transform:translateY(-14px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
 .repetir{display:block;width:calc(100% - 32px);margin:12px 16px 4px;text-align:left;border:1.5px solid #111;background:#fff;border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}.repetir b{display:block;font-size:15px}.repetir span{display:block;color:var(--mut);font-size:13px;margin-top:3px}
 .sug{display:flex;align-items:center;gap:10px;border:1.5px dashed #111;border-radius:14px;padding:12px;margin:10px 0}.sug div{flex:1}.sug b{display:block}.sug span{color:var(--mut);font-size:13px}.sug button{border:0;background:#111;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font:inherit;font-weight:800}
+.microb{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.microb span{font-size:20px;opacity:.18;filter:grayscale(1)}.microb span.on{opacity:1;filter:none}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:14px}.chk input{width:auto;flex:none;margin:3px 0 0;padding:0;min-height:0}
 </style>
 </head>
 <body>
@@ -440,6 +442,7 @@ function horasProg() {
   return out;
 }
 function pintarCarrito() {
+  if (ped.cel && !CLI_TEL) setTimeout(verCliente, 0);
   if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
   const ab = abierta();
   let h = carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="item">' + (p.t ? '<div class="mini">' + pizzaSVG(i.s, true) + "</div>" : "") + '<div class="r1"><span>' + i.q + " × " + esc(p.nom) + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(detalle(p, i.s)).replace(/\n/g, "<br>") + '</div><div class="acc"><button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
@@ -447,7 +450,7 @@ function pintarCarrito() {
     if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
       if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
   h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger en la sede</button></div>';
-  h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000");
+  h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000") + bloqueCliente();
   if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;pintarCarrito()"><option value="">Escoge tu barrio</option>' + BARRIOS.map(x => '<option' + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + '<option value="__otro"' + (ped.barrio && !barrioSel() ? " selected" : "") + '>Otro barrio (no está en la lista)</option></select>' + (ped.barrio && !barrioSel() ? campo("barrioOtro", "¿Cuál barrio?", "text", "Escribe tu barrio") + '<div class="nota">🛵 Te cobramos ' + plata(DOMI_BASE) + ' de domicilio por ahora; si tu barrio tiene otro valor, te avisamos por WhatsApp.</div>' : "") : campo("barrio", "Barrio", "text", "Barrio")) + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
   h += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
   { const cu = (SEDE.cuentas || {})[ped.pago];
@@ -462,7 +465,31 @@ function pintarCarrito() {
   $("cBody").innerHTML = h;
   $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi()) + "</button>";
 }
-function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value">'; }
+/* micro pizzas y Club del cliente (11 dic 2026) */
+let CLI = null, CLI_TEL = "";
+async function verCliente() {
+  const tel = String(ped.cel || "").replace(/\D/g, "").slice(-10);
+  if (!/^3\d{9}$/.test(tel) || tel === CLI_TEL) return; CLI_TEL = tel; CLI = null;
+  try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/cliente?sede=" + SEDE.id + "&tel=" + tel)).json(); if (r && r.ok) { CLI = r; pintarCarrito(); } } catch (e) {}
+}
+function bloqueCliente() {
+  if (!CLI) return "";
+  const m = CLI.micro || {}, c = CLI.club, sub = carrito.reduce((a, i) => a + i.u * i.q, 0) + domi();
+  let h = '<div class="cuenta"><div class="ct">🍕 Tu tarjeta de micro pizzas</div>';
+  h += '<div class="microb">' + Array.from({ length: m.meta || 10 }, (_, i) => '<span class="' + (i < (m.puntos || 0) ? "on" : "") + '">🍕</span>').join("") + "</div>";
+  h += '<div class="cn">' + (m.tiene ? "Llevas <b>" + Math.min(m.puntos, m.meta) + " de " + m.meta + "</b> en " + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + "." : "Aún no tienes tarjeta: se crea sola con este pedido.") + (sub >= 40000 ? " Este pedido te suma <b>1 micro pizza</b> 🎉" : " Con pedidos desde $40.000 sumas 1 micro pizza.") + "</div>";
+  if (m.puntos >= (m.meta || 10)) h += '<label class="chk"><input type="checkbox"' + (ped.premio ? " checked" : "") + ' onchange="ped.premio=this.checked;pintarCarrito()"> 🎁 Usar mi premio: Pizza Junior 3 ingredientes o su valor (se descuenta en caja)</label>';
+  h += "</div>";
+  if (c && c.socio) {
+    h += '<div class="cuenta"><div class="ct">🎟️ Club Pizza Gourmet</div>';
+    if (!c.cupones.length) h += '<div class="cn">Ya usaste tus cupones de este mes.</div>';
+    else if (!c.habil) h += '<div class="cn">Tienes ' + c.cupones.length + " cupón(es). Se usan de <b>lunes a jueves</b> (no festivos).</div>";
+    else h += '<div class="cn">Escoge un cupón para este pedido (se aplica en caja):</div>' + ['<label class="chk"><input type="radio" name="cup"' + (!ped.cupon ? " checked" : "") + ' onchange="ped.cupon=\'\';pintarCarrito()"> No usar cupón</label>'].concat(c.cupones.map(x => '<label class="chk"><input type="radio" name="cup"' + (ped.cupon === x ? " checked" : "") + ' onchange="ped.cupon=this.value;pintarCarrito()" value="' + esc(x) + '"> ' + esc(x) + "</label>")).join("");
+    h += "</div>";
+  }
+  return h;
+}
+function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value' + (k === "cel" ? ';verCliente()' : "") + '">'; }
 function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarrito(); }
 function validar() {
   if (ped.nombre.trim().length < 3) return "Escribe tu nombre.";
@@ -484,7 +511,7 @@ async function enviar() {
     return p.t ? { id: p.id, t: p.t, n: p.n >= 99 ? 99 : p.n, combo: !!p.combo, borde: i.s.borde, esp: i.s.esp || [], clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det }
                : { id: p.id, producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
   const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : ped.barrio, referencia: ped.ref, pago: ped.pago,
-    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", nota: ped.nota, items };
+    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", usar_premio: !!ped.premio, cupon: ped.cupon || "", nota: ped.nota, items };
   enviando = true; $("cPie").innerHTML = '<button class="btn" disabled>Enviando tu pedido… ⏳</button>';
   let r = null; try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); r = await res.json(); } catch (x) { r = { error: "No hay conexión. Intenta otra vez." }; }
   enviando = false;
