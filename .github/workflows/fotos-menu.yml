@@ -11,11 +11,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Bajar y achicar las fotos
         run: |
+          pip install --quiet pillow
           cd pedir/fotos
           while read -r nom url; do
             [ -z "$nom" ] && continue
             curl -sSL -m 120 -o "/tmp/$nom.png" "$url"
-            convert "/tmp/$nom.png" -resize 800x800 -strip -quality 82 "$nom.jpg"
+            python3 -c "from PIL import Image; im=Image.open('/tmp/$nom.png').convert('RGB'); im.thumbnail((800,800)); im.save('$nom.jpg', quality=82, optimize=True)"
             ls -la "$nom.jpg"
           done < pendientes.txt
           rm -f pendientes.txt
