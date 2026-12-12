@@ -457,14 +457,14 @@ async function enviar() {
     return p.t ? { clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det }
                : { producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
   const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio, referencia: ped.ref, pago: ped.pago,
-    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", nota: ped.nota, items };
+    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", nota: ped.nota, items };
   enviando = true; $("cPie").innerHTML = '<button class="btn" disabled>Enviando tu pedido… ⏳</button>';
   let r = null; try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); r = await res.json(); } catch (x) { r = { error: "No hay conexión. Intenta otra vez." }; }
   enviando = false;
   if (!r || !r.ok) { pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>"; $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
   carrito = []; guardar(); pintarBarra();
   const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Acabo de hacer mi pedido en la web: " + r.code);
-  $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:56px">🎉</div><h2 style="margin:8px 0">¡Pedido enviado!</h2><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> ya está en la caja de " + esc(SEDE.nombre) + "." + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
+  $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:56px">🎉</div><h2 style="margin:8px 0">¡Pedido enviado!</h2><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> " + (r.programado ? "quedó <b>programado para " + esc(r.programado) + "</b>. Entra a la cocina antes de esa hora para que esté listo a tiempo." : "ya está en la caja de " + esc(SEDE.nombre) + ".") + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
   $("cPie").innerHTML = '<a class="btn" style="text-decoration:none" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a>';
 }
 function cerrar(id) { $(id).classList.remove("on"); }
