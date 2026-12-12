@@ -253,10 +253,13 @@ function pintarEstado() {
   $("estado").innerHTML = '<span class="dot" style="background:' + (ab ? "var(--grn)" : "var(--red)") + '"></span>' + (ab ? "Abierto · cierra a las " + h12(c) : (b.h < SEDE.abre ? "Cerrado · abre hoy a las " + h12(SEDE.abre) : "Cerrado · abre mañana a las " + h12(SEDE.abre)));
   $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner">🌙 <b>Estamos cerrados en este momento.</b> Puedes armar tu pedido y dejarlo <b>programado</b> para cuando abramos.<div class="nota">' + esc(SEDE.horarioTxt) + '</div></div>';
 }
+/* 12 dic 2026 (Aníbal): se muestra solo el tamaño escogido (arranca en Junior) */
+let CAT = Math.max(0, MENU.findIndex(c => /junior/i.test(c.cat)));
 function pintarMenu() {
-  $("chips").innerHTML = MENU.map((c, i) => '<button class="chip' + (i ? "" : " on") + '" onclick="irA(' + i + ',this)">' + esc(c.cat) + "</button>").join("");
+  $("chips").innerHTML = MENU.map((c, i) => '<button class="chip' + (i === CAT ? " on" : "") + '" onclick="CAT=' + i + ';pintarMenu();window.scrollTo({top:0})">' + esc(c.cat) + "</button>").join("");
+  setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
-  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + MENU.map((c, i) => '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + MENU.map((c, i) => i !== CAT ? "" : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (p.img ? "background-image:url(" + IMG + p.img + ")" : "") + '">' + (p.img ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); }
