@@ -720,6 +720,9 @@ function detalle(p, s) {
   a.push(s.borde + " · " + s.porc); if (s.esp.length) a.push("Especias: " + s.esp.join(", "));
   return a.join("\n");
 }
+/* 12 dic 2026 (Aníbal): en la caja la pizza entra con sus ingredientes como líneas ($0), igual que cuando se hace en Odoo; la mitad lleva la línea MITAD */
+function ingsDe(s) { const r = []; (s.mitad ? [0, 1] : [0]).forEach(k => { const m = s.m[k]; r.push([k, "Queso mozzarella", 1]); for (const [x, q] of Object.entries(m.ing)) r.push([k, x, q]); for (const x of m.gratis) r.push([k, x, 1]); }); return r; }
+function extraDe(s) { return [s.sug ? "⭐ " + s.sug : "", s.borde, s.porc, s.esp.length ? "Especias: " + s.esp.join(", ") : ""].filter(Boolean).join(" · "); }
 function agregar() {
   if (falta()) return;
   const it = { id: P.id, s: S, q: Q, u: precioUnit(P, S) };
@@ -814,7 +817,7 @@ async function enviar() {
   try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, ref: ped.ref })); } catch (x) {}
   const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
   const items = carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
-    return p.t ? { id: p.id, t: p.t, n: p.n >= 99 ? 99 : p.n, combo: !!p.combo, borde: i.s.borde, esp: i.s.esp || [], clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det }
+    return p.t ? { id: p.id, t: p.t, n: p.n >= 99 ? 99 : p.n, combo: !!p.combo, borde: i.s.borde, esp: i.s.esp || [], clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det, ings: ingsDe(i.s), extra: extraDe(i.s) + (p.combo ? " · + Coca-Cola mini (combo)" : "") }
                : { id: p.id, producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
   const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : ped.barrio, referencia: ped.ref, pago: ped.pago,
     paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", usar_premio: !!ped.premio, cupon: ped.cupon || "", nota: ped.nota, items };
