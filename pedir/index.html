@@ -399,9 +399,12 @@ function cantPiezas(x, prod, mitad, gratis) {
 function pizzaSVG(s, est, prod) {
   prod = prod || P;
   /* borde: sin borde = delgado; con borde = normal; borde extra (queso, arequipe, bocadillo) = gruesito con su relleno */
-  const R = 100, C = 110, bd = s.borde || "Sin borde", extra = /extra|arequipe|bocadillo/i.test(bd), grosor = bd === "Sin borde" ? 9 : extra ? 22 : 14, cheese = R - grosor;
+  const R = 100, C = 110, bd = s.borde || "Sin borde", extra = /extra|arequipe|bocadillo/i.test(bd), grosor = bd === "Sin borde" ? 15 : extra ? 22 : 14, cheese = R - grosor;
   const relleno = /arequipe/i.test(bd) ? "#b5651d" : /bocadillo/i.test(bd) ? "#a3203a" : "#fff3c4";
-  let h = '<svg viewBox="0 0 220 220"' + ((est || PZLISTA) ? ' class="horneada"' : "") + '><circle cx="110" cy="110" r="' + R + '" fill="' + (extra ? "#d38f43" : "#e0aa63") + '"/>' +
+  /* 12 dic 2026 (Aníbal): sin borde = planita, la salsa llega casi hasta la orilla (sin el borde inflado de la masa) */
+  if (bd === "Sin borde") var h = '<svg viewBox="0 0 220 220"' + ((est || PZLISTA) ? ' class="horneada"' : "") + '><defs><clipPath id="sbc"><circle cx="110" cy="110" r="' + (R - 3) + '"/></clipPath></defs><circle cx="110" cy="110" r="' + R + '" fill="#ead6ad"/><circle cx="110" cy="110" r="' + (R - .8) + '" fill="none" stroke="#c9a46a" stroke-width="1.6"/>' +
+    '<image clip-path="url(#sbc)" href="' + ING_DIR + 'base.webp" x="' + (110 - R * 1.17).toFixed(1) + '" y="' + (110 - R * 1.17).toFixed(1) + '" width="' + (2 * R * 1.17).toFixed(1) + '" height="' + (2 * R * 1.17).toFixed(1) + '"/>';
+  else var h = '<svg viewBox="0 0 220 220"' + ((est || PZLISTA) ? ' class="horneada"' : "") + '><circle cx="110" cy="110" r="' + R + '" fill="' + (extra ? "#d38f43" : "#e0aa63") + '"/>' +
     (extra ? '<circle cx="110" cy="110" r="' + (R - grosor / 2) + '" fill="none" stroke="' + relleno + '" stroke-width="7" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="110" cy="110" r="' + (R - 1) + '" fill="none" stroke="#b9772f" stroke-width="2"/>' : bd !== "Sin borde" ? '<circle cx="110" cy="110" r="' + (R - 7) + '" fill="none" stroke="#f0c37a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>' : "") +
     '<image href="' + ING_DIR + 'base.webp" x="' + (110 - (extra ? R - 9 : R)) + '" y="' + (110 - (extra ? R - 9 : R)) + '" width="' + 2 * (extra ? R - 9 : R) + '" height="' + 2 * (extra ? R - 9 : R) + '"/>';   /* 12 dic 2026 (Aníbal): la base ya sale con la pasta de tomate roja en toda la pizza */
   /* el remolino ya viene en la foto de la base (12 dic 2026) */
