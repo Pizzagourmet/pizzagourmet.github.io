@@ -636,7 +636,7 @@ const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "fami
 let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
 function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
 function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(290, w - 112 - 30, Math.round(innerHeight * 0.25))); }   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
-function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.4 + 0.6 * (cm - 12) / 38)); }   /* la familiar llena todo el espacio; las demás en proporción */
+function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38)); }   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
 function selTam() {
   if (editando >= 0) return "";
   const ts = ORD_T.filter(t => pizzasDe(t).length);
