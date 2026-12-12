@@ -104,6 +104,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
 @keyframes corta{to{stroke-dashoffset:0}}
 @keyframes caer{from{transform:translateY(-14px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
+.repetir{display:block;width:calc(100% - 32px);margin:12px 16px 4px;text-align:left;border:1.5px solid #111;background:#fff;border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}.repetir b{display:block;font-size:15px}.repetir span{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.sug{display:flex;align-items:center;gap:10px;border:1.5px dashed #111;border-radius:14px;padding:12px;margin:10px 0}.sug div{flex:1}.sug b{display:block}.sug span{color:var(--mut);font-size:13px}.sug button{border:0;background:#111;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font:inherit;font-weight:800}
 </style>
 </head>
 <body>
@@ -229,8 +231,14 @@ function pintarEstado() {
 }
 function pintarMenu() {
   $("chips").innerHTML = MENU.map((c, i) => '<button class="chip' + (i ? "" : " on") + '" onclick="irA(' + i + ',this)">' + esc(c.cat) + "</button>").join("");
-  $("menu").innerHTML = MENU.map((c, i) => '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
+  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + MENU.map((c, i) => '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (p.img ? "background-image:url(" + IMG + p.img + ")" : "") + '">' + (p.img ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
+}
+function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); }
+function repetir() {
+  let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]"); } catch (x) {}
+  carrito = ult.filter(i => prodPorId(i.id)).map(i => ({ ...i, u: precioUnit(prodPorId(i.id), i.s) })); guardar(); pintarBarra(); abrirCarrito();
 }
 function irA(i, el) { document.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); el.classList.add("on"); const t = $("cat" + i); window.scrollTo({ top: t.offsetTop - 64, behavior: "smooth" }); }
 const prodPorId = id => MENU.flatMap(c => c.items).find(p => p.id === id);
@@ -435,6 +443,9 @@ function pintarCarrito() {
   if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
   const ab = abierta();
   let h = carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="item">' + (p.t ? '<div class="mini">' + pizzaSVG(i.s, true) + "</div>" : "") + '<div class="r1"><span>' + i.q + " × " + esc(p.nom) + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(detalle(p, i.s)).replace(/\n/g, "<br>") + '</div><div class="acc"><button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
+  { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
+    if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
+      if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
   h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger en la sede</button></div>';
   h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000");
   if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;pintarCarrito()"><option value="">Escoge tu barrio</option>' + BARRIOS.map(x => '<option' + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + '<option value="__otro"' + (ped.barrio && !barrioSel() ? " selected" : "") + '>Otro barrio (no está en la lista)</option></select>' + (ped.barrio && !barrioSel() ? campo("barrioOtro", "¿Cuál barrio?", "text", "Escribe tu barrio") + '<div class="nota">🛵 Te cobramos ' + plata(DOMI_BASE) + ' de domicilio por ahora; si tu barrio tiene otro valor, te avisamos por WhatsApp.</div>' : "") : campo("barrio", "Barrio", "text", "Barrio")) + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
@@ -478,10 +489,11 @@ async function enviar() {
   let r = null; try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); r = await res.json(); } catch (x) { r = { error: "No hay conexión. Intenta otra vez." }; }
   enviando = false;
   if (!r || !r.ok) { pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>"; $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
-  carrito = []; guardar(); pintarBarra();
+  try { localStorage.setItem("pg_ultimo_" + SEDE.id, JSON.stringify(carrito)); } catch (x) {}
+  carrito = []; guardar(); pintarBarra(); pintarMenu();
   const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Acabo de hacer mi pedido en la web: " + r.code);
   $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:56px">🎉</div><h2 style="margin:8px 0">¡Pedido enviado!</h2><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> " + (r.programado ? "quedó <b>programado para " + esc(r.programado) + "</b>. Entra a la cocina antes de esa hora para que esté listo a tiempo." : "ya está en la caja de " + esc(SEDE.nombre) + ".") + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
-  $("cPie").innerHTML = '<a class="btn" style="text-decoration:none" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a>';
+  $("cPie").innerHTML = (r.seguir ? '<a class="btn sec" style="text-decoration:none;margin-bottom:8px" href="' + r.seguir + '" target="_blank">📍 Seguir mi pedido en vivo</a>' : "") + '<a class="btn" style="text-decoration:none" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a>';
 }
 function cerrar(id) { $(id).classList.remove("on"); }
 
