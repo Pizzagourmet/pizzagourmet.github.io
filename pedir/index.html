@@ -172,7 +172,10 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .baja{animation:baja 1s cubic-bezier(.25,.7,.3,1) both;will-change:transform,opacity}
 @keyframes baja{0%{transform:translate(var(--dx,0px),var(--dy,-150px)) scale(.7) rotate(-30deg);opacity:0}8%{opacity:1}70%{transform:translate(0,-14px) scale(1.18) rotate(-6deg)}88%{transform:translate(0,2px) scale(.98) rotate(0)}100%{transform:none;opacity:1}}
 @keyframes llueve{0%{transform:translateY(-170px) rotate(-40deg);opacity:0}20%{opacity:1}85%{transform:translateY(2px) rotate(0)}100%{transform:none;opacity:1}}
-.pz .listo{position:absolute;bottom:10px;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
+/* 12 dic 2026 (Aníbal): «¡Lista tu pizza!» centrado debajo de la pizza */
+.pz .pzw{flex-direction:column}
+.pz .pzi{position:relative;display:flex;justify-content:center;align-items:center}
+.pz .listo{position:relative;margin-top:6px;align-self:center;white-space:nowrap;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
 @keyframes corta{to{stroke-dashoffset:0}}
 .pz .ralla{animation:sefunde .6s 1.9s forwards}
@@ -595,7 +598,7 @@ function pizzaSVG(s, est, prod) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw">' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + sobresHtml() + ticketHtml() + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi">' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
