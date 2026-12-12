@@ -485,7 +485,7 @@ function pizzaSVG(s, est, prod) {
     const anima = !est && CORTE !== nP + "|" + P.id; if (!est) CORTE = nP + "|" + P.id;
     for (let i = 0; i < nP / 2; i++) {
       const a = -Math.PI / 2 + i * 2 * Math.PI / nP, L = R - 3, x1 = C + Math.cos(a) * L, y1 = C + Math.sin(a) * L, x2 = C - Math.cos(a) * L, y2 = C - Math.sin(a) * L;
-      h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#7a4a1e" stroke-width="2.2" stroke-linecap="round" opacity=".55"' + (anima ? ' class="corta" style="animation-delay:' + (i * 0.12).toFixed(2) + 's"' : "") + "/>";
+      h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#f6dfa6" stroke-width="2" stroke-linecap="round" opacity=".9"' + (anima ? ' class="corta" style="animation-delay:' + (i * 0.12).toFixed(2) + 's"' : "") + "/>";
     }
   }
   return h + "</svg>";
