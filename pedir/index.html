@@ -105,8 +105,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz svg.horneada{filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) saturate(1.12) sepia(.08)}
 .pz .horno{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,rgba(255,170,40,.0) 28%,rgba(255,120,20,.55) 46%,rgba(255,60,0,.35) 60%,rgba(0,0,0,0) 75%);opacity:0;animation:horno 1.6s ease-in-out 2.7s both;mix-blend-mode:screen}
 @keyframes horno{0%{opacity:0}35%{opacity:1}70%{opacity:.85}100%{opacity:0}}
-.pz .tk{flex:none;width:112px;height:var(--tkh,210px);box-sizing:border-box;background:#fffdf6;color:#222;border-radius:8px;padding:8px 8px 7px;font:700 10px/1.35 ui-monospace,Menlo,monospace;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
-.pz .tk b{display:block;text-align:center;font-size:10.5px;letter-spacing:.04em;border-bottom:1px dashed #bbb;padding-bottom:4px;margin-bottom:4px}
+.pz .tk{flex:none;width:92px;height:var(--tkh,210px);box-sizing:border-box;background:#fffdf6;color:#222;border-radius:8px;padding:6px 6px 6px;font:700 8.8px/1.35 ui-monospace,Menlo,monospace;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
+.pz .tk b{display:block;text-align:center;font-size:9px;letter-spacing:.04em;border-bottom:1px dashed #bbb;padding-bottom:4px;margin-bottom:4px}
 .pz .tk .tm{font-size:10.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pz .tk .li{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
 .pz .tk .li.apr{font-size:8.6px;line-height:1.2}
@@ -118,16 +118,16 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .tk .tt{border-top:1px dashed #bbb;padding-top:4px;margin-top:4px}
 .pz .tk .tt small{display:block;font-size:9.5px;color:#777}
 .pz .tk .tt span{display:block;text-align:right;font-size:14px;font-weight:900}
-@media(max-width:380px){.pz .tk{width:100px;font-size:9.3px}}
-.pz .tams{display:flex;gap:5px;overflow-x:auto;width:100%;padding:0 10px 6px;box-sizing:border-box;scrollbar-width:none}
+@media(max-width:340px){.pz .tk{width:86px;font-size:8.4px}}
+.pz .tams{display:flex;gap:5px;overflow-x:auto;width:100%;padding:0 10px 4px;box-sizing:border-box;scrollbar-width:none}
 .pz .tams::-webkit-scrollbar{display:none}
-.pz .tams button{flex:none;border:1px solid #444;background:#1d1d1d;color:#ddd;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800}
+.pz .tams button{flex:none;border:1px solid #444;background:#1d1d1d;color:#ddd;border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:800}
 .pz .tams button.on{background:#ffcc00;color:#111;border-color:#ffcc00}
-.pz .tams button small{display:block;font-size:9.5px;font-weight:700;opacity:.75}
-.pz .ns{display:flex;gap:4px;justify-content:center;padding:0 0 6px}
+.pz .tams button small{display:inline;margin-left:3px;font-size:9.5px;font-weight:700;opacity:.75}
+.pz .ns{display:flex;gap:4px;justify-content:center;padding:0 0 4px}
 .pz .ns button{border:1px solid #444;background:transparent;color:#ccc;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800}
 .pz .ns button.on{background:#fff;color:#111}
-.pz .esc{display:flex;align-items:center;width:100%;padding:0 10px 0 6px;box-sizing:border-box;gap:8px}
+.pz .esc{display:flex;align-items:center;width:100%;padding:0 6px 0 0;box-sizing:border-box;gap:2px}
 .pz .pzw{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
 @keyframes tkn{from{background:#ffe27a}to{background:transparent}}
 .numgr{font:900 46px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0;animation:caer .5s ease-out both}
@@ -635,7 +635,7 @@ function ticketHtml() {
 const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "familiar"];
 let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
 function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
-function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(290, w - 112 - 30, Math.round(innerHeight * 0.25))); }   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
+function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(320, w - 92 - 14, Math.round(innerHeight * 0.32))); }   /* 12 dic 2026 (Aníbal): opción B, comanda angosta y pizza más grande */   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
 function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38)); }   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
 function selTam() {
   if (editando >= 0) return "";
