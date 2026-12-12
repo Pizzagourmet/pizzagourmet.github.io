@@ -174,8 +174,10 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 @keyframes llueve{0%{transform:translateY(-170px) rotate(-40deg);opacity:0}20%{opacity:1}85%{transform:translateY(2px) rotate(0)}100%{transform:none;opacity:1}}
 /* 12 dic 2026 (Aníbal): «¡Lista tu pizza!» centrado debajo de la pizza */
 .pz .pzw{flex-direction:column}
+.pz{padding-bottom:10px!important}
+.pz .esc{padding-top:6px!important}
 .pz .pzi{position:relative;display:flex;justify-content:center;align-items:center}
-.pz .listo{position:relative;margin-top:6px;align-self:center;white-space:nowrap;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
+.pz .listo{position:relative;margin:8px 0 4px;align-self:center;white-space:nowrap;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
 @keyframes corta{to{stroke-dashoffset:0}}
 .pz .ralla{animation:sefunde .6s 1.9s forwards}
@@ -690,7 +692,7 @@ function crecer() {
   const sv = document.querySelector(".pz svg"); if (!sv || !P || !P.t) return;
   const to = pxTam(P.t), from = PZ_PX || to, mx = maxPz(); PZ_PX = to;
   const pzEl = document.querySelector(".pz"); if (pzEl) pzEl.style.setProperty("--hz", Math.round(to * 1.2) + "px");   /* 12 dic 2026: brillo amarillo del horno centrado en la pizza */
-  const es = document.querySelector(".pz .esc"); if (es) { es.style.height = (mx + 6) + "px"; es.style.setProperty("--tkh", Math.min(mx, 240) + "px"); }
+  const es = document.querySelector(".pz .esc"); if (es) { es.style.height = (mx + 6 + (document.querySelector(".pz .listo") ? 34 : 0)) + "px";   /* + espacio para «¡Lista tu pizza!» debajo */ es.style.setProperty("--tkh", Math.min(mx, 240) + "px"); }
   sv.style.width = sv.style.height = from + "px";
   if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; }));
 }
