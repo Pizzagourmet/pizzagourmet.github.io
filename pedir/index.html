@@ -195,6 +195,20 @@ const MENU = [
     { id: "pos25", nom: "Postobón 2,5 L", pr: 14900, img: "", sab: "pos" } ] }
 ];
 
+/* ============ PRECIOS DESDE ODOO (11 dic 2026): el sistema manda; si no carga, quedan los de arriba ============ */
+async function cargarPrecios() {
+  try {
+    const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/precios?sede=" + SEDE.id)).json();
+    if (!r || !r.ok) return;
+    for (const c of MENU) for (const p of c.items) {
+      if (p.t) { const k = p.t + "|" + (p.n >= 99 ? "FULL" : p.n); if (r.pizza[k] != null) p.pr = r.pizza[k] + (p.combo ? (r.combo || 2000) : 0); }
+      else if (r.beb[p.id] != null) p.pr = r.beb[p.id];
+    }
+    if (Array.isArray(r.barrios) && r.barrios.length) { BARRIOS = r.barrios; DOMI_BASE = r.base || DOMI_BASE; }
+    carrito.forEach(i => { const p = prodPorId(i.id); if (p) i.u = precioUnit(p, i.s); }); guardar();
+    if (typeof pintarMenu === "function") pintarMenu(); if (typeof pintarBarra === "function") pintarBarra();
+  } catch (e) {}
+}
 /* ============ UTILIDADES ============ */
 const $ = id => document.getElementById(id);
 const plata = v => "$" + Math.round(v || 0).toLocaleString("es-CO");
@@ -401,7 +415,9 @@ function agregar() {
 let ped = { tipo: "domicilio", nombre: "", cel: "", dir: "", barrio: "", ref: "", pago: "Efectivo", pagaCon: "", nota: "", prog: "" };
 try { Object.assign(ped, JSON.parse(localStorage.getItem("pg_datos") || "{}")); } catch (e) {}
 const subtotal = () => carrito.reduce((a, i) => a + i.u * i.q, 0);
-const domi = () => ped.tipo === "domicilio" ? SEDE.domicilio : 0;
+let BARRIOS = [], DOMI_BASE = SEDE.domicilio;
+const barrioSel = () => BARRIOS.find(x => x.n === ped.barrio);
+const domi = () => ped.tipo === "domicilio" ? (barrioSel() ? barrioSel().v : DOMI_BASE) : 0;
 function pintarBarra() {
   const n = carrito.reduce((a, i) => a + i.q, 0);
   $("barra").style.display = n ? "block" : "none"; $("bCnt").textContent = n; $("bTot").textContent = plata(subtotal());
@@ -421,7 +437,7 @@ function pintarCarrito() {
   let h = carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="item">' + (p.t ? '<div class="mini">' + pizzaSVG(i.s, true) + "</div>" : "") + '<div class="r1"><span>' + i.q + " × " + esc(p.nom) + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(detalle(p, i.s)).replace(/\n/g, "<br>") + '</div><div class="acc"><button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
   h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger en la sede</button></div>';
   h += campo("nombre", "Tu nombre", "text", "Nombre y apellido") + campo("cel", "Tu celular (WhatsApp)", "tel", "300 000 0000");
-  if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + campo("barrio", "Barrio", "text", "Barrio") + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
+  if (ped.tipo === "domicilio") h += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;pintarCarrito()"><option value="">Escoge tu barrio</option>' + BARRIOS.map(x => '<option' + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + '<option value="__otro"' + (ped.barrio && !barrioSel() ? " selected" : "") + '>Otro barrio (no está en la lista)</option></select>' + (ped.barrio && !barrioSel() ? campo("barrioOtro", "¿Cuál barrio?", "text", "Escribe tu barrio") + '<div class="nota">🛵 Te cobramos ' + plata(DOMI_BASE) + ' de domicilio por ahora; si tu barrio tiene otro valor, te avisamos por WhatsApp.</div>' : "") : campo("barrio", "Barrio", "text", "Barrio")) + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
   h += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
   { const cu = (SEDE.cuentas || {})[ped.pago];
     if (Array.isArray(cu)) h += '<div class="cuenta"><div class="ct">💳 Paga a esta cuenta</div>' + cu.map(([a, b]) => '<div class="cr"><span>' + esc(a) + '</span><b>' + esc(b) + '</b>' + (/^\d+$/.test(b) ? '<button onclick="copiar(\'' + b + '\',this)">Copiar</button>' : "") + "</div>").join("") + '<div class="cn">📸 Después de pagar, envíanos el comprobante por WhatsApp.</div></div>';
@@ -440,7 +456,7 @@ function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarri
 function validar() {
   if (ped.nombre.trim().length < 3) return "Escribe tu nombre.";
   if (ped.cel.replace(/\D/g, "").length !== 10) return "Escribe tu celular de 10 números.";
-  if (ped.tipo === "domicilio" && (ped.dir.trim().length < 5 || ped.barrio.trim().length < 3)) return "Escribe la dirección y el barrio.";
+  if (ped.tipo === "domicilio" && (ped.dir.trim().length < 5 || !ped.barrio || (ped.barrio === "__otro" && String(ped.barrioOtro || "").trim().length < 3))) return "Escribe la dirección y escoge el barrio.";
   if (!abierta() && !ped.prog) return "La sede está cerrada: escoge la hora para programarlo.";
   return "";
 }
@@ -454,9 +470,9 @@ async function enviar() {
   try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, ref: ped.ref })); } catch (x) {}
   const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
   const items = carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
-    return p.t ? { clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det }
-               : { producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
-  const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio, referencia: ped.ref, pago: ped.pago,
+    return p.t ? { id: p.id, t: p.t, n: p.n >= 99 ? 99 : p.n, combo: !!p.combo, borde: i.s.borde, esp: i.s.esp || [], clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det }
+               : { id: p.id, producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
+  const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : ped.barrio, referencia: ped.ref, pago: ped.pago,
     paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", nota: ped.nota, items };
   enviando = true; $("cPie").innerHTML = '<button class="btn" disabled>Enviando tu pedido… ⏳</button>';
   let r = null; try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); r = await res.json(); } catch (x) { r = { error: "No hay conexión. Intenta otra vez." }; }
@@ -469,7 +485,7 @@ async function enviar() {
 }
 function cerrar(id) { $(id).classList.remove("on"); }
 
-pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000);
+pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
 </script>
 </body>
 </html>
