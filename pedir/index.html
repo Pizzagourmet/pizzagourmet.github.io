@@ -101,12 +101,17 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz svg.horneada{filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) saturate(1.12) sepia(.08)}
 .pz .horno{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,rgba(255,170,40,.0) 28%,rgba(255,120,20,.55) 46%,rgba(255,60,0,.35) 60%,rgba(0,0,0,0) 75%);opacity:0;animation:horno 1.6s ease-in-out 2.7s both;mix-blend-mode:screen}
 @keyframes horno{0%{opacity:0}35%{opacity:1}70%{opacity:.85}100%{opacity:0}}
-.pz .tk{position:absolute;right:8px;top:96px;width:104px;background:#fffdf6;color:#222;border-radius:6px;padding:6px 7px 8px;font:700 9px/1.25 ui-monospace,Menlo,monospace;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(2deg)}
-.pz .tk b{display:block;text-align:center;font-size:10.5px;border-bottom:1px dashed #bbb;padding-bottom:3px;margin-bottom:3px}
-.pz .tk div{display:flex;justify-content:space-between;gap:3px;white-space:nowrap;overflow:hidden}
-.pz .tk div.nv{animation:tkn .5s ease-out}
-.pz .tk .tt{border-top:1px dashed #bbb;margin-top:3px;padding-top:3px;font-size:11px}
-@media(max-width:400px){.pz .tk{width:76px;right:6px;font-size:8.3px}.pz .tk b{font-size:9px}}
+.pz .tk{flex:none;width:112px;height:var(--tkh,210px);box-sizing:border-box;background:#fffdf6;color:#222;border-radius:8px;padding:8px 8px 7px;font:700 10px/1.35 ui-monospace,Menlo,monospace;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
+.pz .tk b{display:block;text-align:center;font-size:10.5px;letter-spacing:.04em;border-bottom:1px dashed #bbb;padding-bottom:4px;margin-bottom:4px}
+.pz .tk .tm{font-size:10.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz .tk .li{flex:1;overflow:hidden}
+.pz .tk .li div{display:flex;justify-content:space-between;gap:4px}
+.pz .tk .li div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz .tk .li div.nv{animation:tkn .5s ease-out}
+.pz .tk .tt{border-top:1px dashed #bbb;padding-top:4px;margin-top:4px}
+.pz .tk .tt small{display:block;font-size:9.5px;color:#777}
+.pz .tk .tt span{display:block;text-align:right;font-size:14px;font-weight:900}
+@media(max-width:380px){.pz .tk{width:100px;font-size:9.3px}}
 .pz .tams{display:flex;gap:5px;overflow-x:auto;width:100%;padding:0 10px 8px;box-sizing:border-box;scrollbar-width:none}
 .pz .tams::-webkit-scrollbar{display:none}
 .pz .tams button{flex:none;border:1px solid #444;background:#1d1d1d;color:#ddd;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800}
@@ -115,7 +120,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .ns{display:flex;gap:4px;justify-content:center;padding:0 0 8px}
 .pz .ns button{border:1px solid #444;background:transparent;color:#ccc;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800}
 .pz .ns button.on{background:#fff;color:#111}
-.pz .esc{display:flex;align-items:center;justify-content:center;width:100%;height:222px;padding-right:88px;box-sizing:border-box}
+.pz .esc{display:flex;align-items:center;width:100%;padding:0 10px 0 6px;box-sizing:border-box;gap:8px}
+.pz .pzw{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
 @keyframes tkn{from{background:#ffe27a}to{background:transparent}}
 .numgr{font:900 46px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0;animation:caer .5s ease-out both}
 .pasos{display:flex;gap:4px;margin:10px 0 14px}.pasos span{flex:1;font-size:11.5px;font-weight:800;padding:7px 0 0;border-top:4px solid #ddd;color:#999}.pasos span.on{border-color:#111;color:#111}
@@ -461,7 +467,7 @@ function pizzaSVG(s, est, prod) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc">' + pizzaSVG(S) + "</div>" + (LLUVIA ? '<div class="horno"></div><span class="listo">🔥 ¡Salió del horno!</span>' : "") + ticketHtml() + "</div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw">' + pizzaSVG(S) + "</div>" + ticketHtml() + "</div>" + (LLUVIA ? '<div class="horno"></div><span class="listo">🔥 ¡Salió del horno!</span>' : "") + "</div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
@@ -490,20 +496,21 @@ function volar() {
 }
 function ticketHtml() {
   if (!P.t) return "";
-  const lin = [[TAMN[P.t] + " " + (P.n >= 99 ? "Full" : P.n), plata(P.pr)]];
-  if (S.borde && S.borde !== "Sin borde") lin.push([S.borde.replace("Borde ", "B. "), BORDES.find(b => b[0] === S.borde)[1] ? "+" + plata(TAM[P.t].borde) : "✓"]);
+  const lin = [];
+  if (S.borde && S.borde !== "Sin borde") lin.push([S.borde.replace("Borde ", "B. "), BORDES.find(b => b[0] === S.borde)[1] ? "+" : "✓"]);
   lin.push(["Queso", "✓"]);
-  for (const k of (S.mitad ? [0, 1] : [0])) for (const [x, q] of Object.entries(S.m[k].ing)) lin.push([(S.mitad ? (k + 1) + "· " : "") + limpio(x) + (q > 1 ? " x" + q : ""), "✓"]);
+  for (const k of (S.mitad ? [0, 1] : [0])) for (const [x, q] of Object.entries(S.m[k].ing)) lin.push([(S.mitad ? (k + 1) + "·" : "") + limpio(x) + (q > 1 ? " x" + q : ""), "✓"]);
   for (const k of (S.mitad ? [0, 1] : [0])) for (const x of S.m[k].gratis) lin.push([limpio(x), "0"]);
   for (const e of S.esp) lin.push([limpio(e), "✓"]);
-  const ult = lin.length > 1 ? lin[lin.length - 1][0] : "", nv = ult !== TK_ULT; TK_ULT = ult;
-  return '<div class="tk"><b>PIZZA GOURMET</b>' + lin.slice(-7).map((l, i, a) => '<div' + (nv && i === a.length - 1 ? ' class="nv"' : "") + "><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + '<div class="tt"><span>TOTAL</span><span>' + plata(precioUnit(P, S)) + "</span></div></div>";
+  const ult = lin.length ? lin[lin.length - 1][0] : "", nv = ult !== TK_ULT; TK_ULT = ult;
+  return '<div class="tk"><b>PIZZA GOURMET</b><div class="tm">' + TAMN[P.t] + " " + (P.n >= 99 ? "Full" : P.n + " ing") + '</div><div class="li">' + lin.slice(-9).map((l, i, a) => '<div' + (nv && i === a.length - 1 ? ' class="nv"' : "") + "><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + '</div><div class="tt"><small>TOTAL</small><span>' + plata(precioUnit(P, S)) + "</span></div></div>";
 }
 /* 12 dic 2026 (Aníbal): un solo armador; con los botones de arriba se cambia de tamaño y la pizza crece o se achica */
 const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "familiar"];
 let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
 function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
-function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round((118 + (cm - 12) / 38 * 100) * (innerWidth < 400 ? .86 : 1)); }
+function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(290, w - 112 - 30)); }
+function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.4 + 0.6 * (cm - 12) / 38)); }   /* la familiar llena todo el espacio; las demás en proporción */
 function selTam() {
   if (editando >= 0) return "";
   const ts = ORD_T.filter(t => pizzasDe(t).length);
@@ -525,7 +532,8 @@ function cambiarTam(t, n) {
 }
 function crecer() {
   const sv = document.querySelector(".pz svg"); if (!sv || !P || !P.t) return;
-  const to = pxTam(P.t), from = PZ_PX || to; PZ_PX = to;
+  const to = pxTam(P.t), from = PZ_PX || to, mx = maxPz(); PZ_PX = to;
+  const es = document.querySelector(".pz .esc"); if (es) { es.style.height = (mx + 6) + "px"; es.style.setProperty("--tkh", Math.min(mx, 240) + "px"); }
   sv.style.width = sv.style.height = from + "px";
   if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; }));
 }
