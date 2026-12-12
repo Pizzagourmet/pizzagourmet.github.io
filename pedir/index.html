@@ -103,6 +103,10 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .listo{position:absolute;bottom:10px;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
 @keyframes corta{to{stroke-dashoffset:0}}
+.pz .ralla{animation:sefunde .6s 1.9s forwards}
+@keyframes sefunde{to{opacity:0}}
+.pz .derrite{opacity:0;animation:aparece .7s 1.6s forwards}
+@keyframes aparece{to{opacity:1}}
 @keyframes caer{from{transform:translateY(-14px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
 .repetir{display:block;width:calc(100% - 32px);margin:12px 16px 4px;text-align:left;border:1.5px solid #111;background:#fff;border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}.repetir b{display:block;font-size:15px}.repetir span{display:block;color:var(--mut);font-size:13px;margin-top:3px}
 .sug{display:flex;align-items:center;gap:10px;border:1.5px dashed #111;border-radius:14px;padding:12px;margin:10px 0}.sug div{flex:1}.sug b{display:block}.sug span{color:var(--mut);font-size:13px}.sug button{border:0;background:#111;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font:inherit;font-weight:800}
@@ -396,11 +400,24 @@ function pizzaSVG(s, est, prod) {
   }
   /* 11 dic 2026 (Aníbal): al completar el último ingrediente, cae una lluvia de queso que se queda en la pizza */
   if (est || PZLISTA) {
-    const rl = rnd(99);
+    /* 12 dic 2026 (Aníbal): el queso queda por ENCIMA, gratinado doradito y punteado, y los ingredientes se asoman medio debajo */
+    const rq2 = rnd(77); let mz = '<g clip-path="url(#pzc)">';
+    for (let i = 0; i < 110; i++) { const a = rq2() * 6.283, d = Math.sqrt(rq2()) * (cheese - 2), r = 4 + rq2() * 7;
+      mz += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (i % 3 ? "#f3c860" : "#f8da86") + '" opacity=".72"/>'; }
+    for (let i = 0; i < 90; i++) { const a = rq2() * 6.283, d = Math.sqrt(rq2()) * (cheese - 4);
+      mz += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + (1.2 + rq2() * 2.8).toFixed(1) + '" fill="' + (i % 2 ? "#c47f22" : "#a8641a") + '" opacity=".75"/>'; }
+    mz += "</g>";
+    h += '<defs><clipPath id="pzc"><circle cx="110" cy="110" r="' + (cheese + 1) + '"/></clipPath></defs>';
+    const anima = LLUVIA && !est;
+    if (anima) {
+      const rl = rnd(99); h += '<g class="ralla">';
     for (let i = 0; i < 380; i++) {
       const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 2), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 9 + rl() * 10;
-      h += '<g' + (LLUVIA && !est ? ' class="cae" style="animation-delay:' + (rl() * 1.1).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
+      h += '<g' + (anima ? ' class="cae" style="animation-delay:' + (rl() * 1.1).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
     }
+      h += "</g>";
+    }
+    h += '<g' + (anima ? ' class="derrite"' : "") + '>' + mz + "</g>";
   }
   if (s.mitad) h += '<line x1="110" y1="' + (110 - cheese) + '" x2="110" y2="' + (110 + cheese) + '" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
   /* 11 dic 2026 (Aníbal): la pizza se ve cortada en las porciones escogidas */
