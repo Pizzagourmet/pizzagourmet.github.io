@@ -130,6 +130,18 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .numgr{font:900 46px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0;animation:caer .5s ease-out both}
 .pasos{display:flex;gap:4px;margin:10px 0 14px}.pasos span{flex:1;font-size:11.5px;font-weight:800;padding:7px 0 0;border-top:4px solid #ddd;color:#999}.pasos span.on{border-color:#111;color:#111}
 .franja{background:#fde8e8;color:#8a1c1c;font-size:12.5px;font-weight:700;text-align:center;padding:7px 10px;margin:0 -16px}
+#sedes{position:fixed;inset:0;z-index:50;background:#fff;overflow-y:auto}
+#sedes .stop{background:#111;color:#fff;padding:22px 18px 26px;text-align:center;border-radius:0 0 26px 26px}
+#sedes .stop img{width:180px;background:#fff;border-radius:16px;padding:8px 12px}
+#sedes h1{font-size:23px;margin:14px 0 4px}#sedes .stop p{margin:0;opacity:.75;font-size:14px}
+#sedes .slista{padding:16px}
+#sedes .ssede{width:100%;text-align:left;display:flex;gap:12px;align-items:center;border:1px solid #e6e6e6;background:#fff;border-radius:18px;padding:10px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);font:inherit;color:#111}
+#sedes .ph{width:80px;height:80px;border-radius:14px;background:#eee center/cover;flex:none}
+#sedes .tx{flex:1;min-width:0}#sedes .tx b{font-size:17px;display:block}
+#sedes .h{font-size:12px;color:#666;margin:2px 0 6px}
+#sedes .est{font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}#sedes .est i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#sedes .sbtn{flex:none;background:#ffcc00;color:#111;border-radius:12px;padding:10px 12px;font-weight:900;font-size:14px}
+#sedes .spie{text-align:center;color:#888;font-size:12px;padding:4px 16px 24px}
 .armar{display:block;width:100%;text-align:left;background:#111;color:#fff;border:0;border-radius:16px;padding:16px;margin:6px 0 12px}
 .armar b{display:block;font-size:19px}.armar span{display:block;opacity:.75;font-size:13px;margin-top:3px}
 .tamgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -215,8 +227,11 @@ const SEDES = {
       "Tarjeta (link Wompi)": "Paga con tarjeta aquí: https://checkout.wompi.co/l/VPOS_dW0o5A 💳" } }
 };
 const SEDE_HOST = (location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/) || [])[1] || "";
-const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) k = "turbo"; try { localStorage.setItem("pg_sede", k); } catch (e) {} return SEDES[k]; })();
-function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); } catch (e) {} location.href = SEDE_HOST ? "https://pizzagourmet.github.io/pedir/?sede=" + k : location.pathname + "?sede=" + k; }
+/* 12 dic 2026 (Aníbal): la dirección general (pedir.pizzagourmet.com.co / app instalada) primero muestra las 4 sedes; luego recuerda la escogida */
+let ELEGIR = false;
+const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) { k = "turbo"; ELEGIR = true; return SEDES[k]; } try { localStorage.setItem("pg_sede", k); } catch (e) {} return SEDES[k]; })();
+function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); } catch (e) {} location.href = SEDE_HOST ? "https://" + k + ".pizzagourmet.com.co/" : location.pathname + "?sede=" + k; }
+function verSedes() { try { localStorage.removeItem("pg_sede"); } catch (e) {} location.href = SEDE_HOST ? "https://pedir.pizzagourmet.com.co/" : location.pathname; }
 const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
 const TAM = {
   micro:   { cm: 12, porc: ["4 porciones"], borde: 3000, sinCosto: false },
@@ -358,6 +373,17 @@ function abrirSug(i) {
   S.m[0].ing = {}; for (const x of g[3]) if (INGR.includes(x)) S.m[0].ing[x] = (S.m[0].ing[x] || 0) + 1;
   S.m[0].gratis = TAM[g[1]].sinCosto ? g[4].filter(x => GRATIS.includes(x)).slice(0, 2) : [];
   S.sug = g[0]; $("pNom").textContent = g[0] + " · " + P.nom; pintarProd();
+}
+const SEDE_INFO = { uraba: ["Nuestro Urabá", "junior-full"], ortiz: ["Ortíz", "familiar-5"], monteria: ["Nuestro Montería", "grande-6"], turbo: ["Turbo", "mediana-7"] };
+function estadoDe(x) { const b = bogota(), dow = FESTIVOS.includes(b.fecha) ? 0 : b.dow, c = x.cierra[dow];
+  return b.h >= x.abre && b.h < c ? ["#1a7f37", "Abierto · cierra a las " + h12(c)] : ["#b42318", (b.h < x.abre ? "Abre hoy a las " : "Abre mañana a las ") + (x.abre === 12 ? "12 m" : h12(x.abre))]; }
+function pintarSedes() {
+  const d = document.createElement("div"); d.id = "sedes";
+  d.innerHTML = '<div class="stop"><img src="' + (location.hostname.endsWith("pizzagourmet.com.co") ? "/" : "/pedir/") + 'logo.png" alt="Pizza Gourmet"><h1>¿Desde qué sede pides?</h1><p>Escoge tu sede y crea la pizza de tus sueños</p></div><div class="slista">' +
+    ["uraba", "ortiz", "monteria", "turbo"].filter(k => SEDES[k]).map(k => { const x = SEDES[k], e = estadoDe(x), inf = SEDE_INFO[k];
+      return '<button class="ssede" onclick="cambiarSede(\'' + k + '\')"><div class="ph" style="background-image:url(' + BASE_FOTOS + inf[1] + '.jpg)"></div><div class="tx"><b>' + inf[0] + '</b><div class="h">' + esc(x.horarioTxt) + '</div><span class="est" style="color:' + e[0] + '"><i style="background:' + e[0] + '"></i>' + e[1] + '</span></div><span class="sbtn">Pide aquí</span></button>'; }).join("") +
+    '</div><div class="spie">Si estamos cerrados, igual puedes dejar tu pedido programado 🕐</div>';
+  document.body.appendChild(d); document.body.style.overflow = "hidden";
 }
 function abrirArmador(t) { const ps = pizzasDe(t || "junior"); if (!ps.length) return; abrirProd(ps[0].id); }
 function pintarMenu() {
@@ -758,7 +784,8 @@ function cerrar(id) { $(id).classList.remove("on"); }
 
 $("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
-if (!/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
+if (ELEGIR) pintarSedes();
+else if (!/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
 </script>
 </body>
 </html>
