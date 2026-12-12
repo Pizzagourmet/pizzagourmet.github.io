@@ -149,6 +149,7 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .esc{position:relative}
 .pz .sob{position:absolute;left:6px;bottom:2px;display:flex;align-items:flex-end;pointer-events:none;z-index:3}
 .pz .sob .s{width:30px;height:41px;margin-right:-7px;transform:rotate(var(--r));filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.pz .sob .s.lh{width:74px;height:17px;margin:0 2px 4px 6px}
 .pz .sob .s.nv{animation:sobre .45s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes sobre{from{transform:translateY(-60px) rotate(0) scale(.6);opacity:0}to{transform:rotate(var(--r));opacity:1}}
 .pz .pzw{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
@@ -659,8 +660,23 @@ function volar() {
 /* 12 dic 2026 (Aníbal): las especias escogidas salen como sobrecitos transparentes en una esquina, con su color */
 const SOBRE = { "Sal de ajo": ["#efe4c6", "#d6c79c"], "Pimienta": ["#4b4036", "#2a221c"], "Orégano": ["#6f7d3a", "#4b5726"], "Lecherita 25 g": ["#f7f0dc", "#e8dcb9"] };
 let ULT_ESP = "";
+/* 12 dic 2026 (Aníbal): la lecherita es un sobre largo horizontal (tipo barrita), azul y blanco, sin marca */
+function barraLech(i) {
+  const zz = x0 => { let d = "M" + x0 + " 2"; for (let q = 0; q <= 9; q++) d += " L" + (x0 + (q % 2 ? 6 : 0)) + " " + (2 + q * 2); return d + " L" + (x0 + 6) + " 20 V2Z"; };
+  const zzR = () => { let d = "M94 2"; for (let q = 0; q <= 9; q++) d += " L" + (q % 2 ? 94 : 100) + " " + (2 + q * 2); return d + " L94 20Z"; };
+  return '<svg class="s lh' + (/lecherita/i.test(ULT_ESP) ? " nv" : "") + '" viewBox="0 0 100 22" style="--r:' + (i % 2 ? 4 : -5) + 'deg">' +
+    '<rect x="4" y="2" width="92" height="18" rx="2" fill="#fff"/>' +
+    '<path d="M4 2 H34 Q26 11 34 20 H4Z" fill="#1d3f8f"/><path d="M70 2 H96 V20 H66 Q74 11 70 2Z" fill="#1d3f8f"/>' +
+    '<path d="M34 2 Q26 11 34 20" stroke="#cfe0ff" stroke-width="1.2" fill="none"/>' +
+    '<text x="50" y="11" text-anchor="middle" font-size="7.4" font-style="italic" font-weight="900" fill="#1d3f8f" font-family="Georgia,serif">Lecherita</text>' +
+    '<text x="50" y="17.6" text-anchor="middle" font-size="4.6" font-weight="800" fill="#1d3f8f" font-family="system-ui,sans-serif">25 g · 1 porción</text>' +
+    '<rect x="74" y="6" width="12" height="10" rx="1.5" fill="#e8508f"/>' +
+    '<path d="' + zz(0) + '" fill="#163377"/><path d="' + zzR() + '" fill="#163377"/>' +
+    '<rect x="4" y="3.2" width="92" height="2" rx="1" fill="rgba(255,255,255,.35)"/></svg>';
+}
 function sobre(x, i) {
-  const c = SOBRE[x] || ["#ddd", "#bbb"], lech = /lecherita/i.test(x), k = "sb" + i;
+  if (/lecherita/i.test(x)) return barraLech(i);
+  const c = SOBRE[x] || ["#ddd", "#bbb"], lech = false, k = "sb" + i;
   let polvo = "";
   if (!lech) { const r = rnd(hashS(x)); for (let q = 0; q < 34; q++) polvo += '<circle cx="' + (6 + r() * 28).toFixed(1) + '" cy="' + (26 + r() * 20).toFixed(1) + '" r="' + (0.5 + r() * 0.9).toFixed(1) + '" fill="' + c[1] + '"/>'; }
   const zig = y => { let d = "M2 " + y; for (let q = 0; q < 9; q++) d += " L" + (4 + q * 4) + " " + (y + (q % 2 ? 0 : 2.2)); return d + " L38 " + y; };
