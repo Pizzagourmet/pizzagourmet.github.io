@@ -1,0 +1,6 @@
+junior-3 https://s15-kling.klingai.com/klingai-stream-sgp/kling/agent/95e710f921dc1c506c0d2965f3f8d605_c2pa_a5ff790ac6dd3ad975639607.png?x-kcdn-pid=112372
+junior-4 https://s15-kling.klingai.com/klingai-stream-sgp/kling/agent/6a7532f90d59f0871155159b303f396e_c2pa_8c6ae3971aaa0a663617863f.png?x-kcdn-pid=112372
+junior-5 https://s15-kling.klingai.com/klingai-stream-sgp/kling/agent/9bad90723d865960b9e5d0b7dea57daa_c2pa_44cf8da12b760948f1a3ce68.png?x-kcdn-pid=112372
+junior-6 https://s15-kling.klingai.com/klingai-stream-sgp/kling/agent/389dc48f0d5e59f5f920b29ea8bd3936_c2pa_df596ffcd6c48ab4d72806f5.jpeg?x-kcdn-pid=112372
+junior-7 https://s16-kling.klingai.com/klingai-stream-sgp/kling/agent/a197e17c6ecc314fc5d007a814cb4aca_c2pa_4a3983162d7ce5214a0e6a2d.png?x-kcdn-pid=112372
+junior-full https://s15-kling.klingai.com/klingai-stream-sgp/kling/agent/8096e124e8d5fc43dd269769bd6089e0_c2pa_acf978304af7551385e17111.jpeg?x-kcdn-pid=112372
