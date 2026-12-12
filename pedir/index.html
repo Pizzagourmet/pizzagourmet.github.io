@@ -341,7 +341,11 @@ function pizzaSVG(s, est) {
   let h = '<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="' + R + '" fill="' + (extra ? "#d38f43" : "#e0aa63") + '"/>' +
     (extra ? '<circle cx="110" cy="110" r="' + (R - grosor / 2) + '" fill="none" stroke="' + relleno + '" stroke-width="7" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="110" cy="110" r="' + (R - 1) + '" fill="none" stroke="#b9772f" stroke-width="2"/>' : bd !== "Sin borde" ? '<circle cx="110" cy="110" r="' + (R - 7) + '" fill="none" stroke="#f0c37a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>' : "") +
     '<circle cx="110" cy="110" r="' + (cheese + 3) + '" fill="#b8321f"/><circle cx="110" cy="110" r="' + (cheese) + '" fill="#d2452a"/>';   /* 12 dic 2026 (Aníbal): la base ya sale con la pasta de tomate roja en toda la pizza */
-  const rq = rnd(7); for (let i = 0; i < 26; i++) { const an = rq() * 6.283, d = Math.sqrt(rq()) * (cheese - 8); h += '<circle cx="' + (C + Math.cos(an) * d).toFixed(1) + '" cy="' + (C + Math.sin(an) * d).toFixed(1) + '" r="' + (3 + rq() * 7).toFixed(1) + '" fill="' + (i % 2 ? "#e0573a" : "#a92c1a") + '" opacity=".55"/>'; }
+  /* remolino de la pasta, como pasada con cucharón (12 dic 2026, Aníbal) */
+  { const vueltas = 5.5, R0 = cheese - 3; let d1 = "", d2 = "";
+    for (let t = 0; t <= vueltas * 6.283; t += 0.12) { const r = R0 * t / (vueltas * 6.283), x = C + Math.cos(t) * r, y = C + Math.sin(t) * r, r2 = Math.max(0, r - 5), x2 = C + Math.cos(t) * r2, y2 = C + Math.sin(t) * r2;
+      d1 += (d1 ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); d2 += (d2 ? "L" : "M") + x2.toFixed(1) + " " + y2.toFixed(1); }
+    h += '<path d="' + d1 + '" fill="none" stroke="#a52a17" stroke-width="3.2" stroke-linecap="round" opacity=".55"/><path d="' + d2 + '" fill="none" stroke="#e8674a" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>'; }
   const mitades = s.mitad ? [0, 1] : [0];
   for (const k of mitades) {
     const m = s.m[k], lista = [...Object.entries(m.ing).flatMap(([x, q]) => Array(q).fill(x)), ...m.gratis];
