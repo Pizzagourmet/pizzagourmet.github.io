@@ -306,12 +306,54 @@ function vista() {
   const piz = MENU.filter(c => c.items.some(p => p.t && !p.combo));
   const combos = MENU.flatMap(c => c.items).filter(p => p.combo);
   const otras = MENU.filter(c => !c.items.some(p => p.t));
-  return [{ cat: "🍕 Arma tu pizza", arma: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
+  return [{ cat: "🍕 Arma tu pizza", arma: true, items: [] }, { cat: "⭐ Sugerencias", sug: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
 }
 function tarjetasTam() {
   return '<button class="armar" onclick="abrirArmador()"><b>🍕 Crea la pizza de tus sueños</b><span>Escoge tamaño, borde e ingredientes y mírala armarse en vivo</span></button><div class="tamgrid">' +
     ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[ps.length - 1]) || fotoDe(ps[0]);
       return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><b>' + TAMN[t] + "</b><small>" + TAM[t].cm + " cm · desde " + plata(ps[0].pr) + "</small></button>"; }).join("") + "</div>";
+}
+/* 12 dic 2026 (Aníbal): sugerencias de la carta (las mismas que conoce Pizzerito); se abren en el armador ya llenas y el cliente las puede cambiar */
+const SUG = [
+  ["Hawaiana","mini",3,["Jamón","Piña 🍍"],[]],
+  ["Gourmet Picante","mini",4,["Carne molida","Boloñesa 🥩","Peperoni"],["Pimentón","Jalapeño 🌶"]],
+  ["Hawaiana y Pollo","mini",5,["Jamón","Piña 🍍","Pollo 🐥","Pollo BBQ 🐥"],[]],
+  ["Campestre","junior",4,["Pollo 🐥","Jamón","Maíz tierno 🌽"],[]],
+  ["Campesina","junior",5,["Salami","Pollo 🐥","Jamón","Chorizo"],[]],
+  ["4 Estaciones","junior",6,["Piña 🍍","Jamón","Tocineta ahumada 🥓","Maíz tierno 🌽","Champiñones 🍄"],["Jalapeño 🌶"]],
+  ["Caprichosa","junior",7,["Pernil de cerdo 🐖","Piña 🍍","Chorizo","Maíz tierno 🌽","Peperoni","Pollo BBQ 🐥"],[]],
+  ["Canadiense","estandar",3,["Jamón","Peperoni"],[]],
+  ["Carnívora de 4","estandar",4,["Pernil de cerdo 🐖","Tocineta ahumada 🥓","Ropa vieja 🥩"],[]],
+  ["New York","estandar",5,["Carne molida","Chorizo","Jamón","Peperoni"],["Pimentón"]],
+  ["Española","estandar",6,["Salchicha 🌭","Chorizo","Jamón","Salami","Pollo 🐥"],["Tomate 🍅"]],
+  ["Mix","estandar",7,["Ropa vieja 🥩","Chicharrón 🐷","Tocineta ahumada 🥓","Jamón","Maíz tierno 🌽","Salchicha 🌭"],["Madurito 🍌"]],
+  ["Libanesa","mediana",3,["Pernil de cerdo 🐖","Champiñones 🍄"],["Tomate 🍅","Pico de gallo 🥗"]],
+  ["Criolla","mediana",4,["Carne molida","Maíz tierno 🌽","Chicharrón 🐷"],[]],
+  ["Texana","mediana",5,["Carne molida","Maíz tierno 🌽","Tocineta ahumada 🥓","Salami"],[]],
+  ["Colombiana","mediana",6,["Piña 🍍","Pollo 🐥","Tocineta ahumada 🥓","Jamón","Salami"],["Madurito 🍌"]],
+  ["Italiana","mediana",7,["Salami","Peperoni","Jamón","Tocineta ahumada 🥓","Salchicha 🌭","Chorizo"],[]],
+  ["Tropical","grande",3,["Piña 🍍","Tocineta caramelizada 🥓"],["Madurito 🍌"]],
+  ["Caribeña","grande",4,["Chorizo","Piña 🍍","Pollo 🐥"],[]],
+  ["Serrana","grande",5,["Salami","Pernil de cerdo 🐖","Champiñones 🍄","Carne molida"],[]],
+  ["Rústica","grande",6,["Pollo 🐥","Ropa vieja 🥩","Maíz tierno 🌽","Jamón","Salami"],[]],
+  ["Suprema","grande",7,["Piña 🍍","Pernil de cerdo 🐖","Pollo BBQ 🐥","Tocineta ahumada 🥓","Champiñones 🍄","Jamón"],["Pimentón"]],
+  ["Gourmet","familiar",3,["Carne molida","Maíz tierno 🌽"],[]],
+  ["Jardinera","familiar",4,["Pollo 🐥","Tocineta ahumada 🥓","Maíz tierno 🌽"],[]],
+  ["Americana","familiar",5,["Salami","Jamón","Piña 🍍","Pernil de cerdo 🐖"],[]],
+  ["Carnívora de 6","familiar",6,["Carne molida","Pollo 🐥","Jamón","Chorizo","Salami"],[]],
+  ["Especial","familiar",7,["Champiñones 🍄","Boloñesa 🥩","Ropa vieja 🥩","Maíz tierno 🌽","Salchicha 🌭","Jamón"],[]]
+];
+function listaSug() {
+  return '<div class="nota" style="margin:2px 0 10px">Las pizzas de nuestra carta. Tócala y te sale armada: la puedes pedir en <b>cualquier tamaño</b> y cambiarle lo que quieras.</div>' +
+    SUG.map((g, i) => { const p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return ""; const f = fotoDe(p);
+      return '<button class="prod" onclick="abrirSug(' + i + ')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><div class="tx"><div class="nm">' + esc(g[0]) + '</div><div class="ds">🧀 Queso · ' + esc(g[3].map(limpio).join(" · ")) + (g[4].length ? " · gratis: " + esc(g[4].map(limpio).join(", ")) : "") + '</div><div class="pr">' + TAMN[g[1]] + " " + g[2] + " ing. · " + plata(p.pr) + "</div></div></button>"; }).join("");
+}
+function abrirSug(i) {
+  const g = SUG[i], p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return;
+  abrirProd(p.id); YA_LISTA = false;
+  S.m[0].ing = {}; for (const x of g[3]) if (INGR.includes(x)) S.m[0].ing[x] = (S.m[0].ing[x] || 0) + 1;
+  S.m[0].gratis = TAM[g[1]].sinCosto ? g[4].filter(x => GRATIS.includes(x)).slice(0, 2) : [];
+  S.sug = g[0]; $("pNom").textContent = g[0] + " · " + P.nom; pintarProd();
 }
 function abrirArmador(t) { const ps = pizzasDe(t || "junior"); if (!ps.length) return; abrirProd(ps[0].id); }
 function pintarMenu() {
@@ -319,7 +361,7 @@ function pintarMenu() {
   $("chips").innerHTML = V.map((c, i) => '<button class="chip' + (i === CAT ? " on" : "") + '" onclick="CAT=' + i + ';pintarMenu();window.scrollTo({top:0})">' + esc(c.cat) + "</button>").join("");
   setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
-  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); }
@@ -554,7 +596,7 @@ function cambiarTam(t, n) {
   for (const m of S.m) { if (need) while (cuenta(m.ing) > need) { const ks = Object.keys(m.ing), u = ks[ks.length - 1]; if (m.ing[u] > 1) m.ing[u]--; else delete m.ing[u]; } if (!T.sinCosto) m.gratis = []; }
   if (!T.porc.includes(S.porc)) S.porc = T.porc[0];
   if (S.borde && S.borde !== "Sin borde" && S.borde !== "Con borde" && !T.borde) S.borde = "Con borde";
-  $("pNom").textContent = P.nom; pintarProd();
+  $("pNom").textContent = (S.sug ? S.sug + " · " : "") + P.nom; pintarProd();
 }
 function crecer() {
   const sv = document.querySelector(".pz svg"); if (!sv || !P || !P.t) return;
@@ -564,7 +606,7 @@ function crecer() {
   if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; }));
 }
 function tIng(k, x) {
-  marcarOrigen(); ING_BAK = null; ULTIMO = k + "|" + x;
+  marcarOrigen(); ING_BAK = null; if (S.sug) { delete S.sug; $("pNom").textContent = P.nom; } ULTIMO = k + "|" + x;
   const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
   if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
@@ -592,6 +634,7 @@ function detalle(p, s) {
   if (!p.t) return s.sabor ? "Sabor: " + s.sabor : "";
   const lin = m => ["Queso mozzarella 🧀", ...Object.entries(m.ing).map(([x, q]) => x + (q > 1 ? " x" + q : ""))].join(", ") + (m.gratis.length ? " · Sin costo: " + m.gratis.join(", ") : "");
   const a = s.mitad ? ["Mitad 1: " + lin(s.m[0]), "Mitad 2: " + lin(s.m[1])] : [lin(s.m[0])];
+  if (s.sug) a.unshift("⭐ " + s.sug);
   a.push(s.borde + " · " + s.porc); if (s.esp.length) a.push("Especias: " + s.esp.join(", "));
   return a.join("\n");
 }
