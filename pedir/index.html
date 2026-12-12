@@ -275,7 +275,7 @@ let P = null, S = null, Q = 1, editando = -1;
 function nuevoEstado(p) {
   if (!p.t) return { sabor: null };
   const T = TAM[p.t];
-  return { mitad: false, m: [{ ing: {}, gratis: [] }, { ing: {}, gratis: [] }], borde: "Sin borde", porc: T.porc[0], esp: [] };
+  return { mitad: false, m: [{ ing: {}, gratis: [] }, { ing: {}, gratis: [] }], borde: "Con borde", porc: T.porc[0], esp: [] };
 }
 function abrirProd(id, idx) {
   P = prodPorId(id); editando = idx == null ? -1 : idx;
