@@ -142,6 +142,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #sedes .est{font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}#sedes .est i{width:8px;height:8px;border-radius:50%;display:inline-block}
 #sedes .sbtn{flex:none;background:#ffcc00;color:#111;border-radius:12px;padding:10px 12px;font-weight:900;font-size:14px}
 #sedes .spie{text-align:center;color:#888;font-size:12px;padding:4px 16px 24px}
+.otros{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}.otros small{color:#777;font-weight:700;font-size:11.5px}
+.otros span{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;background:#fff;cursor:pointer}.otros span b{font-weight:900}
 .subt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.subt::-webkit-scrollbar{display:none}
 .subt button{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px}
 .subt button.on{background:#ffcc00;border-color:#ffcc00;color:#111}
@@ -371,13 +373,15 @@ function listaSug() {
   return '<div class="nota" style="margin:2px 0 10px">Tócala y te sale armada: la puedes pedir en <b>cualquier tamaño</b> y cambiarle lo que quieras.</div><div class="subt">' +
     ts.map(t => '<button class="' + (t === SUG_T ? "on" : "") + '" onclick="SUG_T=\'' + t + '\';pintarMenu()">' + TAMN[t] + "</button>").join("") + "</div>" +
     SUG.map((g, i) => { if (g[1] !== SUG_T) return ""; const p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return ""; const f = fotoDe(p);
-      return '<button class="prod" onclick="abrirSug(' + i + ')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><div class="tx"><div class="nm">' + esc(g[0]) + '</div><div class="ds">🧀 Queso · ' + esc(g[3].map(limpio).join(" · ")) + (g[4].length ? " · gratis: " + esc(g[4].map(limpio).join(", ")) : "") + '</div><div class="pr">' + TAMN[g[1]] + " " + g[2] + " ing. · " + plata(p.pr) + "</div></div></button>"; }).join("");
+      const otros = ORD_T.filter(t => t !== g[1]).map(t => [t, pizzasDe(t).find(x => x.n === g[2])]).filter(x => x[1]);
+      return '<div class="prod" role="button" onclick="abrirSug(' + i + ')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><div class="tx"><div class="nm">' + esc(g[0]) + '</div><div class="ds">🧀 Queso · ' + esc(g[3].map(limpio).join(" · ")) + (g[4].length ? " · gratis: " + esc(g[4].map(limpio).join(", ")) : "") + '</div><div class="pr">' + TAMN[g[1]] + " " + g[2] + " ing. · " + plata(p.pr) + "</div>" +
+        (otros.length ? '<div class="otros"><small>También en:</small>' + otros.map(([t, q]) => '<span onclick="event.stopPropagation();abrirSug(' + i + ",\'" + t + "\')\">" + TAMN[t] + " <b>" + plata(q.pr) + "</b></span>").join("") + "</div>" : "") + "</div></div>"; }).join("");
 }
-function abrirSug(i) {
-  const g = SUG[i], p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return;
+function abrirSug(i, t) {
+  const g = SUG[i], p = pizzasDe(t || g[1]).find(x => x.n === g[2]); if (!p) return;
   abrirProd(p.id); YA_LISTA = false;
   S.m[0].ing = {}; for (const x of g[3]) if (INGR.includes(x)) S.m[0].ing[x] = (S.m[0].ing[x] || 0) + 1;
-  S.m[0].gratis = TAM[g[1]].sinCosto ? g[4].filter(x => GRATIS.includes(x)).slice(0, 2) : [];
+  S.m[0].gratis = TAM[p.t].sinCosto ? g[4].filter(x => GRATIS.includes(x)).slice(0, 2) : [];
   S.sug = g[0]; $("pNom").textContent = g[0] + " · " + P.nom; pintarProd();
 }
 const SEDE_INFO = { uraba: ["Nuestro Urabá", "junior-full"], ortiz: ["Ortíz", "familiar-5"], monteria: ["Nuestro Montería", "grande-6"], turbo: ["Turbo", "mediana-7"] };
