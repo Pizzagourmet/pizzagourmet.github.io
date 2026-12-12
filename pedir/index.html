@@ -125,6 +125,12 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 @keyframes tkn{from{background:#ffe27a}to{background:transparent}}
 .numgr{font:900 46px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0;animation:caer .5s ease-out both}
 .pasos{display:flex;gap:4px;margin:10px 0 14px}.pasos span{flex:1;font-size:11.5px;font-weight:800;padding:7px 0 0;border-top:4px solid #ddd;color:#999}.pasos span.on{border-color:#111;color:#111}
+.armar{display:block;width:100%;text-align:left;background:#111;color:#fff;border:0;border-radius:16px;padding:16px;margin:6px 0 12px}
+.armar b{display:block;font-size:19px}.armar span{display:block;opacity:.75;font-size:13px;margin-top:3px}
+.tamgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tamc{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:8px;text-align:left}
+.tamc .ph{width:100%;aspect-ratio:1;border-radius:10px;background:#eee center/cover}
+.tamc b{display:block;font-size:15px;margin-top:6px}.tamc small{color:#666;font-size:12px;font-weight:700}
 .op .ic{width:28px;height:28px;object-fit:contain;flex:none}
 .pz .nuevo{animation:caer .35s ease-out both}
 .pz .cae{animation:llueve 1.5s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}
@@ -292,12 +298,27 @@ const FOTOS = { "micro|3": "micro-3", "mini|3": "mini-3", "mini|4": "mini-4", "m
 const BASE_FOTOS = location.hostname.endsWith("pizzagourmet.com.co") ? "/fotos/" : "/pedir/fotos/";
 function fotoDe(p) { const k = p.t ? p.t + "|" + (p.n >= 99 ? 99 : p.n) : ""; return FOTOS[k] ? BASE_FOTOS + FOTOS[k] + ".jpg" : (p.img ? IMG + p.img : ""); }
 /* 12 dic 2026 (Aníbal): se muestra solo el tamaño escogido (arranca en Junior) */
-let CAT = Math.max(0, MENU.findIndex(c => /junior/i.test(c.cat)));
+/* 12 dic 2026 (Aníbal): al entrar sale de una el armador de pizza; los tamaños quedan como botones adentro.
+   Afuera: "Arma tu pizza" (una tarjeta por tamaño), Combos y lo demás (bebidas, etc.) */
+let CAT = 0;
+function vista() {
+  const piz = MENU.filter(c => c.items.some(p => p.t && !p.combo));
+  const combos = MENU.flatMap(c => c.items).filter(p => p.combo);
+  const otras = MENU.filter(c => !c.items.some(p => p.t));
+  return [{ cat: "🍕 Arma tu pizza", arma: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
+}
+function tarjetasTam() {
+  return '<button class="armar" onclick="abrirArmador()"><b>🍕 Arma tu pizza</b><span>Escoge tamaño, borde e ingredientes y mírala armarse en vivo</span></button><div class="tamgrid">' +
+    ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[ps.length - 1]) || fotoDe(ps[0]);
+      return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><b>' + TAMN[t] + "</b><small>" + TAM[t].cm + " cm · desde " + plata(ps[0].pr) + "</small></button>"; }).join("") + "</div>";
+}
+function abrirArmador(t) { const ps = pizzasDe(t || "junior"); if (!ps.length) return; abrirProd(ps[0].id); }
 function pintarMenu() {
-  $("chips").innerHTML = MENU.map((c, i) => '<button class="chip' + (i === CAT ? " on" : "") + '" onclick="CAT=' + i + ';pintarMenu();window.scrollTo({top:0})">' + esc(c.cat) + "</button>").join("");
+  const V = vista(); if (CAT >= V.length) CAT = 0;
+  $("chips").innerHTML = V.map((c, i) => '<button class="chip' + (i === CAT ? " on" : "") + '" onclick="CAT=' + i + ';pintarMenu();window.scrollTo({top:0})">' + esc(c.cat) + "</button>").join("");
   setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
-  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + MENU.map((c, i) => i !== CAT ? "" : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); }
@@ -684,6 +705,7 @@ function cerrar(id) { $(id).classList.remove("on"); }
 
 $("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
+if (!/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
 </script>
 </body>
 </html>
