@@ -309,9 +309,9 @@ function pizzaSVG(s, est) {
   /* 11 dic 2026 (Aníbal): al completar el último ingrediente, cae una lluvia de queso que se queda en la pizza */
   if (est || PZLISTA) {
     const rl = rnd(99);
-    for (let i = 0; i < 64; i++) {
-      const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 8), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 8 + rl() * 8;
-      h += '<g' + (LLUVIA && !est ? ' class="cae" style="animation-delay:' + (rl() * 0.6).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
+    for (let i = 0; i < 230; i++) {
+      const a = rl() * 6.283, d = Math.sqrt(rl()) * (cheese - 2), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, w = 9 + rl() * 10;
+      h += '<g' + (LLUVIA && !est ? ' class="cae" style="animation-delay:' + (rl() * 1.1).toFixed(2) + 's"' : "") + '><g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rl() * 180) + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-1.8" width="' + w.toFixed(1) + '" height="3.6" rx="1.8" fill="' + (i % 3 ? "#fff6d6" : "#ffe9a3") + '" stroke="#e2bd5c" stroke-width=".7"/></g></g>';
     }
   }
   if (s.mitad) h += '<line x1="110" y1="' + (110 - cheese) + '" x2="110" y2="' + (110 + cheese) + '" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".9"/>';
