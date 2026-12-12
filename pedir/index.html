@@ -258,7 +258,7 @@ function pintarEstado() {
   $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner">🌙 <b>Estamos cerrados en este momento.</b> Puedes armar tu pedido y dejarlo <b>programado</b> para cuando abramos.<div class="nota">' + esc(SEDE.horarioTxt) + '</div></div>';
 }
 /* fotos propias del menú (Kling, 12 dic 2026); si no hay, la de OlaClick */
-const FOTOS = { "junior|3": "junior-3", "junior|4": "junior-4", "junior|5": "junior-5", "junior|6": "junior-6", "junior|7": "junior-7", "junior|99": "junior-full" };
+const FOTOS = { "micro|3": "micro-3", "mini|3": "mini-3", "mini|4": "mini-4", "mini|5": "mini-5", "junior|3": "junior-3", "junior|4": "junior-4", "junior|5": "junior-5", "junior|6": "junior-6", "junior|7": "junior-7", "junior|99": "junior-full", "estandar|3": "estandar-3", "estandar|4": "estandar-4", "estandar|5": "estandar-5", "estandar|6": "estandar-6", "estandar|7": "estandar-7", "estandar|99": "estandar-full", "mediana|3": "mediana-3", "mediana|4": "mediana-4", "mediana|5": "mediana-5", "mediana|6": "mediana-6", "mediana|7": "mediana-7", "mediana|99": "mediana-full", "grande|3": "grande-3", "grande|4": "grande-4", "grande|5": "grande-5", "grande|6": "grande-6", "grande|7": "grande-7", "grande|99": "grande-full", "familiar|3": "familiar-3", "familiar|4": "familiar-4", "familiar|5": "familiar-5", "familiar|6": "familiar-6", "familiar|7": "familiar-7", "familiar|99": "familiar-full" };
 const BASE_FOTOS = location.hostname.endsWith("pizzagourmet.com.co") ? "/fotos/" : "/pedir/fotos/";
 function fotoDe(p) { const k = p.t ? p.t + "|" + (p.n >= 99 ? 99 : p.n) : ""; return FOTOS[k] ? BASE_FOTOS + FOTOS[k] + ".jpg" : (p.img ? IMG + p.img : ""); }
 /* 12 dic 2026 (Aníbal): se muestra solo el tamaño escogido (arranca en Junior) */
