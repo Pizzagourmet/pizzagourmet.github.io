@@ -305,7 +305,7 @@ const limpio = x => x.replace(/[^\wáéíóúñ ]/gi, "").trim();
 function pieza(nom, x, y, r) {
   const a = Math.round(r() * 360), t = "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + a + ")";
   const g = c => '<g transform="' + t + '">' + c + "</g>", n = limpio(nom).toLowerCase();
-  if (n.startsWith("peperoni")) return g('<circle r="9" fill="#b3261e"/><circle cx="-3" cy="-2" r="1.6" fill="#7a140f"/><circle cx="3" cy="3" r="1.3" fill="#7a140f"/>');
+  if (n.startsWith("peperoni")) return g('<circle r="9" fill="#8e1a12" stroke="#5c0d08" stroke-width="1.6"/><circle cx="-3" cy="-2" r="1.8" fill="#c9503a"/><circle cx="3" cy="3" r="1.4" fill="#c9503a"/>');
   if (n.startsWith("salami")) return g('<circle r="10" fill="#8e1b2b"/><circle cx="-4" cy="2" r="1.4" fill="#f3d6d6"/><circle cx="3" cy="-4" r="1.2" fill="#f3d6d6"/><circle cx="2" cy="4" r="1" fill="#f3d6d6"/>');
   if (n.startsWith("jamón")) return g('<rect x="-9" y="-7" width="18" height="14" rx="3" fill="#f4a7b2"/><rect x="-9" y="-7" width="18" height="14" rx="3" fill="none" stroke="#e07f8f" stroke-width="1.5"/>');
   if (n.startsWith("chorizo")) return g('<circle r="8" fill="#a8421f"/><circle r="5" fill="#c4562a"/>');
@@ -340,8 +340,8 @@ function pizzaSVG(s, est) {
   const relleno = /arequipe/i.test(bd) ? "#b5651d" : /bocadillo/i.test(bd) ? "#a3203a" : "#fff3c4";
   let h = '<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="' + R + '" fill="' + (extra ? "#d38f43" : "#e0aa63") + '"/>' +
     (extra ? '<circle cx="110" cy="110" r="' + (R - grosor / 2) + '" fill="none" stroke="' + relleno + '" stroke-width="7" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="110" cy="110" r="' + (R - 1) + '" fill="none" stroke="#b9772f" stroke-width="2"/>' : bd !== "Sin borde" ? '<circle cx="110" cy="110" r="' + (R - 7) + '" fill="none" stroke="#f0c37a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>' : "") +
-    '<circle cx="110" cy="110" r="' + (cheese + 2) + '" fill="#c8412b"/><circle cx="110" cy="110" r="' + (cheese - 2) + '" fill="#f6d37a"/>';
-  const rq = rnd(7); for (let i = 0; i < 14; i++) { const a = rq() * 6.283, d = Math.sqrt(rq()) * (cheese - 12); h += '<circle cx="' + (C + Math.cos(a) * d).toFixed(1) + '" cy="' + (C + Math.sin(a) * d).toFixed(1) + '" r="' + (5 + rq() * 7).toFixed(1) + '" fill="#fbe3a0" opacity=".8"/>'; }
+    '<circle cx="110" cy="110" r="' + (cheese + 3) + '" fill="#b8321f"/><circle cx="110" cy="110" r="' + (cheese) + '" fill="#d2452a"/>';   /* 12 dic 2026 (Aníbal): la base ya sale con la pasta de tomate roja en toda la pizza */
+  const rq = rnd(7); for (let i = 0; i < 26; i++) { const an = rq() * 6.283, d = Math.sqrt(rq()) * (cheese - 8); h += '<circle cx="' + (C + Math.cos(an) * d).toFixed(1) + '" cy="' + (C + Math.sin(an) * d).toFixed(1) + '" r="' + (3 + rq() * 7).toFixed(1) + '" fill="' + (i % 2 ? "#e0573a" : "#a92c1a") + '" opacity=".55"/>'; }
   const mitades = s.mitad ? [0, 1] : [0];
   for (const k of mitades) {
     const m = s.m[k], lista = [...Object.entries(m.ing).flatMap(([x, q]) => Array(q).fill(x)), ...m.gratis];
