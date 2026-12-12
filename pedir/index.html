@@ -96,16 +96,26 @@ textarea{min-height:64px;resize:vertical}
 footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 
 .pz{position:sticky;top:0;position:-webkit-sticky;z-index:2;background:radial-gradient(circle at 50% 45%,#2a2a2a 0,#141414 60%,#0b0b0b 100%);display:flex;justify-content:center;padding:10px 0 12px;margin:0 -16px;border-bottom:1px solid #000}
-.pz svg{width:200px;height:200px;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.pz{flex-direction:column;align-items:center}
+.pz svg{width:200px;height:200px;display:block;overflow:visible;transition:width .55s cubic-bezier(.3,1.4,.5,1),height .55s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
 .pz svg.horneada{filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) saturate(1.12) sepia(.08)}
 .pz .horno{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,rgba(255,170,40,.0) 28%,rgba(255,120,20,.55) 46%,rgba(255,60,0,.35) 60%,rgba(0,0,0,0) 75%);opacity:0;animation:horno 1.6s ease-in-out 2.7s both;mix-blend-mode:screen}
 @keyframes horno{0%{opacity:0}35%{opacity:1}70%{opacity:.85}100%{opacity:0}}
-.pz .tk{position:absolute;right:8px;top:10px;width:104px;background:#fffdf6;color:#222;border-radius:6px;padding:6px 7px 8px;font:700 9px/1.25 ui-monospace,Menlo,monospace;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(2deg)}
+.pz .tk{position:absolute;right:8px;top:96px;width:104px;background:#fffdf6;color:#222;border-radius:6px;padding:6px 7px 8px;font:700 9px/1.25 ui-monospace,Menlo,monospace;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(2deg)}
 .pz .tk b{display:block;text-align:center;font-size:10.5px;border-bottom:1px dashed #bbb;padding-bottom:3px;margin-bottom:3px}
 .pz .tk div{display:flex;justify-content:space-between;gap:3px;white-space:nowrap;overflow:hidden}
 .pz .tk div.nv{animation:tkn .5s ease-out}
 .pz .tk .tt{border-top:1px dashed #bbb;margin-top:3px;padding-top:3px;font-size:11px}
-@media(max-width:400px){.pz svg{width:172px;height:172px}.pz .tk{width:76px;right:6px;font-size:8.3px}.pz .tk b{font-size:9px}}
+@media(max-width:400px){.pz .tk{width:76px;right:6px;font-size:8.3px}.pz .tk b{font-size:9px}}
+.pz .tams{display:flex;gap:5px;overflow-x:auto;width:100%;padding:0 10px 8px;box-sizing:border-box;scrollbar-width:none}
+.pz .tams::-webkit-scrollbar{display:none}
+.pz .tams button{flex:none;border:1px solid #444;background:#1d1d1d;color:#ddd;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800}
+.pz .tams button.on{background:#ffcc00;color:#111;border-color:#ffcc00}
+.pz .tams button small{display:block;font-size:9.5px;font-weight:700;opacity:.75}
+.pz .ns{display:flex;gap:4px;justify-content:center;padding:0 0 8px}
+.pz .ns button{border:1px solid #444;background:transparent;color:#ccc;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800}
+.pz .ns button.on{background:#fff;color:#111}
+.pz .esc{display:flex;align-items:center;justify-content:center;width:100%;height:222px;padding-right:88px;box-sizing:border-box}
 @keyframes tkn{from{background:#ffe27a}to{background:transparent}}
 .numgr{font:900 46px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0;animation:caer .5s ease-out both}
 .pasos{display:flex;gap:4px;margin:10px 0 14px}.pasos span{flex:1;font-size:11.5px;font-weight:800;padding:7px 0 0;border-top:4px solid #ddd;color:#999}.pasos span.on{border-color:#111;color:#111}
@@ -300,7 +310,7 @@ function nuevoEstado(p) {
   return { mitad: false, m: [{ ing: {}, gratis: [] }, { ing: {}, gratis: [] }], borde: "Con borde", porc: T.porc[0], esp: [] };
 }
 function abrirProd(id, idx) {
-  P = prodPorId(id); editando = idx == null ? -1 : idx;
+  P = prodPorId(id); editando = idx == null ? -1 : idx; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null;
   S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
   Q = editando >= 0 ? carrito[editando].q : 1;
   $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
@@ -451,7 +461,7 @@ function pizzaSVG(s, est, prod) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + pizzaSVG(S) + (LLUVIA ? '<div class="horno"></div><span class="listo">🔥 ¡Salió del horno!</span>' : "") + ticketHtml() + "</div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc">' + pizzaSVG(S) + "</div>" + (LLUVIA ? '<div class="horno"></div><span class="listo">🔥 ¡Salió del horno!</span>' : "") + ticketHtml() + "</div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
@@ -463,7 +473,7 @@ function pintarProd() {
     else h += '<div class="mitad"><b>Mitad 1</b>' + bloqueIng(0, "Ingredientes de la mitad 1") + '</div><div class="mitad"><b>Mitad 2</b>' + bloqueIng(1, "Ingredientes de la mitad 2") + "</div>";
     h += '<div class="grp"><div class="gt"><b>🧂 Especias</b><span class="tag">opcional</span></div><div class="ops">' + ESPECIAS.map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div></div>";
   }
-  $("pBody").innerHTML = h; ULTIMO = ""; volar();
+  $("pBody").innerHTML = h; ULTIMO = ""; volar(); crecer();
   const err = falta(); $("pQ").textContent = Q;
   $("pAdd").disabled = !!err;
   $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q);
@@ -489,8 +499,38 @@ function ticketHtml() {
   const ult = lin.length > 1 ? lin[lin.length - 1][0] : "", nv = ult !== TK_ULT; TK_ULT = ult;
   return '<div class="tk"><b>PIZZA GOURMET</b>' + lin.slice(-7).map((l, i, a) => '<div' + (nv && i === a.length - 1 ? ' class="nv"' : "") + "><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + '<div class="tt"><span>TOTAL</span><span>' + plata(precioUnit(P, S)) + "</span></div></div>";
 }
+/* 12 dic 2026 (Aníbal): un solo armador; con los botones de arriba se cambia de tamaño y la pizza crece o se achica */
+const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "familiar"];
+let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
+function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
+function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round((118 + (cm - 12) / 38 * 100) * (innerWidth < 400 ? .86 : 1)); }
+function selTam() {
+  if (editando >= 0) return "";
+  const ts = ORD_T.filter(t => pizzasDe(t).length);
+  return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + "</div>" +
+    '<div class="ns">' + pizzasDe(P.t).map(p => '<button class="' + (p.id === P.id ? "on" : "") + '" onclick="cambiarTam(\'' + P.t + "\'," + p.n + ')">' + (p.n >= 99 ? "Full" : p.n + " ing.") + "</button>").join("") + "</div>";
+}
+function cambiarTam(t, n) {
+  const ps = pizzasDe(t); if (!ps.length) return;
+  if (n) N_QUIERO = n; if (!N_QUIERO) N_QUIERO = P.n;
+  if (!ING_BAK) ING_BAK = JSON.parse(JSON.stringify(S.m.map(m => m.ing)));
+  const quiero = N_QUIERO;
+  const np = ps.find(p => p.n === quiero) || ps.filter(p => p.n <= quiero).pop() || ps[0];
+  P = np; const T = TAM[t], need = necesarios();
+  S.m.forEach((m, k) => { if (ING_BAK[k]) m.ing = JSON.parse(JSON.stringify(ING_BAK[k])); });
+  for (const m of S.m) { if (need) while (cuenta(m.ing) > need) { const ks = Object.keys(m.ing), u = ks[ks.length - 1]; if (m.ing[u] > 1) m.ing[u]--; else delete m.ing[u]; } if (!T.sinCosto) m.gratis = []; }
+  if (!T.porc.includes(S.porc)) S.porc = T.porc[0];
+  if (S.borde && S.borde !== "Sin borde" && S.borde !== "Con borde" && !T.borde) S.borde = "Con borde";
+  $("pNom").textContent = P.nom; pintarProd();
+}
+function crecer() {
+  const sv = document.querySelector(".pz svg"); if (!sv || !P || !P.t) return;
+  const to = pxTam(P.t), from = PZ_PX || to; PZ_PX = to;
+  sv.style.width = sv.style.height = from + "px";
+  if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; }));
+}
 function tIng(k, x) {
-  marcarOrigen(); ULTIMO = k + "|" + x;
+  marcarOrigen(); ING_BAK = null; ULTIMO = k + "|" + x;
   const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
   if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
