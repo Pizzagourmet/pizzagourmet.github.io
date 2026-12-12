@@ -306,7 +306,7 @@ function vista() {
   const piz = MENU.filter(c => c.items.some(p => p.t && !p.combo));
   const combos = MENU.flatMap(c => c.items).filter(p => p.combo);
   const otras = MENU.filter(c => !c.items.some(p => p.t));
-  return [{ cat: "🍕 Arma tu pizza", arma: true, items: [] }, { cat: "⭐ Sugerencias", sug: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
+  return [{ cat: "🍕 Crea tu pizza", arma: true, items: [] }, { cat: "⭐ Sugerencias", sug: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
 }
 function tarjetasTam() {
   return '<button class="armar" onclick="abrirArmador()"><b>🍕 Crea la pizza de tus sueños</b><span>Escoge tamaño, borde e ingredientes y mírala armarse en vivo</span></button><div class="tamgrid">' +
