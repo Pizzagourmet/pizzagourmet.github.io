@@ -253,6 +253,10 @@ function pintarEstado() {
   $("estado").innerHTML = '<span class="dot" style="background:' + (ab ? "var(--grn)" : "var(--red)") + '"></span>' + (ab ? "Abierto · cierra a las " + h12(c) : (b.h < SEDE.abre ? "Cerrado · abre hoy a las " + h12(SEDE.abre) : "Cerrado · abre mañana a las " + h12(SEDE.abre)));
   $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner">🌙 <b>Estamos cerrados en este momento.</b> Puedes armar tu pedido y dejarlo <b>programado</b> para cuando abramos.<div class="nota">' + esc(SEDE.horarioTxt) + '</div></div>';
 }
+/* fotos propias del menú (Kling, 12 dic 2026); si no hay, la de OlaClick */
+const FOTOS = { "junior|3": "junior-3", "junior|4": "junior-4", "junior|5": "junior-5", "junior|6": "junior-6", "junior|7": "junior-7", "junior|99": "junior-full" };
+const BASE_FOTOS = location.hostname.endsWith("pizzagourmet.com.co") ? "/fotos/" : "/pedir/fotos/";
+function fotoDe(p) { const k = p.t ? p.t + "|" + (p.n >= 99 ? 99 : p.n) : ""; return FOTOS[k] ? BASE_FOTOS + FOTOS[k] + ".jpg" : (p.img ? IMG + p.img : ""); }
 /* 12 dic 2026 (Aníbal): se muestra solo el tamaño escogido (arranca en Junior) */
 let CAT = Math.max(0, MENU.findIndex(c => /junior/i.test(c.cat)));
 function pintarMenu() {
@@ -260,7 +264,7 @@ function pintarMenu() {
   setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
   $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + MENU.map((c, i) => i !== CAT ? "" : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
-    '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (p.img ? "background-image:url(" + IMG + p.img + ")" : "") + '">' + (p.img ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
+    '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); }
 function repetir() {
@@ -394,7 +398,7 @@ function pizzaSVG(s, est) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + pizzaSVG(S) + (LLUVIA ? '<span class="listo">🧀 ¡Tu pizza está lista!</span>' : "") + "</div>" : P.img ? '<div class="foto" style="background-image:url(' + IMG + P.img + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + pizzaSVG(S) + (LLUVIA ? '<span class="listo">🧀 ¡Tu pizza está lista!</span>' : "") + "</div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
