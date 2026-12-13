@@ -437,7 +437,31 @@ main{background:#fff}
 .cjtk{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3d9e0;margin:10px 0;font-family:Roboto,system-ui,sans-serif;color:#222}.cjtk .th{background:#714B67;color:#fff;padding:9px 12px;font-weight:800;font-size:14px}
 .cjtk .ln{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;font-size:14px;border-bottom:1px solid #f2f2f2}.cjtk .ln b{font-weight:800}.cjtk .ln small{display:block;color:#777;font-size:12px}.cjtk .ln em{display:block;color:#714B67;font-size:12px;font-style:italic}.cjtk .ln.sub{padding-left:26px;color:#333}.cjtk .ln.mt{color:#999;font-size:12px}.cjtk .ln.w{color:#c62828}
 .cjtk .tt{display:flex;justify-content:space-between;padding:10px 12px;font-weight:900;font-size:17px}.cjtk .vac{padding:16px 12px;color:#888;text-align:center}
-#cjTk{display:none}@media (min-width:1000px){body.caja{padding-right:370px}body.caja #cjTk{display:block;position:fixed;right:10px;top:60px;bottom:10px;width:350px;overflow:auto;z-index:5}}
+#cjTk{display:none}
+/* 13 dic 2026 (Aníbal): en la caja (pantalla horizontal) el armador va en dos columnas como Odoo: pizza y comanda grande a la izquierda, todos los botones a la derecha */
+@media (min-width:1000px){
+body.caja .hoja{top:54px}body.caja #hProd .box{height:100%;max-height:100%;border-radius:0;display:grid;grid-template-columns:minmax(380px,40%) 1fr;grid-template-rows:auto 1fr auto}
+body.caja #hProd .top{grid-column:1/3;border-radius:0;margin:0}
+body.caja #hProd #pIzq{grid-column:1;grid-row:2/4;background:#060606;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+body.caja #hProd #pBody{grid-column:2;grid-row:2;min-height:0}
+body.caja #hProd .pie{grid-column:2;grid-row:3}
+body.caja #hProd .box.sinpz #pBody,body.caja #hProd .box.sinpz .pie{grid-column:1/3}body.caja #hProd .box.sinpz #pIzq{display:none}
+body.caja #pIzq .pz{position:static;margin:0;height:100%;padding:10px 14px 14px;box-sizing:border-box;display:flex;flex-direction:column;border:0}
+body.caja #pIzq .pz .esc{flex:1;min-height:0;flex-direction:column;align-items:stretch;padding:0;gap:12px}
+body.caja #pIzq .pz .pzw{flex:0 0 auto;padding-top:14px}
+body.caja #pIzq .pz .tk{width:100%!important;height:auto!important;flex:1;min-height:0;font-size:15px;line-height:1.55;padding:12px 16px;border-radius:12px}
+body.caja #pIzq .pz .tk b{font-size:13px;letter-spacing:.12em}
+body.caja #pIzq .pz .tk .tm{font-size:18px;font-weight:900}
+body.caja #pIzq .pz .tk .li.apr{font-size:14px;line-height:1.4}
+body.caja #pIzq .pz .tk .tt small{font-size:13px}
+body.caja #pIzq .pz .tk .tt span{font-size:26px}
+body.caja #pIzq .pz .sob{bottom:auto;top:8px}
+.cjbt{flex:0 0 100%;width:100%;display:flex;flex-direction:column;gap:8px;padding:6px 0 10px;border-bottom:1px solid #eee;margin-bottom:8px}
+.cjbt .tams,.cjbt .ns{display:flex;flex-wrap:wrap;gap:8px}
+.cjbt button{border:1px solid #d5d8dd;background:#fff;color:#111;border-radius:10px;padding:11px 16px;font-weight:900;font-size:15px;cursor:pointer}
+.cjbt button small{margin-left:5px;font-size:11px;font-weight:700;opacity:.6}
+.cjbt button.on{background:#111;color:#FFD200;border-color:#111}
+}
 /* 13 dic 2026 (Aníbal): MODO CAJA de la contingencia (?caja=1) */
 body.caja .prueba{display:none}body.caja .sedesel{pointer-events:none}
 #cjTop{position:sticky;top:0;z-index:40;background:#111;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:4px solid #FFD200;font-weight:800;font-size:14px}#cjTop .bd{background:#FFD200;color:#111;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900}#cjTop .bd.pr{background:#e53935;color:#fff}#cjTop .sp{flex:1}#cjTop button{border:0;border-radius:999px;padding:7px 12px;font-weight:900;cursor:pointer;background:#fff;color:#111}#cjTop button.y{background:#FFD200}
@@ -898,8 +922,8 @@ function pintarProd() {
     h += acc("esp", "🧂 Especias", S.esp.length ? S.esp.join(", ") : "Ninguna · opcional", '<div class="ops">' + ESPECIAS.map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div>", S.esp.length > 0);
   }
   if (!abierta()) { const b = bogota(); h = '<div class="franja">🌙 Cerrado · abre ' + (b.h < SEDE.abre ? "hoy" : "mañana") + " a las " + h12(SEDE.abre) + " · puedes dejar tu pedido <b>programado</b></div>" + h; }
-  $("pBody").innerHTML = h; if (LLUVIA) SND.queso((FIN_ING ? FIN_ING + 0.2 : 0) + 0.35); ULTIMO = ""; volar(); crecer();
-  if (ABRIO) { ABRIO = false; const el = document.querySelector('.acc[data-k="' + ABIERTA + '"]'), pb = $("pBody"), pz = document.querySelector(".pz"); if (el && pb) { const top = el.getBoundingClientRect().top - pb.getBoundingClientRect().top + pb.scrollTop - (pz ? pz.offsetHeight : 0) - 8; if (Math.abs(top - pb.scrollTop) > 4) pb.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } }   /* 12 dic 2026: la sección que se abre queda a la vista */
+  $("pBody").innerHTML = h; if (LLUVIA) SND.queso((FIN_ING ? FIN_ING + 0.2 : 0) + 0.35); ULTIMO = ""; if (typeof cjLado === "function") cjLado(); volar(); crecer();
+  if (ABRIO) { ABRIO = false; const el = document.querySelector('.acc[data-k="' + ABIERTA + '"]'), pb = $("pBody"), pz = document.querySelector(".pz"); if (el && pb) { const top = el.getBoundingClientRect().top - pb.getBoundingClientRect().top + pb.scrollTop - (pz && pz.parentNode === pb ? pz.offsetHeight : 0) - 8; if (Math.abs(top - pb.scrollTop) > 4) pb.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } }   /* 12 dic 2026: la sección que se abre queda a la vista */
   { const li = document.querySelector(".pz .tk .li"); if (li) { li.scrollTop = li.scrollHeight; const f = () => li.classList.toggle("mas", li.scrollTop > 2); li.addEventListener("scroll", f, { passive: true }); f(); } }   /* 12 dic 2026 (Aníbal): la comanda se puede subir y bajar con el dedo; arranca mostrando lo último */
   const err = falta(); $("pQ").textContent = Q;
   $("pAdd").disabled = !!err;
@@ -1057,7 +1081,6 @@ let BARRIOS = [], DOMI_BASE = SEDE.domicilio;
 const barrioSel = () => BARRIOS.find(x => x.n === ped.barrio);
 const domi = () => ped.tipo === "domicilio" ? (barrioSel() ? barrioSel().v : DOMI_BASE) : 0;
 function pintarBarra() {
-  if (typeof CAJA !== "undefined" && CAJA) setTimeout(cjTicket, 0);   /* 13 dic 2026: ticket estilo Odoo */
   const n = carrito.reduce((a, i) => a + i.q, 0);
   $("barra").style.display = n ? "block" : "none"; $("bCnt").textContent = n;
   /* 12 dic 2026 (Aníbal, opción A): barra amarilla con la mini pizza, qué lleva y el total */
@@ -1139,7 +1162,7 @@ function pintarCarrito() {
   { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
     if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
       if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
-  if (CAJA) h += cjBloque() + cjTicketHtml(); else h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button></div>';
+  if (CAJA) h += cjBloque(); else h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button></div>';
   const datosOk = CAJA || String(ped.nombre || "").trim().length >= 3 && String(ped.cel || "").replace(/\D/g, "").length === 10;
   const dirOk = ped.tipo !== "domicilio" || (String(ped.dir || "").trim().length >= 5 && !!ped.barrio && (ped.barrio !== "__otro" || String(ped.barrioOtro || "").trim().length >= 3));
   const pagoOk = !!ped.pago, progOk = ab || !!ped.prog;
@@ -1292,6 +1315,18 @@ function cjTicketHtml() {
   return h + '<div class="tt"><span>Total</span><span>' + cjP(tot) + "</span></div></div>";
 }
 function cjTicket() { if (!CAJA) return; let t = $("cjTk"); if (!t) { t = document.createElement("div"); t.id = "cjTk"; document.body.appendChild(t); } t.innerHTML = cjTicketHtml(); }
+
+/* 13 dic 2026 (Aníbal): armador en dos columnas en la caja (pantalla horizontal): pizza + comanda grande a la izquierda; tamaños, ingredientes y demás botones a la derecha */
+function cjLado() {
+  if (!CAJA || window.innerWidth < 1000) return;
+  const box = document.querySelector("#hProd .box"), pb = $("pBody"); if (!box || !pb) return;
+  let iz = $("pIzq"); if (!iz) { iz = document.createElement("div"); iz.id = "pIzq"; box.insertBefore(iz, pb); }
+  iz.innerHTML = ""; const pz = pb.querySelector(".pz");
+  box.classList.toggle("sinpz", !pz); if (!pz) return;
+  const bt = document.createElement("div"); bt.className = "cjbt";
+  Array.from(pz.children).filter(e => e.classList.contains("tams") || e.classList.contains("ns")).forEach(e => bt.appendChild(e));
+  iz.appendChild(pz); if (bt.children.length) pb.prepend(bt);
+}
 function cjBloque() { if (!MESA) return '<div class="cjb"><span>🍽️ Falta escoger la mesa</span><button onclick="cerrar(\'hCar\');abrirPlano()">Escoger</button></div>'; return '<div class="cjb"><span>' + cjIco(MESA.tipo) + " " + esc(cjNom(MESA)) + ' <small style="opacity:.7">· ' + esc(MESA.piso) + '</small></span><button onclick="cerrar(\'hCar\');abrirPlano()">Cambiar</button></div>'; }
 function cjItems() {
   return carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
@@ -1318,7 +1353,7 @@ function cjListaHtml() {
     (CJ.subidos.length ? '<div class="cjcola"><h3>✅ Ya subieron a la caja hoy <span>' + CJ.subidos.length + "</span></h3>" + CJ.subidos.slice().reverse().map(x => fila(x, '<span class="st ok">✅ En caja' + (x.pagado ? " · pagado" : "") + "</span>")).join("") + "</div>" : "");
 }
 function cjVerCola() { const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>⏳ Pedidos de la contingencia</b><button onclick="abrirPlano()">🍽️ Mesas</button></div>' + cjListaHtml(); }
-function cjIniciar() { document.body.classList.add("caja"); cjTop(); cjTicket(); cjCargar(true); setInterval(() => cjCargar(false), 20000); }
+function cjIniciar() { document.body.classList.add("caja"); cjTop(); cjCargar(true); setInterval(() => cjCargar(false), 20000); }
 const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
 const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
 let enviando = false;
