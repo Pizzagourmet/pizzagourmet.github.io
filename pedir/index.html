@@ -302,6 +302,71 @@ header .estado{color:#7ad18f}
 .microb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 8px;max-width:330px}.microb img{width:100%;aspect-ratio:1;border-radius:50%;opacity:.22;filter:grayscale(1);background:#111}.microb img.on{opacity:1;filter:none;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .chk{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:14px}.chk input{width:auto;flex:none;margin:3px 0 0;padding:0;min-height:0}
 .sedesel{font:inherit;font-weight:900;font-size:17px;border:0;background:transparent;color:inherit;padding:0;max-width:100%;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#111 50%),linear-gradient(135deg,#111 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:18px}
+
+/* 13 dic 2026 (Aníbal): TEMA B — fondo blanco, cabecera negra con línea amarilla; amarillo en las acciones. Solo colores, misma estructura */
+html,body{background:#fff}
+.prueba{background:#FFD200;color:#111}
+header,.chips,main,.barra{--bg:#fff;--card:#fff;--card2:#f4f4f2;--line:#e8e8e6;--txt:#111;--mut:#777;--yel:#111;--on:#fff;color:#111}
+header{background:#111;--txt:#fff;--mut:#bbb;color:#fff}
+header .estado{color:#7ad18f}
+.chips{background:#111;border-bottom:4px solid #FFD200;--card:#222;--line:#333}
+.chip{color:#ddd}.chip.on{background:#FFD200;color:#111;border-color:#FFD200}
+main{background:#fff}
+.tamr{color:#111;border-bottom-color:#efefed}.tamr .nm small{color:#888}.tamr .pr{color:#111}.tamr .pr small{color:#999}
+.pzc{background-color:#f4f4f2;box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.prod .ph{background-color:#f4f4f2}
+.prod.sg .ph{box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.barra{background:linear-gradient(rgba(255,255,255,0),#fff 35%)!important}
+.bped{box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.armar{background:#111;color:#fff}
+/* hojas (armar pizza y carrito): cabecera negra */
+.hoja .top{background:#111;color:#fff;border-bottom:4px solid #FFD200;border-radius:22px 22px 0 0;padding-bottom:12px;margin-bottom:6px}
+.hoja .x,#hProd .x{background:#2a2a2a;color:#fff}
+#hProd .box,#hCar .box{--bg:#fff;--card:#fff;--card2:#f4f4f2;--line:#e8e8e6;--txt:#111;--mut:#777;--yel:#111;--on:#fff;background:#fff;color:#111}
+#hProd .acc .ah em.ok,#hCar .acc .ah em.ok{color:#15803d}
+#hProd .acc.ab{border-color:#111;box-shadow:none}
+#hProd .acc.ab .ah{background:#fff6cc}
+#hProd .op{background:#f4f4f2;color:#111;border-color:#e6e6e4}
+#hProd .op.on{background:#FFD200;color:#111;border-color:#111}
+#hProd .op .q{background:#111;color:#FFD200}
+#hProd .pie,#hCar .pie{border-top-color:#eee}
+#hProd #pAdd{background:#FFD200;color:#111}
+/* pizza que se arma: estudio claro */
+.pz{background:#f4f4f2!important}
+.pz .pzw:before{background:radial-gradient(ellipse 50% 70% at 50% 0,rgba(255,236,150,.55) 0,rgba(255,236,150,.12) 45%,transparent 70%)!important}
+.pz .pzw:after{background:#111!important;box-shadow:0 0 10px 2px rgba(255,210,0,.6)!important}
+.pz svg,.pz svg.horneada{filter:drop-shadow(0 12px 14px rgba(0,0,0,.28))}
+.pz .tams button{border-color:#ddd;background:#fff;color:#333}
+.pz .tams button.on{background:#FFD200;color:#111;border-color:#111}
+.pz .ns button{border-color:#ccc;color:#444}.pz .ns button.on{background:#111;color:#FFD200}
+.pz .tk{box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.pz .listo{background:#111;color:#FFD200}
+/* carrito */
+.cs{background:#fff;border-color:#e8e8e6}
+.cs.ab{border-color:#111}.cs.ab .csh,.csh{background:#fff}.cs.ab .csh{background:#fff6cc}
+.csh em{color:#888}.csh em.ok{color:#15803d}.csh em.f{color:#d32f2f}
+#hCar .cuenta{background:#fafaf8;border-color:#e6e6e4}
+#hCar .cuenta .cr button,#hCar .sug button{background:#FFD200;color:#111}
+#hCar .sug{border-color:#bbb}
+.ubic{background:#fffbe6;border-color:#111;color:#111}.ubic small{color:#777}.ubic.ok{background:#ecfdf5;border-color:#15803d;color:#15803d}
+.codok{background:#ecfdf5;color:#15803d}.codok button{border-color:#15803d;color:#15803d}
+.codsub{color:#777}.coderr{color:#d32f2f}
+.fila[style*="4ade80"]{color:#15803d!important}
+.regch button{border-color:#ccc;color:#111}
+.microb img{background:#e6e6e4}
+.dos input,#hCar input,#hCar textarea,#hCar select{background:#f7f7f6;color:#111;border-color:#ddd}
+/* portada de sedes */
+#sedes{background:#fff;color:#111}
+#sedes .stop{background:#111;color:#fff;border-bottom:4px solid #FFD200}
+#sedes .ssede{background:#fff;border-color:#e8e8e6;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+#sedes .ph{background-color:#f4f4f2;box-shadow:0 0 0 3px #FFD200,0 6px 14px rgba(0,0,0,.15)}
+#sedes .est{background:#f2f2f0;color:#555}
+#hCar .it2 .r1 span:last-child{color:#111}
+#hCar .cuenta a{color:#111!important;text-decoration:underline}
+.ciu{color:#b38f00}
+.seg button.on,#hCar .seg button.on{background:#FFD200;color:#111;border-color:#FFD200}
+#hCar .btn,#hCar .pie .btn{background:#FFD200;color:#111}
+#hCar .acc button{color:#111}
 </style>
 </head>
 <body>
