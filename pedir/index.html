@@ -420,6 +420,17 @@ main{background:#fff}
 #hCar .ia .tag.gr{background:#fff6cc;color:#5a4800}
 #hCar .ia .tag.sg{background:#111;color:#FFD200}
 #hCar .ia .tgx{font-size:12px;color:#777;font-weight:700}
+#hCar .ia .ctk{background:#fffdf6;border:1px solid #efe6c8;border-radius:10px;padding:7px 9px;margin:6px 0;font:700 11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#222;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#hCar .ia .ctkh{text-align:center;font-size:10.5px;letter-spacing:.06em;border-bottom:1px dashed #c9c9c9;padding-bottom:4px;margin-bottom:4px}
+#hCar .ia .ctk div:not(.ctkh){display:flex;justify-content:space-between;gap:6px}
+#hCar .ia .ctk .mt{justify-content:center!important;color:#b07a00;font-weight:900;letter-spacing:.05em;margin:2px 0}
+#hCar .ia .ctk{cursor:pointer;position:relative}
+
+
+#hCar .ia .ctk .ctkv{justify-content:center!important;font-family:Nunito,system-ui,sans-serif;font-size:12px;font-weight:900;color:#111;border-top:1px dashed #c9c9c9;margin-top:4px;padding-top:3px;background:#fffdf6}
+
+#hCar .ia .ctk div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hCar .ia .ctk div.rs span:first-child{white-space:normal}#hCar .ia .ctk div.rs{margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -1094,10 +1105,13 @@ function pintarCarrito() {
     /* 13 dic 2026 (Aníbal): que se entienda cómo va armada: una fila por mitad, los «sin costo» aparte y borde/porciones/especias en una línea */
     let T = "";
     const chips = L => L.map(x => '<span class="tag">' + esc(x) + "</span>").join("");
-    if (p.t) { const S2 = i.s; if (S2.sug) T += '<div class="tg1"><span class="tag sg">⭐ ' + esc(S2.sug) + "</span></div>";
-      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk], ing = Object.entries(m.ing).map(([x, q]) => x + (q > 1 ? " x" + q : "")), gr = (m.gratis || []);
-        T += '<div class="tg1">' + (S2.mitad ? '<b class="mt">Mitad ' + (mk + 1) + "</b>" : "") + chips(["🧀 Queso"].concat(ing)) + (gr.length ? gr.map(x => '<span class="tag gr">🎁 ' + esc(x) + "</span>").join("") : "") + "</div>"; });
-      const ex = [S2.borde, S2.porc].concat((S2.esp || []).map(x => "🧂 " + x)).filter(Boolean); if (ex.length) T += '<div class="tgx">' + esc(ex.join(" · ")) + "</div>"; }
+    if (p.t) { const S2 = i.s, L = [];
+      if (S2.sug) L.push(["⭐ " + S2.sug, "", "mt"]);
+      if (S2.borde) L.push([S2.borde, S2.borde === "Sin borde" ? "" : "✓"]);
+      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad) L.push(["— MITAD " + (mk + 1) + " —", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([x + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
+      (S2.esp || []).forEach(x => L.push([x, "✓"])); if (S2.porc) L.push([S2.porc, ""]);
+      const ab3 = DET_AB.has(k), mas = L.length > 3, RES = (S2.mitad ? [0, 1] : [0]).map(mk => { const m = S2.m[mk], t = Object.keys(m.ing).concat((m.gratis || []).map(x => "🎁" + x)).join(", "); return [(S2.mitad ? "½ " : "") + (t || "Solo queso"), "", "rs"]; }); if (S2.borde && !/^(Sin|Con) borde$/i.test(S2.borde)) RES.unshift(["⭕ " + S2.borde, "+", "rs"]);   /* borde especial a la vista (cambia el precio) */
+      T = '<div class="ctk' + (mas && !ab3 ? " cer" : "") + '" onclick="tDet(' + k + ')"><div class="ctkh">PIZZA GOURMET</div>' + (mas && !ab3 ? RES : L).map(l => '<div class="' + (l[2] || "") + '"><span>' + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + (mas ? '<div class="ctkv">' + (ab3 ? "Cerrar ▴" : "Ver comanda completa ▾") + "</div>" : "") + "</div>"; }
     else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
     const f = !p.t && fotoDe(p);
     return '<div class="item ia"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
