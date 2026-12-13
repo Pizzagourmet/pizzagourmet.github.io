@@ -458,7 +458,7 @@ body.caja #pIzq .pz{height:auto;flex:1;min-height:0}
 .cjnota{width:100%;min-height:60px;border:1px solid #ccc;border-radius:10px;padding:10px;font:inherit}
 .cjerr2{color:#c62828;font-weight:900;margin:10px 0 4px}
 body.caja #hProd .pie{display:flex;gap:8px;align-items:center}body.caja #hProd .pie #pAdd.cjag{background:#fff;color:#111;border:2px solid #111;flex:0 0 auto;width:auto!important;padding-left:18px;padding-right:18px}
-body.caja #hProd .pie .cjgu{flex:1 1 auto;width:auto!important;margin:0}
+body.caja #hProd .pie .cjgu{flex:1 1 auto;width:auto!important;margin:0}body.caja #hProd .pie .cjsc{flex:0 0 auto;width:auto!important;margin:0;background:#fff;color:#111;border:2px solid #111;padding-left:16px;padding-right:16px}.cjdevA{margin-top:6px;font-weight:900;font-size:16px}
 }
 /* 13 dic 2026 (Aníbal): en la caja, las secciones de ingredientes (mitad 1 / mitad 2) en amarillo suave como la comanda, para que se noten */
 body.caja #pBody .acc[data-k="ing0"],body.caja #pBody .acc[data-k="ing1"]{background:#fffbe6;border:2px solid #f2d65c!important}
@@ -1414,7 +1414,7 @@ function cjFinHtml() {
   h += '<div class="cjft">👤 Cliente <small>(opcional' + (MESA && MESA.tipo === "domicilio" ? "; la dirección sí es obligatoria" : "") + ")</small></div><div class=\"cjdos\"><div>" + campo("nombre", "Nombre", "text", "Nombre") + "</div><div>" + campo("cel", "Celular", "tel", "300 000 0000") + "</div></div>";
   if (MESA && MESA.tipo === "domicilio") h += '<div class="cjdos"><div>' + campo("dir", "Dirección", "text", "Calle, número, casa") + "</div><div>" + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;cjPedRender();cjPie()"><option value="">Escoge el barrio</option>' + BARRIOS.map(x => "<option" + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + "</select>" : campo("barrio", "Barrio", "text", "Barrio")) + "</div></div>" + campo("ref", "Referencia (opcional)", "text", "Ej. frente a la tienda");
   const pags = cjPagos();
-  h += '<div class="cjft">💳 Pago</div><div class="cjpags">' + pags.map(x => '<button class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=&quot;' + esc(x) + '&quot;;pintarProd()">' + esc(x) + "</button>").join("") + '</div><label class="chk cjya"><input type="checkbox"' + (ped.pagado ? " checked" : "") + ' onchange="ped.pagado=this.checked"> ✅ Ya pagó</label>' + (/efectivo/i.test(ped.pago || "") ? campo("pagaCon", "¿Con cuánto paga? (opcional)", "number", "Ej. 50000") : "");
+  h += '<div class="cjft">💳 Pago</div><div class="cjpags">' + pags.map(x => '<button class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=&quot;' + esc(x) + '&quot;;pintarProd()">' + esc(x) + "</button>").join("") + '</div>' + (/efectivo/i.test(ped.pago || "") ? '<label class="f">¿Con cuánto paga? (opcional)</label><input type="number" inputmode="numeric" value="' + esc(ped.pagaCon || "") + '" placeholder="Ej. 50000" oninput="ped.pagaCon=this.value;cjDev()"><div id="cjDevA" class="cjdevA"></div>' : "");
   h += '<div class="cjft">📝 Nota <small>(opcional)</small></div><textarea class="cjnota" oninput="ped.nota=this.value" placeholder="Ej. sin cebolla en una mitad">' + esc(ped.nota || "") + "</textarea><div id=\"cjErrA\" class=\"cjerr2\"></div></div>";
   return h;
 }
@@ -1423,13 +1423,21 @@ function cjPedRender() {
   if (!carrito.length) { d.innerHTML = ""; d.style.display = "none"; return; } d.style.display = "";
   d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
 }
+
+function cjDev() { const d = $("cjDevA"); if (!d) return; const t = cjTotal(), v = +ped.pagaCon || 0; d.textContent = v && v >= t ? "Devuelta: " + plata(v - t) : v ? "Falta: " + plata(t - v) : ""; d.style.color = v && v < t ? "#c62828" : "#1f7a44"; }
 function cjPie() {
   const pie = document.querySelector("#hProd .pie"); if (!pie || !CAJA || window.innerWidth < 1000) return;
-  let g = $("pGuardar"); if (!g) { g = document.createElement("button"); g.id = "pGuardar"; g.className = "btn cjgu"; g.onclick = cjGuardar; pie.appendChild(g); }
-  g.textContent = "🧾 Guardar e imprimir · " + plata(cjTotal());
+  /* 13 dic 2026 (Aníbal): se cobra al guardar → la mesa queda libre de una vez; «sin cobrar» para cuando pagan al final. En domicilio es al revés (cobra el domiciliario) */
+  let s2 = $("pSinCob"); if (!s2) { s2 = document.createElement("button"); s2.id = "pSinCob"; s2.className = "btn cjsc"; pie.appendChild(s2); }
+  let g = $("pGuardar"); if (!g) { g = document.createElement("button"); g.id = "pGuardar"; g.className = "btn cjgu"; pie.appendChild(g); }
+  const dom = MESA && MESA.tipo === "domicilio", tot = plata(cjTotal());
+  if (dom) { g.textContent = "🧾 Guardar e imprimir · " + tot; g.onclick = () => cjGuardar(false); s2.textContent = "💵 Ya pagó"; s2.onclick = () => cjGuardar(true); }
+  else { g.textContent = "💵 Cobrar e imprimir · " + tot; g.onclick = () => cjGuardar(true); s2.textContent = "🧾 Sin cobrar"; s2.onclick = () => cjGuardar(false); }
+  cjDev();
   const a = $("pAdd"); if (a && P && P.t && editando < 0) { a.classList.add("cjag"); if (!falta()) a.textContent = "➕ Agregar y armar otra"; }
 }
-async function cjGuardar() {
+async function cjGuardar(pagado) {
+  ped.pagado = !!pagado;
   const e = $("cjErrA"), msg = t => { if (e) { e.textContent = "⚠️ " + t; e.scrollIntoView({ behavior: "smooth", block: "center" }); } };
   if (P && P.t && editando < 0 && !cjVirgen()) { const f = falta(); if (f) return msg("La pizza que estás armando: " + f); carrito.push({ id: P.id, s: S, q: Q, u: precioUnit(P, S) }); guardar(); pintarBarra(); }
   if (!carrito.length) return msg("El pedido está vacío.");
