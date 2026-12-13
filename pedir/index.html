@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pide en Pizza Gourmet</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -171,10 +171,30 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #sedes .spie{text-align:center;color:#888;font-size:12px;padding:4px 16px 24px}
 .prod.sg{flex-wrap:wrap}.prod.sg .tx{flex:1;min-width:0}
 .otros{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}.otros small{color:#777;font-weight:700;font-size:11.5px}
-.otros span{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;background:#fff;cursor:pointer;white-space:nowrap}.otros span b{font-weight:900}
+.otros span{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;background:var(--card2);color:var(--txt);cursor:pointer;white-space:nowrap}.otros span b{font-weight:900;color:#FFD200}
 .subt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.subt::-webkit-scrollbar{display:none}
 .subt button{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px}
 .subt button.on{background:#ffcc00;border-color:#ffcc00;color:#111}
+/* 12 dic 2026 (Aníbal, opción A): pantalla principal en negro premium */
+html,body{background:#000}
+header,.chips,main,.barra{--bg:#000;--card:#121212;--card2:#161616;--line:#262626;--txt:#fff;--mut:#9a9a9a;--yel:#FFD200;--on:#111;color:var(--txt)}
+header .estado{color:#7ad18f}
+.prod .ph{background-color:#1a1a1a}
+.prod.sg .ph{border-radius:50%;background-size:118%;box-shadow:0 0 0 2px rgba(255,210,0,.35),0 6px 16px rgba(255,170,0,.22)}
+.chip.on{background:#FFD200;color:#111;border-color:#FFD200}
+.tamtit{padding:6px 2px 6px}.tamtit b{display:block;font-size:21px;font-weight:900}.tamtit span{color:var(--mut);font-size:13px}
+.tamlista{margin:0 -16px}
+.tamr{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #161616;padding:9px 16px;text-align:left;color:#fff}
+.tamr .tz{width:74px;display:flex;justify-content:center;flex:none}
+.pzc{display:inline-block;border-radius:50%;background:#1a1a1a center/118% no-repeat;box-shadow:0 0 0 2px rgba(255,210,0,.35),0 8px 22px rgba(255,170,0,.25)}
+.tamr .nm{flex:1;min-width:0}.tamr .nm b{display:block;font-size:17px;font-weight:900}.tamr .nm small{color:#8a8a8a;font-size:12.5px}
+.tamr .pr{text-align:right;color:#FFD200;font-weight:900;font-size:16px}.tamr .pr small{display:block;color:#777;font-size:10.5px;font-weight:700}
+.barra{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 35%)!important}
+.bped{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:18px;background:#FFD200;color:#111;padding:8px 10px 8px 8px;box-shadow:0 8px 22px rgba(0,0,0,.5);text-align:left}
+.bped .pzc{width:42px;height:42px;flex:none;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.35);background-color:#111}
+.bped .pzc b{position:absolute;top:-5px;right:-7px;background:#111;color:#fff;font-size:11px;border-radius:999px;padding:1px 6px;border:2px solid #FFD200;font-style:normal}
+.bped .tx{flex:1;min-width:0;line-height:1.15}.bped .tx small{display:block;font-size:11.5px;color:#4a3d00;font-weight:700}.bped .tx strong{display:block;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bped .go{background:#111;color:#fff;border-radius:12px;padding:9px 13px;font-weight:900;font-size:14px;flex:none}
 .armar{display:block;width:100%;text-align:left;background:#111;color:#fff;border:0;border-radius:16px;padding:16px;margin:6px 0 12px}
 .armar b{display:block;font-size:19px}.armar span{display:block;opacity:.75;font-size:13px;margin-top:3px}
 .tamgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -220,7 +240,7 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 <main id="menu"></main>
 <footer>Pizza Gourmet · Menú propio (fase 1)</footer>
 
-<div class="barra" id="barra"><button class="btn" onclick="abrirCarrito()"><span class="cnt" id="bCnt">0</span><span>Ver mi pedido</span><span id="bTot">$0</span></button></div>
+<div class="barra" id="barra"><button class="bped" onclick="abrirCarrito()"><i class="pzc" id="bFoto"><b id="bCnt">0</b></i><span class="tx"><small id="bSub">Tu pedido</small><strong id="bTot">$0</strong></span><span class="go">Ver ›</span></button></div>
 
 <div class="hoja" id="hProd"><div class="box">
   <div class="top"><b id="pNom"></b><button class="x" onclick="cerrar('hProd')">✕</button></div>
@@ -369,9 +389,10 @@ function vista() {
   return [{ cat: "🍕 Crea tu pizza", arma: true, items: [] }, { cat: "⭐ Sugerencias", sug: true, items: [] }].concat(combos.length ? [{ cat: "🎁 Combos", items: combos }] : [], otras);
 }
 function tarjetasTam() {
-  return '<button class="armar" onclick="abrirArmador()"><b>🍕 Crea la pizza de tus sueños</b><span>Escoge tamaño, borde e ingredientes y mírala armarse en vivo</span></button><div class="tamgrid">' +
-    ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[ps.length - 1]) || fotoDe(ps[0]);
-      return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><div class="ph" style="' + (f ? "background-image:url(" + f + ")" : "") + '"></div><b>' + TAMN[t] + "</b><small>" + TAM[t].cm + " cm · desde " + plata(ps[0].pr) + "</small></button>"; }).join("") + "</div>";
+  /* 12 dic 2026 (Aníbal, opción A): lista de tamaños en negro premium; la pizza crece según el tamaño */
+  return '<div class="tamtit"><b>Elige tu tamaño</b><span>Toca uno y arma tu pizza en vivo</span></div><div class="tamlista">' +
+    ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[0]) || fotoDe(ps[ps.length - 1]), T = TAM[t], d = Math.round(40 + (T.cm - 12) / 38 * 32);
+      return '<button class="tamr" onclick="abrirArmador(\'' + t + '\')"><span class="tz"><i class="pzc" style="width:' + d + 'px;height:' + d + 'px;' + (f ? "background-image:url(" + f + ")" : "") + '"></i></span><span class="nm"><b>' + TAMN[t] + "</b><small>" + T.cm + " cm · " + T.porc.map(x => x.replace(" porciones", "")).join(" o ") + (T.porc.length === 1 && /^1 /.test(T.porc[0]) ? " porción" : " porciones") + '</small></span><span class="pr"><small>desde</small>' + plata(ps[0].pr) + "</span></button>"; }).join("") + "</div>";
 }
 /* 12 dic 2026 (Aníbal): sugerencias de la carta (las mismas que conoce Pizzerito); se abren en el armador ya llenas y el cliente las puede cambiar */
 const SUG = [
@@ -791,7 +812,12 @@ const barrioSel = () => BARRIOS.find(x => x.n === ped.barrio);
 const domi = () => ped.tipo === "domicilio" ? (barrioSel() ? barrioSel().v : DOMI_BASE) : 0;
 function pintarBarra() {
   const n = carrito.reduce((a, i) => a + i.q, 0);
-  $("barra").style.display = n ? "block" : "none"; $("bCnt").textContent = n; $("bTot").textContent = plata(subtotal());
+  $("barra").style.display = n ? "block" : "none"; $("bCnt").textContent = n;
+  /* 12 dic 2026 (Aníbal, opción A): barra amarilla con la mini pizza, qué lleva y el total */
+  const u = carrito[carrito.length - 1], up = u && prodPorId(u.id), f = up && (fotoDe(up) || "");
+  $("bFoto").style.backgroundImage = f ? "url(" + f + ")" : "";
+  $("bSub").textContent = "Tu pedido · " + n + (n === 1 ? " producto" : " productos");
+  $("bTot").textContent = (carrito.length === 1 && up ? up.nom.replace(" ingredientes", " ing.") + " · " : "") + plata(subtotal());
 }
 function abrirCarrito() { pintarCarrito(); $("hCar").classList.add("on"); }
 function horasProg() {
