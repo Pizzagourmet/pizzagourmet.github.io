@@ -920,7 +920,8 @@ try{S.pin=localStorage.getItem('pg_radar_pin')||''}catch(e){}
 cargar();
 var _rz;window.addEventListener('resize',function(){clearTimeout(_rz);_rz=setTimeout(function(){if(S.data)render()},250)});
 // 21 nov 2026 (Aníbal): cada 2 s; no se pisa si la consulta anterior no ha terminado
-setInterval(function(){if(document.visibilityState==='visible'&&(A.modo==='cajero'||S.pin)&&!(S.cargando&&Date.now()-S.cargando<20000))cargar()},2000);
+// 13 dic 2026 (Aníbal): minimizado o tapado por Odoo también se actualiza (cada 15 s), para que al abrirlo ya esté al día
+S.bgT=0;setInterval(function(){var vis=document.visibilityState==='visible';if(!vis&&Date.now()-S.bgT<15000)return;if((A.modo==='cajero'||S.pin)&&!(S.cargando&&Date.now()-S.cargando<20000)){if(!vis)S.bgT=Date.now();cargar()}},2000);
 </script>
 <div id="instalar" style="display:none;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;background:#111;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;gap:10px;border-bottom:4px solid #ffc61a">
   <img src="icono-192.png" alt="" style="width:40px;height:40px;border-radius:10px">
@@ -929,7 +930,28 @@ setInterval(function(){if(document.visibilityState==='visible'&&(A.modo==='cajer
   <button id="btnNo" type="button" aria-label="Cerrar" style="background:none;border:0;color:#aaa;font-size:20px;cursor:pointer">✕</button>
 </div>
 <script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/radar/sw.js',{scope:'/radar/'}).catch(function(){});
+var PG_TK='';try{PG_TK=localStorage.getItem('pg_radar_tk')||''}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/radar/sw.js'+(PG_TK?'?t='+PG_TK:''),{scope:'/radar/'}).catch(function(){});
+/* 13 dic 2026 (Aníbal): botón 🔔 para activar los avisos de pagos en este celular o computador */
+(function(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+  var b=document.createElement('button');b.id='btnAvisos';b.type='button';
+  b.style.cssText='position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:19;background:#ffc61a;color:#111;border:0;border-radius:22px;padding:10px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
+  b.textContent='🔔 Activar avisos de pagos';
+  function listo(){return PG_TK&&Notification.permission==='granted'}
+  function mostrar(){var puede=(window.APP&&APP.modo==='cajero')||(window.S&&S.pin);b.style.display=(!listo()&&puede)?'block':'none'}
+  function u8(x){var p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+  var W='https://pizzerito-equipo.soyanibaldiaz.workers.dev/radar/push';
+  b.onclick=function(){b.disabled=true;b.textContent='⏳ Activando…';
+    Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('Toca «Permitir» en el aviso del navegador');return fetch(W).then(function(r){return r.json()})})
+    .then(function(j){return navigator.serviceWorker.register('/radar/sw.js'+(PG_TK?'?t='+PG_TK:''),{scope:'/radar/'}).then(function(){return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription().then(function(s0){return s0||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(j.pub)})})})})
+    .then(function(sub){var c=APP.modo==='cajero'?{s:APP.sede}:{pin:S.pin};c.sub=sub.toJSON();return fetch(W,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(c)}).then(function(r){return r.json()})})
+    .then(function(j){if(!j.ok)throw new Error(j.error||'No se pudo');PG_TK=j.tk;try{localStorage.setItem('pg_radar_tk',j.tk)}catch(e){}return navigator.serviceWorker.register('/radar/sw.js?t='+j.tk,{scope:'/radar/'})})
+    .then(function(){b.textContent='✅ Avisos activados';setTimeout(mostrar,2500)})
+    .catch(function(e){b.disabled=false;b.textContent='🔔 Activar avisos de pagos';alert('No se pudieron activar los avisos: '+(e&&e.message||e))});
+  };
+  document.body.appendChild(b);mostrar();setInterval(mostrar,5000);
+})();
 (function(){
   var ev=null, caja=document.getElementById('instalar');
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;var no=false;try{no=sessionStorage.getItem('pg_radar_noinst')==='1'}catch(x){}if(!no)caja.style.display='flex'});
