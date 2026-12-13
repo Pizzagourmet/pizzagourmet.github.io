@@ -240,6 +240,13 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #hCar label.f{margin:10px 2px 4px}#hCar .seg{margin-top:2px}#hCar .seg button{padding:10px 6px}
 .cs{background:#121212;border:1px solid #232323;border-radius:14px;margin-top:8px;overflow:hidden}
 .csh{display:flex;align-items:center;gap:8px;padding:12px 12px;cursor:pointer}.csh b{font-size:14.5px;white-space:nowrap}.csh em{margin-left:auto;font-style:normal;font-size:12.5px;color:#9a9a9a;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.csh em.ok{color:#7ad18f}.csh em.f{color:#ff8a80}.csh i{font-style:normal;font-weight:900;width:12px}
+.ubic{display:block;width:100%;margin-top:12px;background:#1a1a1a;border:1px dashed #FFD200;color:#FFD200;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:14.5px;text-align:left}.ubic small{color:#aaa;font-weight:600}.ubic.ok{border-style:solid;color:#4ade80;border-color:#4ade80}
+.codin{display:flex;gap:8px}.codin input{flex:1;text-transform:uppercase;letter-spacing:.08em}.codin button{flex:none;background:#FFD200;color:#111;border:0;border-radius:12px;padding:0 16px;font-weight:900;font-size:15px}
+.codok{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(34,197,94,.12);color:#4ade80;border-radius:12px;padding:12px;font-size:14px}.codok button{margin-left:auto;background:none;border:1px solid #4ade80;color:#4ade80;border-radius:10px;padding:5px 10px;font-weight:800}
+.coderr{color:#ff8a80;font-size:13px;margin-top:6px;font-weight:700}
+#mapOv{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}#mapOv .mh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#fff;font-size:16px}#mapOv .mh button{background:#222;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px}
+#mapOv .mwrap{position:relative;flex:1}#mapa{position:absolute;inset:0;background:#111}#mapOv .mpin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:42px;z-index:1000;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+#mapOv .mpie{padding:12px 16px 18px;display:grid;gap:10px;background:#000}#mapOv .mok{background:#FFD200;color:#111;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:900;font-size:16px}#mapOv .mgps{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:12px;padding:12px;font:inherit;font-weight:800}
 .regch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.regch button{background:none;border:1px solid #444;color:#fff;border-radius:20px;padding:7px 11px;font-size:13px}
 .cs.ab{border-color:#FFD200}.cs.ab .csh{background:#1a1606}.csb{padding:0 12px 12px}.csb label.f:first-child{margin-top:4px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dos input{padding:11px 10px;font-size:14.5px}
@@ -918,6 +925,35 @@ function horasProg() {
 /* 12 dic 2026 (Aníbal, opción A): carrito en negro premium con secciones que se abren y cierran */
 let CAB = null; const DET_AB = new Set();
 let REG = { para: "", msg: "", de: "" };
+/* 13 dic 2026 (Aníbal): CÓDIGO DE DESCUENTO */
+let COD = { code: "", ok: false };
+const descuento = () => !COD.ok ? 0 : Math.min(subtotal(), COD.pct ? Math.round(subtotal() * COD.pct / 100) : COD.monto || 0);
+async function aplicarCodigo(bt) { const c = String(COD.code || "").trim(); if (!c) return; bt.disabled = true; bt.textContent = "…";
+  try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/cupon?sede=" + SEDE.id + "&code=" + encodeURIComponent(c) + "&sub=" + subtotal() + "&tel=" + encodeURIComponent(String(ped.cel || "").replace(/\D/g, "")))).json();
+    if (r && r.ok) { COD = { code: r.code, ok: true, pct: r.pct, monto: r.monto, txt: r.txt }; SND.add(); } else { COD.err = (r && r.error) || "No se pudo revisar el código"; SND.error(); }
+  } catch (e) { COD.err = "Sin conexión, intenta otra vez"; }
+  pintarCarrito(); }
+function quitarCodigo() { COD = { code: "", ok: false }; pintarCarrito(); }
+/* 13 dic 2026 (Aníbal): UBICACIÓN EXACTA en el mapa (Leaflet + OpenStreetMap) */
+const MAPA_CENTRO = { uraba: [7.8828, -76.6255], ortiz: [7.8828, -76.6255], monteria: [8.7479, -75.8814], turbo: [8.0926, -76.7282] };
+function cargarLeaflet() { return new Promise((ok, mal) => { if (window.L) return ok(); const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(c); const j = document.createElement("script"); j.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }
+let MAPA = null;
+async function abrirMapa() {
+  let ov = document.getElementById("mapOv"); if (ov) ov.remove();
+  ov = document.createElement("div"); ov.id = "mapOv";
+  ov.innerHTML = '<div class="mh"><b>📍 Mueve el mapa hasta tu casa</b><button onclick="cerrarMapa()">✕</button></div><div class="mwrap"><div id="mapa"></div><div class="mpin">📍</div></div><div class="mpie"><button class="mgps" onclick="mapaGPS(this)">🎯 Usar mi ubicación actual</button><button class="mok" onclick="confirmarMapa()">✅ Confirmar ubicación</button></div>';
+  document.body.appendChild(ov);
+  try { await cargarLeaflet(); } catch (e) { ov.querySelector("#mapa").innerHTML = '<div style="padding:30px;text-align:center;color:#aaa">No se pudo cargar el mapa. Revisa tu internet.</div>'; return; }
+  const c = ped.lat ? [ped.lat, ped.lng] : (MAPA_CENTRO[SEDE.id] || MAPA_CENTRO.turbo);
+  MAPA = L.map("mapa", { zoomControl: true, attributionControl: true }).setView(c, ped.lat ? 17 : 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(MAPA);
+  if (!ped.lat) mapaGPS(ov.querySelector(".mgps"), true);
+}
+function mapaGPS(bt, silencio) { if (!navigator.geolocation || !MAPA) return; if (bt) bt.textContent = "🎯 Buscando…";
+  navigator.geolocation.getCurrentPosition(p => { MAPA.setView([p.coords.latitude, p.coords.longitude], 18); if (bt) bt.textContent = "🎯 Usar mi ubicación actual"; }, () => { if (bt) bt.textContent = silencio ? "🎯 Usar mi ubicación actual" : "🎯 Activa la ubicación del celular"; }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); }
+function confirmarMapa() { if (!MAPA) return; const c = MAPA.getCenter(); ped.lat = Math.round(c.lat * 1e6) / 1e6; ped.lng = Math.round(c.lng * 1e6) / 1e6; ped.dirMapa = ped.dir; SND.add(); cerrarMapa(); pintarCarrito(); }
+function cerrarMapa() { const o = document.getElementById("mapOv"); if (o) o.remove(); if (MAPA) { try { MAPA.remove(); } catch (e) {} MAPA = null; } }
+
 const REG_RAP = [["🎂 Feliz cumpleaños", "¡Feliz cumpleaños! 🎂"], ["❤️ Te quiero", "Te quiero mucho ❤️"], ["🎉 Felicitaciones", "¡Felicitaciones! 🎉"], ["🙏 Gracias", "Gracias por todo 🙏"]];
 function tRegMsg(i) { REG.msg = REG_RAP[i][1]; SND.ing(); pintarCarrito(); }
 function tDet(k) { DET_AB.has(k) ? DET_AB.delete(k) : DET_AB.add(k); pintarCarrito(); }
@@ -940,6 +976,7 @@ function pintarCarrito() {
   if (CAB === null) CAB = !datosOk ? "datos" : !dirOk ? "dir" : !pagoOk ? "pago" : !progOk ? "cuando" : "";
   h += secc("datos", "👤", "Tus datos", datosOk ? esc(ped.nombre.trim().split(" ").slice(0, 2).join(" ")) + " · " + esc(ped.cel) : "falta", datosOk, '<div class="dos"><div>' + campo("nombre", "Tu nombre", "text", "Nombre y apellido") + "</div><div>" + campo("cel", "Tu WhatsApp", "tel", "300 000 0000") + "</div></div>") + bloqueCliente();
   let hDir = ""; if (ped.tipo === "domicilio") hDir += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;pintarCarrito()"><option value="">Escoge tu barrio</option>' + BARRIOS.map(x => '<option' + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + '<option value="__otro"' + (ped.barrio && !barrioSel() ? " selected" : "") + '>Otro barrio (no está en la lista)</option></select>' + (ped.barrio && !barrioSel() ? campo("barrioOtro", "¿Cuál barrio?", "text", "Escribe tu barrio") + '<div class="nota">🛵 Te cobramos ' + plata(DOMI_BASE) + ' de domicilio por ahora; si tu barrio tiene otro valor, te avisamos por WhatsApp.</div>' : "") : campo("barrio", "Barrio", "text", "Barrio")) + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
+  if (ped.tipo === "domicilio") { const mOk = ped.lat && ped.dirMapa === ped.dir; hDir += '<button class="ubic' + (mOk ? " ok" : "") + '" onclick="abrirMapa()">' + (mOk ? "📍 Ubicación marcada ✓ <small>(cambiar)</small>" : "📍 Marca tu casa en el mapa <small>(el domiciliario llega directo)</small>") + "</button>"; }
   if (ped.tipo === "domicilio") h += secc("dir", "📍", "Dirección", dirOk ? esc(ped.dir) + " · " + esc(ped.barrio === "__otro" ? (ped.barrioOtro || "") : ped.barrio) : "falta", dirOk, hDir);
   let hP = "";
   hP += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
@@ -954,12 +991,15 @@ function pintarCarrito() {
   /* 12 dic 2026 (Aníbal): «¿Es para regalar?» → sticker de dedicatoria en la caja de la pizza */
   const hR = '<label class="f">Para</label><input maxlength="30" value="' + esc(REG.para) + '" placeholder="Ej. Mamá" oninput="REG.para=this.value"><label class="f">Tu mensaje</label><textarea maxlength="120" placeholder="Escribe aquí el mensaje 💌" oninput="REG.msg=this.value;var c=document.getElementById(\'regN\');if(c)c.textContent=this.value.length+\'/120\'">' + esc(REG.msg) + '</textarea><div id="regN" style="text-align:right;font-size:12px;color:#777">' + REG.msg.length + '/120</div><label class="f">De</label><input maxlength="30" value="' + esc(REG.de) + '" placeholder="Ej. Tus hijos" oninput="REG.de=this.value"><div class="regch">' + REG_RAP.map((t, i) => '<button onclick="tRegMsg(' + i + ')">' + esc(t[0]) + "</button>").join("") + '</div><div style="color:#888;font-size:12.5px;margin-top:8px">Le pegamos el mensaje a la caja de la pizza 💌</div>';
   h += secc("regalo", "🎁", "¿Es para regalar?", REG.msg.trim() ? "Para " + esc(REG.para.trim() || "…") : "opcional", !!REG.msg.trim(), hR);
+  /* 13 dic 2026 (Aníbal): código de descuento o cupón */
+  const hK = COD.ok ? '<div class="codok">🎟️ <b>' + esc(COD.code) + '</b> · ' + esc(COD.txt) + ' · ahorras <b>' + plata(descuento()) + '</b><button onclick="quitarCodigo()">Quitar</button></div>' : '<div class="codin"><input id="codIn" maxlength="20" placeholder="Escribe tu código" value="' + esc(COD.code) + '" oninput="COD.code=this.value.toUpperCase();this.value=COD.code" autocapitalize="characters"><button onclick="aplicarCodigo(this)">Aplicar</button></div>' + (COD.err ? '<div class="coderr">⚠️ ' + esc(COD.err) + "</div>" : "");
+  h += secc("codigo", "🎟️", "Código de descuento", COD.ok ? "-" + plata(descuento()) : "opcional", COD.ok, hK);
   h += secc("nota", "📝", "Nota para la cocina", ped.nota ? esc(String(ped.nota).slice(0, 28)) : "opcional", !!ped.nota, '<textarea oninput="ped.nota=this.value" placeholder="Ej. bien tostada">' + esc(ped.nota) + "</textarea>");
-  h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi()) + "</span></div></div>";
+  h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + (descuento() ? '<div class="fila" style="color:#4ade80"><span>🎟️ Código ' + esc(COD.code) + '</span><span>-' + plata(descuento()) + "</span></div>" : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi() - descuento()) + "</span></div></div>";
   if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
   h += '<div id="cErr"></div><div id="cRes"></div>';
   $("cBody").innerHTML = h;
-  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi()) + "</button>";
+  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
 }
 /* micro pizzas y Club del cliente (11 dic 2026) */
 let CLI = null, CLI_TEL = "";
@@ -1001,13 +1041,13 @@ function copiar(t, b) { try { navigator.clipboard.writeText(t); } catch (x) {} b
 async function enviar() {
   if (enviando) return;
   const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
-  try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, barrioOtro: ped.barrioOtro, ref: ped.ref, pago: ped.pago, tipo: ped.tipo })); } catch (x) {}
+  try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, barrioOtro: ped.barrioOtro, ref: ped.ref, pago: ped.pago, tipo: ped.tipo, lat: ped.lat, lng: ped.lng, dirMapa: ped.dirMapa })); } catch (x) {}
   const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
   const items = carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
     return p.t ? { id: p.id, t: p.t, n: p.n >= 99 ? 99 : p.n, combo: !!p.combo, borde: i.s.borde, esp: i.s.esp || [], clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det, ings: ingsDe(i.s), extra: extraDe(i.s) + (p.combo ? " · + Coca-Cola mini (combo)" : "") }
                : { id: p.id, producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
   const body = { sede: SEDE.id, nombre: ped.nombre.trim(), celular: ped.cel, tipo: ped.tipo, direccion: ped.dir, barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : ped.barrio, referencia: ped.ref, pago: ped.pago,
-    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", usar_premio: !!ped.premio, cupon: ped.cupon || "", nota: ped.nota, dedicatoria: REG.msg.trim() ? { para: REG.para.trim(), mensaje: REG.msg.trim(), de: REG.de.trim() } : null, items };
+    paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, programado_para: prog ? prog[1] : "", programado_key: prog ? prog[0] : "", usar_premio: !!ped.premio, cupon: ped.cupon || "", nota: ped.nota, codigo: COD.ok ? COD.code : "", lat: ped.tipo === "domicilio" && ped.dirMapa === ped.dir ? ped.lat : null, lng: ped.tipo === "domicilio" && ped.dirMapa === ped.dir ? ped.lng : null, dedicatoria: REG.msg.trim() ? { para: REG.para.trim(), mensaje: REG.msg.trim(), de: REG.de.trim() } : null, items };
   enviando = true;
   /* 12 dic 2026 (Aníbal): mientras se envía, el cliente ve los pasos avanzando (la espera no se siente) */
   const PASOS = ["🔥 Prendiendo el horno…", "🍕 Tu pizza va para el horno…", "🧾 Enviándola a la cocina…", "✅ ¡Casi listo!"]; let ip = 0;
@@ -1020,7 +1060,7 @@ async function enviar() {
   enviando = false;
   if (!r || !r.ok) { hornoCerrar(); pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>"; $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
   try { localStorage.setItem("pg_ultimo_" + SEDE.id, JSON.stringify(carrito)); } catch (x) {}
-  carrito = []; REG = { para: "", msg: "", de: "" }; guardar(); pintarBarra(); pintarMenu();
+  carrito = []; REG = { para: "", msg: "", de: "" }; COD = { code: "", ok: false }; guardar(); pintarBarra(); pintarMenu();
   const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Acabo de hacer mi pedido en la web: " + r.code);
   $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">TU NÚMERO DE PEDIDO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">✅ ¡Pedido enviado!</h2><div class="pasos"><span class="on">Recibido</span><span>En cocina</span><span>' + (body.tipo === "domicilio" ? "En camino" : "Listo para recoger") + '</span></div><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> " + (r.programado ? "quedó <b>programado para " + esc(r.programado) + "</b>. Entra a la cocina antes de esa hora para que esté listo a tiempo." : "ya está en la caja de " + esc(SEDE.nombre) + ".") + (/Nequi|Bancolombia/.test(body.pago) ? "<br><br>💳 Cuando pagues, mándanos el <b>comprobante por WhatsApp</b> y te confirmamos el pago automáticamente ✅" : "") + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
   hornoPizzerito(r, body, wa);
