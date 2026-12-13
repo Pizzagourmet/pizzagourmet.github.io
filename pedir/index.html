@@ -1293,7 +1293,7 @@ async function cjFetch(ruta, body) {
   if (res.status === 401) { CJ_CLAVE = ""; try { localStorage.removeItem("pg_caja_clave"); } catch (e) {} cjLogin("Clave incorrecta"); throw new Error("clave"); }
   return res.json();
 }
-function cjLogin(err) { const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>🍕 Caja · ' + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + '</b><span class="bd">MODO CONTINGENCIA</span></div><div class="cjcaja"><h2 style="margin:0">🧾 Caja de contingencia</h2><div style="color:#666;margin-top:6px">Escribe la clave de la caja (la misma de la Caja 1)</div><input id="cjCl" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')cjEntrar()"><button onclick="cjEntrar()">Entrar</button><div style="color:#c62828;margin-top:8px">' + esc(err || "") + "</div></div>"; }
+function cjLogin(err) { const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>🍕 Caja · ' + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + '</b><span class="bd">MODO CONTINGENCIA</span></div><div class="cjcaja"><h2 style="margin:0">🧾 Caja de contingencia</h2><div style="color:#666;margin-top:6px">Escribe la clave de tu sede (te la mandó Pizzerito IAsistente)</div><input id="cjCl" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')cjEntrar()"><button onclick="cjEntrar()">Entrar</button><div style="color:#c62828;margin-top:8px">' + esc(err || "") + "</div></div>"; }
 function cjEntrar() { CJ_CLAVE = ($("cjCl").value || "").trim(); try { localStorage.setItem("pg_caja_clave", CJ_CLAVE); } catch (e) {} cjCargar(true); }
 
 /* ===================== 13 dic 2026 (Aníbal): CAJA SIN INTERNET =====================
