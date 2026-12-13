@@ -383,6 +383,18 @@ main{background:#fff}
 #hCar .ia .acb{display:flex;flex-direction:column;gap:6px;flex:none}
 #hCar .ia .ib{width:36px;height:36px;border-radius:50%;background:#f2f2f0;border:0;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0}
 #hCar .ia .pl.lz{background:#f2f2f0}
+/* 13 dic 2026 (Aníbal): secciones del carrito de a dos; la que se abre va a lo ancho; Nota en barra */
+#cBody{display:flex;flex-wrap:wrap;column-gap:8px;align-content:flex-start}
+#cBody>*{width:100%}
+#cBody>.cs{width:calc(50% - 4px);margin-top:8px}
+#cBody>.cs.ab{width:100%}
+#cBody>.cs:not(.ab):not(.cs-nota) .csh{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;min-height:74px}
+#cBody>.cs:not(.ab):not(.cs-nota) .csh b{white-space:normal;font-size:14px;line-height:1.2}
+#cBody>.cs:not(.ab):not(.cs-nota) .csh em{margin-left:0;font-size:12.5px;max-width:100%}
+#cBody>.cs:not(.ab):not(.cs-nota) .csh i{display:none}
+#cBody>.cs:not(.ab) .csh{min-height:64px}
+#cBody>.cs.cs-nota{width:100%}
+#cBody>.cs.cs-nota .csh{min-height:0}
 </style>
 </head>
 <body>
@@ -1042,7 +1054,7 @@ const REG_RAP = [["🎂 Feliz cumpleaños", "¡Feliz cumpleaños! 🎂"], ["❤�
 function tRegMsg(i) { REG.msg = REG_RAP[i][1]; SND.ing(); pintarCarrito(); }
 function tDet(k) { DET_AB.has(k) ? DET_AB.delete(k) : DET_AB.add(k); pintarCarrito(); }
 function tCab(k) { CAB = CAB === k ? "" : k; pintarCarrito(); }
-function secc(k, ic, t, res, ok, inner) { const on = CAB === k; return '<div class="cs' + (on ? " ab" : "") + '"><div class="csh" onclick="tCab(\'' + k + '\')"><b>' + ic + " " + t + "</b><em class=\"" + (ok ? "ok" : (/falta|escoge/.test(res) ? "f" : "")) + '">' + res + (ok ? " ✓" : "") + "</em><i>" + (on ? "▾" : "›") + "</i></div>" + (on ? '<div class="csb">' + inner + "</div>" : "") + "</div>"; }
+function secc(k, ic, t, res, ok, inner) { const on = CAB === k; return '<div class="cs cs-' + k + (on ? " ab" : "") + '"><div class="csh" onclick="tCab(\'' + k + '\')"><b>' + ic + " " + t + "</b><em class=\"" + (ok ? "ok" : (/falta|escoge/.test(res) ? "f" : "")) + '">' + res + (ok ? " ✓" : "") + "</em><i>" + (on ? "▾" : "›") + "</i></div>" + (on ? '<div class="csb">' + inner + "</div>" : "") + "</div>"; }
 function pintarCarrito() {
   if (ped.cel && !CLI_TEL) setTimeout(verCliente, 0);
   if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
