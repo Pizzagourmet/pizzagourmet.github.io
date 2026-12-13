@@ -514,7 +514,7 @@ function pintarMenu() {
   $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
-function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); }
+function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
 function repetir() {
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]"); } catch (x) {}
   carrito = ult.filter(i => prodPorId(i.id)).map(i => ({ ...i, u: precioUnit(prodPorId(i.id), i.s) })); guardar(); pintarBarra(); abrirCarrito();
@@ -813,17 +813,23 @@ function crecer() {
   sv.style.width = sv.style.height = from + "px";
   if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; }));
 }
+/* 12 dic 2026 (Aníbal): sonido y vibración suaves al armar y pedir (sin archivos; se apaga con localStorage pg_snd=0) */
+let AC = null; const SND_OFF = (() => { try { return localStorage.getItem("pg_snd") === "0"; } catch (e) { return false; } })();
+function tono(fs, dur, tipo, vol) { if (SND_OFF) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); const t0 = AC.currentTime; fs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), a = t0 + i * dur; o.type = tipo || "sine"; o.frequency.setValueAtTime(f, a); g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(vol || 0.1, a + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, a + dur); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + dur + 0.03); }); } catch (e) {} }
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+const SND = { ing: () => { tono([660, 990], 0.05, "triangle", 0.07); vib(12); }, quita: () => { tono([440], 0.05, "triangle", 0.05); vib(8); }, add: () => { tono([523, 659, 784], 0.08, "sine", 0.11); vib([20, 30, 20]); }, ok: () => { tono([523, 659, 784, 1047], 0.12, "sine", 0.13); vib([30, 50, 30, 50, 90]); }, error: () => { tono([300, 220], 0.09, "square", 0.04); vib(50); } };
 function tIng(k, x) {
   marcarOrigen(); ING_BAK = null; if (S.sug) { delete S.sug; $("pNom").textContent = P.nom; } ULTIMO = k + "|" + x;
   const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
   if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
   else { m.ing[x] = q + 1; if (need && cuenta(m.ing) === need) { ABIERTA = S.mitad && k === 0 ? "ing1" : ""; ABRIO = !!ABIERTA; } }   /* 12 dic 2026: completó → se cierra y abre la siguiente */
+  ((m.ing[x] || 0) > q ? SND.ing : SND.quita)();
   pintarProd();
 }
-function tGratis(k, x) { marcarOrigen(); ULTIMO = k + "|" + x; const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) g.splice(i, 1); else if (g.length < 2) g.push(x); else return aviso("Máximo 2 sin costo."); pintarProd(); }
-function tEsp(x) { const i = S.esp.indexOf(x); if (i >= 0) { S.esp.splice(i, 1); ULT_ESP = ""; } else { S.esp.push(x); ULT_ESP = x; } pintarProd(); ULT_ESP = ""; }
-function aviso(t) { $("pAdd").innerHTML = "⚠️ " + esc(t); setTimeout(pintarProd, 1400); }
+function tGratis(k, x) { marcarOrigen(); ULTIMO = k + "|" + x; const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) { g.splice(i, 1); SND.quita(); } else if (g.length < 2) { g.push(x); SND.ing(); } else return aviso("Máximo 2 sin costo."); pintarProd(); }
+function tEsp(x) { const i = S.esp.indexOf(x); if (i >= 0) { S.esp.splice(i, 1); ULT_ESP = ""; SND.quita(); } else { S.esp.push(x); ULT_ESP = x; SND.ing(); } pintarProd(); ULT_ESP = ""; }
+function aviso(t) { SND.error(); $("pAdd").innerHTML = "⚠️ " + esc(t); setTimeout(pintarProd, 1400); }
 function falta() {
   if (!P.t) return P.sab && !S.sabor ? "Escoge el sabor" : "";
   const need = necesarios();
@@ -853,7 +859,7 @@ function agregar() {
   if (falta()) return;
   const it = { id: P.id, s: S, q: Q, u: precioUnit(P, S) };
   if (editando >= 0) carrito[editando] = it; else carrito.push(it);
-  guardar(); cerrar("hProd"); pintarBarra();
+  guardar(); cerrar("hProd"); pintarBarra(); SND.add();
 }
 
 /* ============ CARRITO ============ */
@@ -1002,7 +1008,7 @@ setTimeout(() => { try { fetch(HORNO_VID, { cache: "force-cache" }).catch(() => 
 function hornoPaso(t, w) { const m = $("hMsg"), b = $("hBar"); if (m) m.textContent = t; if (b) b.style.width = w + "%"; }
 function hornoCerrar() { const o = $("hornoOv"); if (o) o.remove(); }
 function hornoPizzerito(r, body, wa) {
-  const o = $("hornoOv"); if (!o) return;
+  const o = $("hornoOv"); if (!o) return; SND.ok();
   const sede = SEDE.nombre.replace(/^Pizza Gourmet /, "");
   o.innerHTML = '<div class="hz"><img class="pzt" src="' + ING_DIR.replace("ing/", "") + 'pizzerito.webp" alt="Pizzerito"><div class="glb">' + (r.programado ? "¡Tu pedido quedó programado! 📅<small>Lo tendremos listo para " + esc(r.programado) + " en " + esc(sede) + "</small>" : "¡Tu pizza está en preparación! 🔥<small>Ya la estamos haciendo en " + esc(sede) + "</small>") + '</div><div class="hnl">TU NÚMERO DE PEDIDO</div><div class="hnum">' + esc(r.code) + "</div>" + (r.prueba ? '<div class="hnl" style="color:#ff8a80">🧪 Pedido de prueba · sale en la caja como «NO PREPARAR»</div>' : "") + '<a class="btn hwa" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a><button class="hver" onclick="hornoCerrar()">Ver el detalle de mi pedido</button></div>';
 }
