@@ -1263,7 +1263,7 @@ function bloqueCliente() {
 function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value' + (k === "cel" ? ';verCliente()' : "") + '">'; }
 function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarrito(); }
 function validar() {
-  if (CAJA) { if (!MESA) return "Escoge la mesa en el plano."; if (ped.tipo === "domicilio" && String(ped.dir || "").trim().length < 5) return "Escribe la dirección del domicilio."; return ""; }
+  if (CAJA) { if (!MESA) return "Escoge la mesa en el plano."; if (ped.tipo === "domicilio" && String(ped.dir || "").trim().length < 5) return "Escribe la dirección del domicilio."; if (ped.tipo === "domicilio" && BARRIOS.length && !barrioSel()) return "Escoge el barrio del domicilio."; return ""; }
   if (ped.nombre.trim().length < 3) return "Escribe tu nombre.";
   if (ped.cel.replace(/\D/g, "").length !== 10) return "Escribe tu celular de 10 números.";
   if (ped.tipo === "domicilio" && (ped.dir.trim().length < 5 || !ped.barrio || (ped.barrio === "__otro" && String(ped.barrioOtro || "").trim().length < 3))) return "Escribe la dirección y escoge el barrio.";
@@ -1421,7 +1421,12 @@ async function cobrarMesa(id) {
 
 /* 13 dic 2026 (Aníbal): en la caja TODO en una sola pantalla: a la derecha, debajo de los ingredientes, bebidas + cliente + pago + nota; abajo «Agregar otra» y «Guardar e imprimir» */
 function cjVirgen() { return !!(P && P.t && S && S.m && S.m.every(m => !Object.keys(m.ing || {}).length && !(m.gratis || []).length)); }
-function cjTotal() { return carrito.reduce((a, i) => a + i.u * i.q, 0) + (P && P.t && !falta() && !cjVirgen() && editando < 0 ? precioUnit(P, S) * Q : 0) + (MESA && MESA.tipo === "domicilio" ? domi() : 0); }
+/* 13 dic 2026 (Aníbal): empaque por pizza en domicilios y para llevar (no en mesas) */
+const EMP_T = { micro: 1000, mini: 1000, junior: 1500, estandar: 1500, mediana: 2000, grande: 2000, familiar: 3000 };
+const cjArmaLista = () => P && P.t && !falta() && !cjVirgen() && editando < 0;
+function cjEmpCar() { if (!MESA || MESA.tipo === "mesa") return 0; return carrito.reduce((a, i) => { const p = prodPorId(i.id); return a + (p && p.t ? (EMP_T[p.t] || 0) * i.q : 0); }, 0); }
+function cjEmp() { return cjEmpCar() + (MESA && MESA.tipo !== "mesa" && cjArmaLista() ? (EMP_T[P.t] || 0) * Q : 0); }
+function cjTotal() { return carrito.reduce((a, i) => a + i.u * i.q, 0) + (cjArmaLista() ? precioUnit(P, S) * Q : 0) + cjEmp() + (MESA && MESA.tipo === "domicilio" ? domi() : 0); }
 function cjBeb(id, sab) { const p = prodPorId(id); if (!p) return; const k = carrito.findIndex(i => i.id === id && (i.s.sabor || "") === (sab || "")); if (k >= 0) carrito[k].q++; else carrito.push({ id, s: sab ? { sabor: sab } : {}, q: 1, u: p.pr }); guardar(); pintarBarra(); try { SND.add(); } catch (e) {} cjPedRender(); cjPie(); }
 let CJ_BEB_AB = false;
 function cjFinHtml() {
@@ -1429,7 +1434,7 @@ function cjFinHtml() {
   const nb = carrito.filter(i => !(prodPorId(i.id) || {}).t).reduce((x, i) => x + i.q, 0);   /* 13 dic 2026 (Aníbal): bebidas se abren y se cierran */
   let h = '<div class="cjfin"><div class="cjft cjbh' + (CJ_BEB_AB ? " ab" : "") + '" onclick="CJ_BEB_AB=!CJ_BEB_AB;pintarProd()"><span>🥤 Bebidas</span><em>' + (nb ? nb + " en el pedido" : "opcional") + "</em><i>" + (CJ_BEB_AB ? "▾" : "›") + "</i></div>" + (CJ_BEB_AB ? '<div class="cjbebs">' + bebs.map(p => p.sab ? '<div class="cjbs"><b>' + esc(p.nom) + " · " + plata(p.pr) + "</b><div>" + SABORES[p.sab].map(x => '<button onclick="cjBeb(&quot;' + p.id + '&quot;,&quot;' + esc(x) + '&quot;)">' + esc(x) + "</button>").join("") + "</div></div>" : '<button class="cjb1" onclick="cjBeb(&quot;' + p.id + '&quot;)">' + esc(p.nom) + "<small>" + plata(p.pr) + "</small></button>").join("") + "</div>" : "");
   h += '<div class="cjft">👤 Cliente <small>(opcional' + (MESA && MESA.tipo === "domicilio" ? "; la dirección sí es obligatoria" : "") + ")</small></div><div class=\"cjdos\"><div>" + campo("nombre", "Nombre", "text", "Nombre") + "</div><div>" + campo("cel", "Celular", "tel", "300 000 0000") + "</div></div>";
-  if (MESA && MESA.tipo === "domicilio") h += '<div class="cjdos"><div>' + campo("dir", "Dirección", "text", "Calle, número, casa") + "</div><div>" + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;cjPedRender();cjPie()"><option value="">Escoge el barrio</option>' + BARRIOS.map(x => "<option" + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + "</select>" : campo("barrio", "Barrio", "text", "Barrio")) + "</div></div>" + campo("ref", "Referencia (opcional)", "text", "Ej. frente a la tienda");
+  if (MESA && MESA.tipo === "domicilio") h += '<div class="cjdos"><div>' + campo("dir", "Dirección", "text", "Calle, número, casa") + "</div><div>" + (BARRIOS.length ? '<label class="f">Barrio <b style="color:#c62828">*</b></label><select class="in" onchange="ped.barrio=this.value;cjPedRender();cjPie()"><option value="">Escoge el barrio</option>' + BARRIOS.map(x => "<option" + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + "</select>" : campo("barrio", "Barrio", "text", "Barrio")) + "</div></div>" + campo("ref", "Referencia (opcional)", "text", "Ej. frente a la tienda");
   const pags = cjPagos();
   h += '<div class="cjft">💳 Pago</div><div class="cjpags">' + pags.map(x => '<button class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=&quot;' + esc(x) + '&quot;;pintarProd()">' + esc(x) + "</button>").join("") + '</div>' + (/efectivo/i.test(ped.pago || "") ? '<label class="f">¿Con cuánto paga? (opcional)</label><input type="number" inputmode="numeric" value="' + esc(ped.pagaCon || "") + '" placeholder="Ej. 50000" oninput="ped.pagaCon=this.value;cjDev()"><div id="cjDevA" class="cjdevA"></div>' : "");
   h += '<div class="cjft">📝 Nota <small>(opcional)</small></div><textarea class="cjnota" oninput="ped.nota=this.value" placeholder="Ej. sin cebolla en una mitad">' + esc(ped.nota || "") + "</textarea><div id=\"cjErrA\" class=\"cjerr2\"></div></div>";
@@ -1439,7 +1444,7 @@ function cjPedRender() {
   if (MESA) cjBorrCar();
   const iz = $("pIzq"); if (!iz) return; let d = $("cjPed"); if (!d) { d = document.createElement("div"); d.id = "cjPed"; iz.appendChild(d); }
   if (!carrito.length) { d.innerHTML = ""; d.style.display = "none"; return; } d.style.display = "";
-  d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
+  d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (cjEmp() ? '<div class="cjpl"><span>📦 Empaque</span><b>' + plata(cjEmp()) + "</b><span></span></div>" : "") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>🛵 Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
 }
 
 function cjDev() { const d = $("cjDevA"); if (!d) return; const t = cjTotal(), v = +ped.pagaCon || 0; d.textContent = v && v >= t ? "Devuelta: " + plata(v - t) : v ? "Falta: " + plata(t - v) : ""; d.style.color = v && v < t ? "#c62828" : "#1f7a44"; }
@@ -1457,9 +1462,12 @@ function cjPie() {
 async function cjGuardar(pagado) {
   ped.pagado = !!pagado;
   const e = $("cjErrA"), msg = t => { if (e) { e.textContent = "⚠️ " + t; e.scrollIntoView({ behavior: "smooth", block: "center" }); } };
-  if (P && P.t && editando < 0 && !cjVirgen()) { const f = falta(); if (f) return msg("La pizza que estás armando: " + f); carrito.push({ id: P.id, s: S, q: Q, u: precioUnit(P, S) }); guardar(); pintarBarra(); }
-  if (!carrito.length) return msg("El pedido está vacío.");
+  /* 13 dic 2026: revisar todo ANTES de meter la pizza al pedido, para que no se duplique si falta algo */
+  const arma = P && P.t && editando < 0 && !cjVirgen();
+  if (arma) { const f = falta(); if (f) return msg("La pizza que estás armando: " + f); }
+  if (!carrito.length && !arma) return msg("El pedido está vacío.");
   const v = validar(); if (v) return msg(v);
+  if (arma) { carrito.push({ id: P.id, s: S, q: Q, u: precioUnit(P, S) }); guardar(); pintarBarra(); P = null; }
   cerrar("hProd"); $("hCar").classList.add("on"); pintarCarrito(); return cjEnviar();
 }
 function cjBloque() { if (!MESA) return '<div class="cjb"><span>🍽️ Falta escoger la mesa</span><button onclick="cerrar(\'hCar\');abrirPlano()">Escoger</button></div>'; return '<div class="cjb"><span>' + cjIco(MESA.tipo) + " " + esc(cjNom(MESA)) + ' <small style="opacity:.7">· ' + esc(MESA.piso) + '</small></span><button onclick="cerrar(\'hCar\');abrirPlano()">Cambiar</button></div>'; }
@@ -1471,12 +1479,12 @@ function cjItems() {
 async function cjEnviar() {
   if (enviando) return; enviando = true;
   $("cPie").innerHTML = '<button class="btn" disabled>🧾 Guardando…</button>';
-  const body = { sede: SEDE.id, caja: CJ.caja, mesaId: MESA.id, mesa: MESA.n, piso: MESA.piso, tipo: MESA.tipo, nombre: ped.nombre || "", celular: ped.cel || "", direccion: ped.dir || "", barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : (ped.barrio || ""), referencia: ped.ref || "", domicilio: MESA.tipo === "domicilio" ? domi() : 0,
+  const body = { sede: SEDE.id, caja: CJ.caja, mesaId: MESA.id, mesa: MESA.n, piso: MESA.piso, tipo: MESA.tipo, nombre: ped.nombre || "", celular: ped.cel || "", direccion: ped.dir || "", barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : (ped.barrio || ""), referencia: ped.ref || "", domicilio: MESA.tipo === "domicilio" ? domi() : 0, empaque: cjEmp(),
     pago: ped.pago || "Efectivo", pagado: !!ped.pagado, paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, nota: ped.nota || "", items: cjItems() };
   let r = null; try { r = await cjFetch("pedido", body); } catch (e) { r = { error: e && e.message === "clave" ? "Clave incorrecta" : "No hay internet. Intenta otra vez." }; }
   enviando = false;
   if (!r || !r.ok) { pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo guardar.") + "</div>"; return; }
-  const m = MESA; delete CJ_B[m.id]; cjBorrSave(); carrito = []; guardar(); pintarBarra(); pintarMenu(); MESA = null; ped.nombre = ""; ped.cel = ""; ped.dir = ""; ped.nota = ""; ped.pagado = false; ped.pagaCon = "";
+  const m = MESA; delete CJ_B[m.id]; cjBorrSave(); carrito = []; guardar(); pintarBarra(); pintarMenu(); MESA = null; ped.nombre = ""; ped.cel = ""; ped.dir = ""; ped.barrio = ""; ped.barrioOtro = ""; ped.ref = ""; ped.nota = ""; ped.pagado = false; ped.pagaCon = "";
   $("cBody").innerHTML = '<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🧾</div><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">PEDIDO GUARDADO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">' + cjIco(m.tipo) + " " + esc(cjNom(m)) + " · " + plata(r.total) + '</h2><div class="nota" style="font-size:15px">🖨️ La comanda sale en la impresora.<br>⏳ Sube sola a la caja ' + (body.pagado ? "<b>ya pagada</b> " : "") + "cuando Odoo vuelva." + (r.prueba ? "<br>🧪 Prueba: sale como «NO PREPARAR»." : "") + "</div></div>";
   $("cPie").innerHTML = '<button class="btn" onclick="cerrar(\'hCar\');abrirPlano()">🍽️ Siguiente pedido</button>';
   cjCargar(false);
