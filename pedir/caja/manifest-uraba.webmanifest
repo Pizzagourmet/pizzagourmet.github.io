@@ -1,0 +1,21 @@
+{
+ "name": "Caja · Nuestro Urabá",
+ "short_name": "Caja Urabá",
+ "start_url": "./?sede=uraba",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#111111",
+ "theme_color": "#111111",
+ "icons": [
+  {
+   "src": "../caja-uraba-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../caja-uraba-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

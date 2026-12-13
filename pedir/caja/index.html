@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caja · Pizza Gourmet</title><meta name="theme-color" content="#111111">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f4f4f4;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;display:flex;flex-direction:column}
+header{background:#111;color:#fff;padding:18px 24px;border-bottom:5px solid #f9c80e;display:flex;align-items:center;gap:16px}
+header img{height:46px}header h1{margin:0;font-size:22px}header small{display:block;color:#f9c80e;font-size:14px;font-weight:600}
+main{flex:1;display:flex;gap:24px;padding:28px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+a.b{flex:1 1 320px;max-width:520px;min-height:260px;background:#fff;border-radius:22px;border:2px solid #e3e3e3;text-decoration:none;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.06);transition:.15s}
+a.b:hover{transform:translateY(-3px);border-color:#f9c80e}
+a.b .i{font-size:72px}a.b b{font-size:28px}a.b span{color:#555;font-size:16px;text-align:center;max-width:340px}
+a.b.c{background:#111;color:#fff;border-color:#111}a.b.c span{color:#ddd}a.b.c b{color:#f9c80e}
+footer{text-align:center;color:#777;font-size:13px;padding:14px}
+</style></head><body>
+<header><img src="../logo.png" alt="Pizza Gourmet"><div><h1>Caja</h1><small id="sd">Pizza Gourmet</small></div></header>
+<main>
+ <a class="b" id="bw"><div class="i">📋</div><b>Pedidos web</b><span>Todos los pedidos que van llegando por el menú web de la sede.</span></a>
+ <a class="b c" id="bc"><div class="i">🧾</div><b>Caja de contingencia</b><span>Úsala si Odoo no funciona. Lo que cobres aquí queda guardado y sube solo a Odoo.</span></a>
+</main>
+<footer>La clave es la de tu sede. Pizzerito IAsistente te la envió por WhatsApp.</footer>
+<script>
+var N={uraba:"Nuestro Urabá",ortiz:"Ortíz",monteria:"Nuestro Montería",turbo:"Turbo"};
+var h=(location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/)||[])[1];
+var S=h||new URLSearchParams(location.search).get("sede")||"";
+if(!N[S]){document.querySelector("main").innerHTML='<p style="font-size:20px">Abre el link de tu sede.</p>';}
+else{
+ document.getElementById("sd").textContent="Pizza Gourmet "+N[S];document.title="Caja · "+N[S];
+ var base=h?"/":"../";
+ document.getElementById("bc").href=base+"?sede="+S+"&caja=1";
+ document.getElementById("bw").href="https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel?sede="+S;
+ var m=document.createElement("link");m.rel="manifest";m.href="manifest-"+S+".webmanifest";document.head.appendChild(m);
+}
+</script></body></html>
