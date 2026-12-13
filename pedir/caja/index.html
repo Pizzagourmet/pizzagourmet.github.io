@@ -11,12 +11,19 @@ a.b:hover{transform:translateY(-3px);border-color:#f9c80e}
 a.b .i{font-size:72px}a.b b{font-size:28px}a.b span{color:#555;font-size:16px;text-align:center;max-width:340px}
 a.b.c{background:#111;color:#fff;border-color:#111}a.b.c span{color:#ddd}a.b.c b{color:#f9c80e}
 footer{text-align:center;color:#777;font-size:13px;padding:14px}
+
+nav{display:flex;gap:8px;padding:8px 12px;background:#111}
+nav button{flex:1;font-size:18px;font-weight:700;padding:12px;border-radius:12px;border:0;background:#2a2a2a;color:#ddd;cursor:pointer}
+nav button.on{background:#f9c80e;color:#111}
+.fr{flex:1;border:0;width:100%;display:none;background:#fff}.fr.on{display:block}
+body.app header{padding:8px 16px}body.app header img{height:32px}body.app header h1{font-size:17px}body.app main,body.app footer{display:none}
 </style></head><body>
 <header><img src="../logo.png" alt="Pizza Gourmet"><div><h1>Caja</h1><small id="sd">Pizza Gourmet</small></div></header>
 <main>
  <a class="b" id="bw"><div class="i">📋</div><b>Pedidos web</b><span>Todos los pedidos que van llegando por el menú web de la sede.</span></a>
  <a class="b c" id="bc"><div class="i">🧾</div><b>Caja de contingencia</b><span>Úsala si Odoo no funciona. Lo que cobres aquí queda guardado y sube solo a Odoo.</span></a>
 </main>
+<nav id="nav" hidden><button id="tw" onclick="ver('w')">📋 Pedidos web</button><button id="tc" onclick="ver('c')">🧾 Caja de contingencia</button></nav><iframe class="fr" id="fw" allow="clipboard-write; notifications" title="Pedidos web"></iframe><iframe class="fr" id="fc" allow="clipboard-write" title="Caja de contingencia"></iframe>
 <footer>La clave es la de tu sede. Pizzerito IAsistente te la envió por WhatsApp.</footer>
 <script>
 var N={uraba:"Nuestro Urabá",ortiz:"Ortíz",monteria:"Nuestro Montería",turbo:"Turbo"};
@@ -28,6 +35,14 @@ else{
  var base=h?"/":"../";
  document.getElementById("bc").href=base+"?sede="+S+"&caja=1";
  document.getElementById("bw").href="https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel?sede="+S;
+
+ var U={w:"https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel?sede="+S,c:base+"?sede="+S+"&caja=1"};
+ window.ver=function(t){document.body.classList.add("app");document.getElementById("nav").hidden=false;
+  var f=document.getElementById("f"+t);if(!f.src)f.src=U[t];
+  ["w","c"].forEach(function(x){document.getElementById("f"+x).classList.toggle("on",x===t);document.getElementById("t"+x).classList.toggle("on",x===t);});
+  try{localStorage.setItem("pg_caja_tab",t)}catch(e){}};
+ document.getElementById("bw").onclick=function(e){e.preventDefault();ver("w")};
+ document.getElementById("bc").onclick=function(e){e.preventDefault();ver("c")};
  var m=document.createElement("link");m.rel="manifest";m.href="manifest-"+S+".webmanifest";document.head.appendChild(m);
 }
 </script></body></html>
