@@ -195,6 +195,12 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #hornoOv .hpz{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-165px 0 0 -115px;animation:entraHorno 1.5s 1s cubic-bezier(.5,0,.75,0) forwards}
 #hornoOv .hpz svg{width:100%;height:100%;display:block}
 @keyframes entraHorno{0%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateX(calc(-50vw + 30px)) scale(.3);opacity:0}}
+#hornoOv .hvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none}
+#hornoOv.vid .hvid{opacity:1}
+#hornoOv.vid .boca,#hornoOv.vid .lenguas{display:none}
+#hornoOv.vid .hpz{width:150px;height:150px;margin:-75px 0 0 -75px;animation:bandaHorno 2.8s .2s linear forwards}
+#hornoOv.vid .hmsg,#hornoOv.vid .hbar{margin-top:150px}#hornoOv.vid .hbar{margin-top:190px}#hornoOv.vid .hmsg{text-shadow:0 2px 8px #000}
+@keyframes bandaHorno{0%{transform:translateX(48vw);opacity:1}78%{opacity:1}100%{transform:translateX(-24vw) scale(.8);opacity:0}}
 #hornoOv .hmsg{position:absolute;left:0;right:0;top:50%;margin-top:110px;text-align:center;font-weight:900;font-size:18px}
 #hornoOv .hbar{position:absolute;left:15%;right:15%;top:50%;margin-top:150px;height:8px;border-radius:4px;background:#222;overflow:hidden}#hornoOv .hbar i{display:block;height:100%;width:10%;background:#FFD200;transition:width .9s}
 #hornoOv .hz{width:100%;max-width:420px;padding:20px 22px;text-align:center;background:radial-gradient(circle at 50% 30%,#2b2210 0,#000 65%);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeIn .4s}
@@ -986,9 +992,13 @@ function hornoAbrir() {
   hornoCerrar();
   const pz = carrito.map(i => [i, prodPorId(i.id)]).find(([i, p]) => p && p.t);
   const ov = document.createElement("div"); ov.id = "hornoOv";
-  ov.innerHTML = '<div class="hb"><div class="boca"><div class="fuego"></div>' + Array.from({ length: 9 }, (_, i) => '<i class="lg" style="left:' + (4 + i * 9) + 'px;--d:' + (0.65 + (i * 37 % 50) / 100).toFixed(2) + 's;--r:' + ((i * 53) % 90) / 100 + 's;--w:' + (26 + (i * 7) % 16) + 'px"></i>').join("") + Array.from({ length: 7 }, (_, i) => '<b class="ch" style="left:' + (10 + i * 11) + 'px;--d:' + (1.1 + (i * 29 % 60) / 100).toFixed(2) + 's;--r:' + ((i * 41) % 100) / 100 + 's"></b>').join("") + '</div><div class="lenguas">' + Array.from({ length: 4 }, (_, i) => '<i class="lg" style="top:' + (30 + i * 45) + 'px;--d:' + (0.7 + i * 0.13).toFixed(2) + 's;--r:' + (i * 0.21).toFixed(2) + 's;--w:30px"></i>').join("") + '</div><div class="hpz">' + (pz ? pizzaSVG(pz[0].s, true, pz[1]) : '<span style="font-size:120px">🍕</span>') + '</div><div class="hmsg" id="hMsg">🔥 Prendiendo el horno…</div><div class="hbar"><i id="hBar"></i></div></div>';
+  ov.innerHTML = '<div class="hb"><video class="hvid" src="' + HORNO_VID + '" autoplay muted loop playsinline preload="auto"></video><div class="boca"><div class="fuego"></div>' + Array.from({ length: 9 }, (_, i) => '<i class="lg" style="left:' + (4 + i * 9) + 'px;--d:' + (0.65 + (i * 37 % 50) / 100).toFixed(2) + 's;--r:' + ((i * 53) % 90) / 100 + 's;--w:' + (26 + (i * 7) % 16) + 'px"></i>').join("") + Array.from({ length: 7 }, (_, i) => '<b class="ch" style="left:' + (10 + i * 11) + 'px;--d:' + (1.1 + (i * 29 % 60) / 100).toFixed(2) + 's;--r:' + ((i * 41) % 100) / 100 + 's"></b>').join("") + '</div><div class="lenguas">' + Array.from({ length: 4 }, (_, i) => '<i class="lg" style="top:' + (30 + i * 45) + 'px;--d:' + (0.7 + i * 0.13).toFixed(2) + 's;--r:' + (i * 0.21).toFixed(2) + 's;--w:30px"></i>').join("") + '</div><div class="hpz">' + (pz ? pizzaSVG(pz[0].s, true, pz[1]) : '<span style="font-size:120px">🍕</span>') + '</div><div class="hmsg" id="hMsg">🔥 Prendiendo el horno…</div><div class="hbar"><i id="hBar"></i></div></div>';
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
+  /* 12 dic 2026: horno de banda real (Kling) de fondo; si el video no carga, queda el horno dibujado */
+  const v = ov.querySelector(".hvid"); if (v) { v.addEventListener("playing", () => { if (!ov.classList.contains("vid")) { ov.classList.add("vid"); const h = ov.querySelector(".hpz"); if (h) { h.style.animation = "none"; void h.offsetWidth; h.style.animation = ""; } } }, { once: true }); try { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
 }
+const HORNO_VID = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/horno.mp4";
+setTimeout(() => { try { fetch(HORNO_VID, { cache: "force-cache" }).catch(() => {}); } catch (e) {} }, 4000);   /* lo deja listo en el celular */
 function hornoPaso(t, w) { const m = $("hMsg"), b = $("hBar"); if (m) m.textContent = t; if (b) b.style.width = w + "%"; }
 function hornoCerrar() { const o = $("hornoOv"); if (o) o.remove(); }
 function hornoPizzerito(r, body, wa) {
