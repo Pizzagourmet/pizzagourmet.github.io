@@ -1648,7 +1648,7 @@ function cjDetHtml(code) {
   return x + "</div>";
 }
 function cjVerCola() { CJ_VISTA = "cola"; const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>⏳ Pedidos de la contingencia</b><button onclick="abrirPlano()">🍽️ Mesas</button></div>' + cjListaHtml(); }
-function cjIniciar() { try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); const ml = document.querySelector('link[rel="manifest"]'); if (ml) ml.href = "caja-" + SEDE.id + ".webmanifest"; } catch (e) {}
+function cjIniciar() { try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); const ml = document.querySelector('link[rel="manifest"]'); if (ml) ml.href = "caja-" + SEDE.id + ".webmanifest"; document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l => l.href = "caja-" + SEDE.id + "-192.png"); document.title = "Caja · " + SEDE.nombre.replace(/^Pizza Gourmet /, ""); } catch (e) {}
   document.body.classList.add("caja"); cjTop(); cjCargar(true); setInterval(() => cjCargar(false), 20000); }
 const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
 const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
