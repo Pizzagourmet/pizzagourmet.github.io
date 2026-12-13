@@ -182,7 +182,14 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #hornoOv .boca{position:absolute;left:0;top:50%;width:96px;height:240px;margin-top:-170px;border:10px solid #3a2418;border-left:0;border-radius:0 10px 10px 0;background:#1a0a05;overflow:hidden;box-shadow:0 0 0 4px #5a3a2a,0 0 60px 10px rgba(255,120,20,.35);transform:translateX(-110%);animation:bocaEntra .5s .1s ease-out forwards}
 #hornoOv .boca:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,#4a2a1a 0 22px,#2a160c 22px 24px)}
 #hornoOv .fuego{position:absolute;left:-20px;right:-10px;bottom:-10px;height:85%;background:radial-gradient(ellipse at 40% 100%,#fff3a0 0,#ffcc33 18%,#ff8a1c 38%,#e5480f 58%,rgba(120,20,5,.0) 80%);filter:blur(2px);animation:llama .35s ease-in-out infinite alternate;transform-origin:50% 100%}
-#hornoOv .fuego.f2{opacity:.7;animation-duration:.5s;left:-30px;height:70%}
+#hornoOv .fuego{height:45%;opacity:.9}
+#hornoOv .boca .lg{position:absolute;bottom:-14px;width:var(--w);height:calc(var(--w) * 2.6);margin-left:calc(var(--w) / -2);border-radius:50% 50% 45% 45% / 70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 85%,#fffbe0 0,#ffe066 22%,#ffab1f 45%,#f05a12 70%,rgba(200,40,10,0) 100%);filter:blur(1.5px);mix-blend-mode:screen;transform-origin:50% 100%;animation:lengua var(--d) var(--r) ease-in infinite;opacity:0}
+@keyframes lengua{0%{transform:translateY(10px) scale(.7,.5);opacity:0}15%{opacity:1}55%{transform:translateY(-70px) scale(.85,1.1) skewX(6deg);opacity:.95}100%{transform:translateY(-150px) scale(.25,.6) skewX(-8deg);opacity:0}}
+#hornoOv .boca .ch{position:absolute;bottom:10px;width:4px;height:4px;border-radius:50%;background:#ffd36a;box-shadow:0 0 6px 2px #ff8a1c;animation:chispa var(--d) var(--r) linear infinite;opacity:0}
+@keyframes chispa{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(14px,-210px);opacity:0}}
+#hornoOv .lenguas{position:absolute;left:96px;top:50%;margin-top:-170px;width:40px;height:240px;transform:translateX(-200px);animation:bocaEntra .5s .1s ease-out forwards;pointer-events:none}
+#hornoOv .lenguas .lg{position:absolute;left:0;width:30px;height:46px;border-radius:30% 70% 70% 30% / 50% 50% 50% 50%;background:radial-gradient(ellipse at 15% 50%,#fff3a0 0,#ffb52a 40%,#f05a12 70%,rgba(200,40,10,0) 100%);filter:blur(1.5px);mix-blend-mode:screen;transform-origin:0 50%;animation:lamer var(--d) var(--r) ease-in-out infinite alternate}
+@keyframes lamer{from{transform:scaleX(.4) rotate(-14deg);opacity:.5}to{transform:scaleX(1.25) rotate(-28deg) translateY(-8px);opacity:1}}
 @keyframes llama{from{transform:scaleY(.88) skewX(-3deg)}to{transform:scaleY(1.06) skewX(3deg)}}
 @keyframes bocaEntra{to{transform:none}}
 #hornoOv .hpz{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-165px 0 0 -115px;animation:entraHorno 1.5s 1s cubic-bezier(.5,0,.75,0) forwards}
@@ -979,7 +986,7 @@ function hornoAbrir() {
   hornoCerrar();
   const pz = carrito.map(i => [i, prodPorId(i.id)]).find(([i, p]) => p && p.t);
   const ov = document.createElement("div"); ov.id = "hornoOv";
-  ov.innerHTML = '<div class="hb"><div class="boca"><div class="fuego"></div><div class="fuego f2"></div></div><div class="hpz">' + (pz ? pizzaSVG(pz[0].s, true, pz[1]) : '<span style="font-size:120px">🍕</span>') + '</div><div class="hmsg" id="hMsg">🔥 Prendiendo el horno…</div><div class="hbar"><i id="hBar"></i></div></div>';
+  ov.innerHTML = '<div class="hb"><div class="boca"><div class="fuego"></div>' + Array.from({ length: 9 }, (_, i) => '<i class="lg" style="left:' + (4 + i * 9) + 'px;--d:' + (0.65 + (i * 37 % 50) / 100).toFixed(2) + 's;--r:' + ((i * 53) % 90) / 100 + 's;--w:' + (26 + (i * 7) % 16) + 'px"></i>').join("") + Array.from({ length: 7 }, (_, i) => '<b class="ch" style="left:' + (10 + i * 11) + 'px;--d:' + (1.1 + (i * 29 % 60) / 100).toFixed(2) + 's;--r:' + ((i * 41) % 100) / 100 + 's"></b>').join("") + '</div><div class="lenguas">' + Array.from({ length: 4 }, (_, i) => '<i class="lg" style="top:' + (30 + i * 45) + 'px;--d:' + (0.7 + i * 0.13).toFixed(2) + 's;--r:' + (i * 0.21).toFixed(2) + 's;--w:30px"></i>').join("") + '</div><div class="hpz">' + (pz ? pizzaSVG(pz[0].s, true, pz[1]) : '<span style="font-size:120px">🍕</span>') + '</div><div class="hmsg" id="hMsg">🔥 Prendiendo el horno…</div><div class="hbar"><i id="hBar"></i></div></div>';
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
 }
 function hornoPaso(t, w) { const m = $("hMsg"), b = $("hBar"); if (m) m.textContent = t; if (b) b.style.width = w + "%"; }
