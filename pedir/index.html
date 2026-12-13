@@ -511,9 +511,7 @@ const HOR_CORTO = { uraba: "Todos los días · 12 m – 9 pm", ortiz: "Lun a vie
 function pintarSedes() {
   let d = document.getElementById("sedes"); if (!d) { d = document.createElement("div"); d.id = "sedes"; document.body.appendChild(d); }
   let ult = ""; try { ult = localStorage.getItem("pg_ultsede") || ""; } catch (e) {}
-  let ks = ["uraba", "ortiz", "monteria", "turbo"].filter(k => SEDES[k]);
-  const peso = k => (CERCA && CIUDAD[k][1] === CERCA ? 0 : 2) + (k === ult ? 0 : 1);
-  if (CERCA || ult) ks = ks.slice().sort((x, y) => peso(x) - peso(y));
+  const ks = ["uraba", "monteria", "ortiz", "turbo"].filter(k => SEDES[k]);   /* 12 dic 2026 (Aníbal): orden fijo — Nuestro Urabá, Nuestro Montería, Ortíz, Turbo */
   d.innerHTML = '<div class="stop"><img src="' + (location.hostname.endsWith("pizzagourmet.com.co") ? "/" : "/pedir/") + 'logo.png" alt="Pizza Gourmet"><h1>¿Desde qué <span>sede</span> pides?</h1><p>Escoge tu sede y crea la pizza de tus sueños 🍕</p><button class="sloc" onclick="sedeCerca(this)">' + (CERCA ? "📍 Ya te ubicamos" : "📍 Usar mi ubicación para la más cercana") + '</button></div><div class="slista">' +
     ks.map(k => { const x = SEDES[k], e = estadoDe(x), inf = SEDE_INFO[k], ab = /^Abierto/.test(e[1]), cerca = CERCA && CIUDAD[k][1] === CERCA, mia = k === ult;
       return '<button class="ssede' + (mia || cerca ? " on" : "") + '" onclick="cambiarSede(\'' + k + '\')">' + (cerca ? '<span class="stag">📍 Cerca de ti</span>' : mia ? '<span class="stag">⭐ Tu sede</span>' : "") + '<div class="ph" style="background-image:url(' + BASE_FOTOS + inf[1] + '.jpg)"></div><div class="tx"><div class="ciu">' + CIUDAD[k][0] + '</div><b>' + inf[0] + '</b><div class="h">' + esc(HOR_CORTO[k] || x.horarioTxt) + '</div><span class="est' + (ab ? " ab" : "") + '"><i></i>' + esc(e[1].replace("cierra a las ", "cierra ").replace(/:00/g, "")) + '</span></div><span class="sbtn">›</span></button>'; }).join("") +
