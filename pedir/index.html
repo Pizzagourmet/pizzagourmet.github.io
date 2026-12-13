@@ -443,6 +443,23 @@ main{background:#fff}
 #cjMs .cjcon{padding:10px 16px 0}#cjMs .cjcon label{font-size:13px;font-weight:800;color:#555}#cjMs .cjcon input{width:100%;margin-top:5px;padding:11px;border:1px solid #ccc;border-radius:10px;font-size:17px;font-weight:800}#cjMs .cjdev{margin-top:6px;font-weight:900;color:#1f7a44}
 #cjMs .cjbb{display:flex;flex-direction:column;gap:8px;padding:14px 16px 6px}#cjMs .cjbb button{border:0;border-radius:12px;padding:14px;font-weight:900;font-size:15.5px;cursor:pointer}#cjMs .cjbb .y{background:#FFD200;color:#111}#cjMs .cjbb .k{background:#111;color:#FFD200}
 #cjMs .cjerr{padding:0 16px 14px;color:#c62828;font-weight:800}
+
+@media (min-width:1000px){
+body.caja #pIzq .pz{height:auto;flex:1;min-height:0}
+#cjPed{flex:none;max-height:34%;overflow:auto;background:#fff;border-top:3px solid #FFD200;padding:8px 14px}
+#cjPed .cjpt{font-weight:900;font-size:13px;letter-spacing:.04em;color:#555;margin-bottom:4px}
+#cjPed .cjpl{display:grid;grid-template-columns:1fr auto 34px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed #eee;font-size:15px}#cjPed .cjpl button{border:0;background:#f1f2f4;border-radius:8px;height:30px;cursor:pointer}
+.cjfin{flex:0 0 100%;width:100%;border-top:3px solid #FFD200;margin-top:10px;padding-top:6px}
+.cjft{font-weight:900;font-size:16px;margin:14px 0 8px}.cjft small{font-weight:600;color:#888;font-size:12.5px}
+.cjbebs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cjb1{border:1px solid #d5d8dd;background:#fff;border-radius:10px;padding:10px 6px;font-weight:800;font-size:13.5px;cursor:pointer}.cjb1 small{display:block;color:#777;font-weight:700;margin-top:2px}.cjb1:active{background:#FFD200}
+.cjbs{grid-column:span 2;border:1px solid #d5d8dd;border-radius:10px;padding:8px}.cjbs b{font-size:13px}.cjbs div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cjbs button{border:1px solid #ccc;background:#f7f7f7;border-radius:999px;padding:6px 10px;font-weight:800;font-size:12.5px;cursor:pointer}.cjbs button:active{background:#FFD200}
+.cjdos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cjpags{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cjpags button{border:1px solid #d5d8dd;background:#fff;border-radius:10px;padding:12px 6px;font-weight:900;font-size:14px;cursor:pointer}.cjpags button.on{background:#111;color:#FFD200;border-color:#111}
+.cjnota{width:100%;min-height:60px;border:1px solid #ccc;border-radius:10px;padding:10px;font:inherit}
+.cjerr2{color:#c62828;font-weight:900;margin:10px 0 4px}
+body.caja #hProd .pie{display:flex;gap:8px;align-items:center}body.caja #hProd .pie #pAdd.cjag{background:#fff;color:#111;border:2px solid #111;flex:0 0 auto;width:auto!important;padding-left:18px;padding-right:18px}
+body.caja #hProd .pie .cjgu{flex:1 1 auto;width:auto!important;margin:0}
+}
 /* 13 dic 2026: ticket estilo Odoo en el modo caja */
 .cjtk{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3d9e0;margin:10px 0;font-family:Roboto,system-ui,sans-serif;color:#222}.cjtk .th{background:#714B67;color:#fff;padding:9px 12px;font-weight:800;font-size:14px}
 .cjtk .ln{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;font-size:14px;border-bottom:1px solid #f2f2f2}.cjtk .ln b{font-weight:800}.cjtk .ln small{display:block;color:#777;font-size:12px}.cjtk .ln em{display:block;color:#714B67;font-size:12px;font-style:italic}.cjtk .ln.sub{padding-left:26px;color:#333}.cjtk .ln.mt{color:#999;font-size:12px}.cjtk .ln.w{color:#c62828}
@@ -945,6 +962,7 @@ function pintarProd() {
   const err = falta(); $("pQ").textContent = Q;
   $("pAdd").disabled = !!err;
   $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q);
+  if (typeof CAJA !== "undefined" && CAJA && typeof cjPie === "function") cjPie();
 }
 /* el ingrediente sale volando desde el botón hasta la pizza (12 dic 2026) */
 let ORIGEN = null, TK_ULT = "";
@@ -1087,6 +1105,7 @@ function agregar() {
   const it = { id: P.id, s: S, q: Q, u: precioUnit(P, S) };
   if (editando >= 0) carrito[editando] = it; else carrito.push(it);
   guardar(); cerrar("hProd"); pintarBarra(); SND.add();
+  if (CAJA && window.innerWidth >= 1000 && editando < 0 && P && P.t) { const t = P.t; setTimeout(() => abrirArmador(t), 0); }   /* 13 dic 2026: en la caja sigue en la misma pantalla para la siguiente */
 }
 
 /* ============ CARRITO ============ */
@@ -1348,6 +1367,8 @@ function cjLado() {
   const bt = document.createElement("div"); bt.className = "cjbt";
   Array.from(pz.children).filter(e => e.classList.contains("tams") || e.classList.contains("ns")).forEach(e => bt.appendChild(e));
   iz.appendChild(pz); if (bt.children.length) pb.prepend(bt);
+  if (P && P.t && editando < 0) { const fin = document.createElement("div"); fin.innerHTML = cjFinHtml(); pb.appendChild(fin.firstChild); }
+  cjPedRender(); cjPie();
 }
 
 /* 13 dic 2026 (Aníbal): la mesa queda ocupada (verde) solo mientras esté POR COBRAR; al cobrar queda libre aunque el pedido siga en cola. Los domicilios siguen visibles hasta que suban. */
@@ -1375,6 +1396,39 @@ async function cobrarMesa(id) {
   const malos = r && r.out ? r.out.filter(x => !x.ok) : [];
   if (!r || !r.ok || malos.length) { const e = $("cjErr"); if (e) e.textContent = "⚠️ " + ((r && r.error) || malos.map(x => x.code + ": " + x.error).join(" · ")); if (b) { b.disabled = false; b.textContent = "Reintentar"; } await cjCargar(false); return; }
   cerrarMesa(); await cjCargar(true);
+}
+
+/* 13 dic 2026 (Aníbal): en la caja TODO en una sola pantalla: a la derecha, debajo de los ingredientes, bebidas + cliente + pago + nota; abajo «Agregar otra» y «Guardar e imprimir» */
+function cjVirgen() { return !!(P && P.t && S && S.m && S.m.every(m => !Object.keys(m.ing || {}).length && !(m.gratis || []).length)); }
+function cjTotal() { return carrito.reduce((a, i) => a + i.u * i.q, 0) + (P && P.t && !falta() && !cjVirgen() && editando < 0 ? precioUnit(P, S) * Q : 0) + (MESA && MESA.tipo === "domicilio" ? domi() : 0); }
+function cjBeb(id, sab) { const p = prodPorId(id); if (!p) return; const k = carrito.findIndex(i => i.id === id && (i.s.sabor || "") === (sab || "")); if (k >= 0) carrito[k].q++; else carrito.push({ id, s: sab ? { sabor: sab } : {}, q: 1, u: p.pr }); guardar(); pintarBarra(); try { SND.add(); } catch (e) {} cjPedRender(); cjPie(); }
+function cjFinHtml() {
+  const bebs = (MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items;
+  let h = '<div class="cjfin"><div class="cjft">🥤 Bebidas</div><div class="cjbebs">' + bebs.map(p => p.sab ? '<div class="cjbs"><b>' + esc(p.nom) + " · " + plata(p.pr) + "</b><div>" + SABORES[p.sab].map(x => '<button onclick="cjBeb(&quot;' + p.id + '&quot;,&quot;' + esc(x) + '&quot;)">' + esc(x) + "</button>").join("") + "</div></div>" : '<button class="cjb1" onclick="cjBeb(&quot;' + p.id + '&quot;)">' + esc(p.nom) + "<small>" + plata(p.pr) + "</small></button>").join("") + "</div>";
+  h += '<div class="cjft">👤 Cliente <small>(opcional' + (MESA && MESA.tipo === "domicilio" ? "; la dirección sí es obligatoria" : "") + ")</small></div><div class=\"cjdos\"><div>" + campo("nombre", "Nombre", "text", "Nombre") + "</div><div>" + campo("cel", "Celular", "tel", "300 000 0000") + "</div></div>";
+  if (MESA && MESA.tipo === "domicilio") h += '<div class="cjdos"><div>' + campo("dir", "Dirección", "text", "Calle, número, casa") + "</div><div>" + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;cjPedRender();cjPie()"><option value="">Escoge el barrio</option>' + BARRIOS.map(x => "<option" + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + "</select>" : campo("barrio", "Barrio", "text", "Barrio")) + "</div></div>" + campo("ref", "Referencia (opcional)", "text", "Ej. frente a la tienda");
+  const pags = cjPagos();
+  h += '<div class="cjft">💳 Pago</div><div class="cjpags">' + pags.map(x => '<button class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=&quot;' + esc(x) + '&quot;;pintarProd()">' + esc(x) + "</button>").join("") + '</div><label class="chk cjya"><input type="checkbox"' + (ped.pagado ? " checked" : "") + ' onchange="ped.pagado=this.checked"> ✅ Ya pagó</label>' + (/efectivo/i.test(ped.pago || "") ? campo("pagaCon", "¿Con cuánto paga? (opcional)", "number", "Ej. 50000") : "");
+  h += '<div class="cjft">📝 Nota <small>(opcional)</small></div><textarea class="cjnota" oninput="ped.nota=this.value" placeholder="Ej. sin cebolla en una mitad">' + esc(ped.nota || "") + "</textarea><div id=\"cjErrA\" class=\"cjerr2\"></div></div>";
+  return h;
+}
+function cjPedRender() {
+  const iz = $("pIzq"); if (!iz) return; let d = $("cjPed"); if (!d) { d = document.createElement("div"); d.id = "cjPed"; iz.appendChild(d); }
+  if (!carrito.length) { d.innerHTML = ""; d.style.display = "none"; return; } d.style.display = "";
+  d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
+}
+function cjPie() {
+  const pie = document.querySelector("#hProd .pie"); if (!pie || !CAJA || window.innerWidth < 1000) return;
+  let g = $("pGuardar"); if (!g) { g = document.createElement("button"); g.id = "pGuardar"; g.className = "btn cjgu"; g.onclick = cjGuardar; pie.appendChild(g); }
+  g.textContent = "🧾 Guardar e imprimir · " + plata(cjTotal());
+  const a = $("pAdd"); if (a && P && P.t && editando < 0) { a.classList.add("cjag"); if (!falta()) a.textContent = "➕ Agregar y armar otra"; }
+}
+async function cjGuardar() {
+  const e = $("cjErrA"), msg = t => { if (e) { e.textContent = "⚠️ " + t; e.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+  if (P && P.t && editando < 0 && !cjVirgen()) { const f = falta(); if (f) return msg("La pizza que estás armando: " + f); carrito.push({ id: P.id, s: S, q: Q, u: precioUnit(P, S) }); guardar(); pintarBarra(); }
+  if (!carrito.length) return msg("El pedido está vacío.");
+  const v = validar(); if (v) return msg(v);
+  cerrar("hProd"); $("hCar").classList.add("on"); pintarCarrito(); return cjEnviar();
 }
 function cjBloque() { if (!MESA) return '<div class="cjb"><span>🍽️ Falta escoger la mesa</span><button onclick="cerrar(\'hCar\');abrirPlano()">Escoger</button></div>'; return '<div class="cjb"><span>' + cjIco(MESA.tipo) + " " + esc(cjNom(MESA)) + ' <small style="opacity:.7">· ' + esc(MESA.piso) + '</small></span><button onclick="cerrar(\'hCar\');abrirPlano()">Cambiar</button></div>'; }
 function cjItems() {
