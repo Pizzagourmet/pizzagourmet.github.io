@@ -136,7 +136,7 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .tk b{display:block;text-align:center;font-size:9px;letter-spacing:.04em;border-bottom:1px dashed #bbb;padding-bottom:4px;margin-bottom:4px}
 .pz .tk .tm{font-size:10.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pz .tk .li{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
-.pz .tk .li.apr{font-size:8.6px;line-height:1.2}
+.pz .tk .li.apr{font-size:8.6px;line-height:1.2}.pz .tk .cjx{border-top:1px dashed #bbb;margin-top:6px;padding-top:6px}.pz .tk .cjx div{display:flex;justify-content:space-between;gap:8px}.pz .tk .cjx div:first-child{font-weight:900}.pz .tk .cjx a{cursor:pointer;margin-left:6px}
 .pz .tk .li.mas{box-shadow:inset 0 10px 8px -8px rgba(0,0,0,.25)}
 .pz .tk .li div{display:flex;justify-content:space-between;gap:4px}
 .pz .tk .li div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1025,7 +1025,7 @@ function ticketHtml() {
   }
   for (const e of S.esp) lin.push([limpio(e), "✓"]);
   const ult = lin.length ? lin[lin.length - 1][0] : "", nv = ult !== TK_ULT; TK_ULT = ult;
-  return '<div class="tk"><b>PIZZA GOURMET</b><div class="tm">' + TAMN[P.t] + " " + (P.n >= 99 ? "Full" : P.n + " ing") + '</div><div class="li' + (lin.length > 7 ? " apr" : "") + '">' + lin.map((l, i, a) => '<div' + (l[2] ? ' class="' + l[2] + '"' : nv && i === a.length - 1 ? ' class="nv"' : "") + "><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + '</div><div class="tt"><small>TOTAL</small><span>' + plata(precioUnit(P, S)) + "</span></div></div>";
+  return '<div class="tk"><b>PIZZA GOURMET</b><div class="tm">' + TAMN[P.t] + " " + (P.n >= 99 ? "Full" : P.n + " ing") + '</div><div class="li' + (lin.length > 7 ? " apr" : "") + '">' + lin.map((l, i, a) => '<div' + (l[2] ? ' class="' + l[2] + '"' : nv && i === a.length - 1 ? ' class="nv"' : "") + "><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + '</div>' + (CAJA && MESA ? cjTkExtra() : '<div class="tt"><small>TOTAL</small><span>' + plata(precioUnit(P, S)) + "</span></div>") + "</div>";
 }
 /* 12 dic 2026 (Aníbal): un solo armador; con los botones de arriba se cambia de tamaño y la pizza crece o se achica */
 const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "familiar"];
@@ -1440,9 +1440,20 @@ function cjFinHtml() {
   h += '<div class="cjft">📝 Nota <small>(opcional)</small></div><textarea class="cjnota" oninput="ped.nota=this.value" placeholder="Ej. sin cebolla en una mitad">' + esc(ped.nota || "") + "</textarea><div id=\"cjErrA\" class=\"cjerr2\"></div></div>";
   return h;
 }
+/* 13 dic 2026 (Aníbal): una sola comanda — lo ya agregado, empaque y domicilio salen dentro de la misma comanda, con el total de todo */
+function cjTkExtra() {
+  const v = cjVirgen(), pz = v ? 0 : precioUnit(P, S) * Q, em = cjEmpCar() + (!v && MESA.tipo !== "mesa" ? (EMP_T[P.t] || 0) * Q : 0), dv = MESA.tipo === "domicilio" ? domi() : 0;
+  const tot = carrito.reduce((a, i) => a + i.u * i.q, 0) + pz + em + dv;
+  let x = '<div class="cjx"><div><span>' + Q + " × esta pizza</span><span>" + plata(pz) + "</span></div>";
+  x += carrito.map((i, k) => { const p = prodPorId(i.id); return '<div><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + '</span><span>' + plata(i.u * i.q) + ' <a onclick="event.stopPropagation();quitar(' + k + ');cjPedRender();cjPie()">🗑️</a></span></div>'; }).join("");
+  if (em) x += "<div><span>📦 Empaque</span><span>" + plata(em) + "</span></div>";
+  if (dv) x += "<div><span>🛵 Domicilio" + (ped.barrio ? " " + esc(ped.barrio) : "") + "</span><span>" + plata(dv) + "</span></div>";
+  return x + '</div><div class="tt"><small>TOTAL</small><span>' + plata(tot) + "</span></div>";
+}
 function cjPedRender() {
   if (MESA) cjBorrCar();
-  const iz = $("pIzq"); if (!iz) return; let d = $("cjPed"); if (!d) { d = document.createElement("div"); d.id = "cjPed"; iz.appendChild(d); }
+  const iz = $("pIzq"); if (!iz) return; const tk = iz.querySelector(".tk"); if (tk && P && P.t) tk.outerHTML = ticketHtml();
+  let d = $("cjPed"); if (d) d.style.display = "none"; if (P && P.t) return; if (!d) { d = document.createElement("div"); d.id = "cjPed"; iz.appendChild(d); }
   const dv = MESA && MESA.tipo === "domicilio" ? domi() : 0, ar = cjArmaLista();
   if (!carrito.length && !ar) { d.innerHTML = ""; d.style.display = "none"; return; } d.style.display = "";
   d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (ar ? '<div class="cjpl" style="opacity:.75"><span>' + Q + " × " + esc(P.nom.replace(" ingredientes", " ing.")) + ' <small>(armando)</small></span><b>' + plata(precioUnit(P, S) * Q) + "</b><span></span></div>" : "") + (cjEmp() ? '<div class="cjpl"><span>📦 Empaque</span><b>' + plata(cjEmp()) + "</b><span></span></div>" : "") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>🛵 Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
