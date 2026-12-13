@@ -371,6 +371,18 @@ main{background:#fff}
 #hProd .op.qinc{background:#111!important;color:#fff!important;border-color:#111!important;opacity:1}
 .seg button.on,#hCar .seg button.on{background:#111!important;color:#FFD200!important;border-color:#111!important}
 .seg button:not(.on){background:#f4f4f2!important;color:#555!important;border-color:#e6e6e4!important}
+#hCar .item.ia{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #ececea;border-radius:20px;padding:10px;margin-top:8px}
+#hCar .ia .pl{width:86px;height:86px;border-radius:18px;background:#111;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+#hCar .ia .pl svg{width:74px!important;height:74px!important;border-radius:50%;box-shadow:0 0 0 3px #FFD200}
+#hCar .ia .pl img{width:70px;height:70px;object-fit:contain;border-radius:12px}#hCar .ia .pl .em{font-size:34px}
+#hCar .ia .q{position:absolute;top:-6px;left:-6px;z-index:2;background:#FFD200;color:#111;border:2px solid #fff;border-radius:999px;font-weight:900;font-size:12px;padding:1px 7px}
+#hCar .ia .tx{flex:1;min-width:0}#hCar .ia .tx b{display:block;font-size:16px;color:#111}
+#hCar .ia .tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
+#hCar .ia .tag{background:#f2f2f0;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;color:#444}
+#hCar .ia .pr{font-weight:900;font-size:16px;color:#111}
+#hCar .ia .acb{display:flex;flex-direction:column;gap:6px;flex:none}
+#hCar .ia .ib{width:36px;height:36px;border-radius:50%;background:#f2f2f0;border:0;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0}
+#hCar .ia .pl.lz{background:#f2f2f0}
 </style>
 </head>
 <body>
@@ -1037,7 +1049,12 @@ function pintarCarrito() {
   const ab = abierta();
   /* 12 dic 2026 (Aníbal, opción A): pedido compacto; el detalle se abre con «Ver detalle» */
   let h = carrito.map((i, k) => { const p = prodPorId(i.id), d = String(detalle(p, i.s) || ""), ls = d.split("\n").filter(Boolean), corto = ls.length > 1 ? ls[ls.length - 1] : d, ab2 = DET_AB.has(k);
-    return '<div class="item it2">' + (p.t ? '<div class="mini">' + pizzaSVG(i.s, true, p) + "</div>" : "") + '<div class="r1"><span>' + i.q + " × " + esc(p.nom).replace(" ingredientes", " ing.") + "</span><span>" + plata(i.u * i.q) + '</span></div><div class="det">' + esc(corto) + "</div>" + (ab2 && ls.length > 1 ? '<div class="det full">' + esc(ls.slice(0, -1).join("\n")).replace(/\n/g, "<br>") + "</div>" : "") + '<div class="acc">' + (ls.length > 1 ? '<button onclick="tDet(' + k + ')">' + (ab2 ? "Ocultar ▴" : "Ver detalle ▾") + "</button>" : "") + '<button onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️ Editar</button><button onclick="quitar(' + k + ')">🗑️ Quitar</button></div></div>'; }).join("");
+    /* 13 dic 2026 (Aníbal, opción A): plato negro + etiquetas */
+    const T = [];
+    if (p.t) { const S2 = i.s; if (S2.sug) T.push("⭐ " + S2.sug); (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk], pre = S2.mitad ? "½ " : ""; Object.entries(m.ing).forEach(([x, q]) => T.push(pre + x + (q > 1 ? " x" + q : ""))); (m.gratis || []).forEach(x => T.push("🎁 " + x)); }); if (S2.borde) T.push(S2.borde); if (S2.porc) T.push(S2.porc); (S2.esp || []).forEach(x => T.push("🧂 " + x)); }
+    else if (i.s && i.s.sabor) T.push(i.s.sabor);
+    const f = !p.t && fotoDe(p);
+    return '<div class="item ia"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T.length ? '<div class="tags">' + T.map(x => '<span class="tag">' + esc(x) + "</span>").join("") + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
   { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
     if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
       if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
