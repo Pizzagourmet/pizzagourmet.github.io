@@ -1443,13 +1443,15 @@ function cjFinHtml() {
 function cjPedRender() {
   if (MESA) cjBorrCar();
   const iz = $("pIzq"); if (!iz) return; let d = $("cjPed"); if (!d) { d = document.createElement("div"); d.id = "cjPed"; iz.appendChild(d); }
-  if (!carrito.length) { d.innerHTML = ""; d.style.display = "none"; return; } d.style.display = "";
-  d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (cjEmp() ? '<div class="cjpl"><span>📦 Empaque</span><b>' + plata(cjEmp()) + "</b><span></span></div>" : "") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>🛵 Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
+  const dv = MESA && MESA.tipo === "domicilio" ? domi() : 0, ar = cjArmaLista();
+  if (!carrito.length && !ar) { d.innerHTML = ""; d.style.display = "none"; return; } d.style.display = "";
+  d.innerHTML = '<div class="cjpt">🧾 Ya en el pedido' + (MESA ? " · " + esc(cjNom(MESA)) : "") + "</div>" + carrito.map((i, k) => { const p = prodPorId(i.id); return '<div class="cjpl"><span>' + i.q + " × " + esc(p ? p.nom.replace(" ingredientes", " ing.") : i.id) + (i.s && i.s.sabor ? " " + esc(i.s.sabor) : "") + "</span><b>" + plata(i.u * i.q) + '</b><button onclick="quitar(' + k + ');cjPedRender();cjPie()">🗑️</button></div>'; }).join("") + (ar ? '<div class="cjpl" style="opacity:.75"><span>' + Q + " × " + esc(P.nom.replace(" ingredientes", " ing.")) + ' <small>(armando)</small></span><b>' + plata(precioUnit(P, S) * Q) + "</b><span></span></div>" : "") + (cjEmp() ? '<div class="cjpl"><span>📦 Empaque</span><b>' + plata(cjEmp()) + "</b><span></span></div>" : "") + (MESA && MESA.tipo === "domicilio" && domi() ? '<div class="cjpl"><span>🛵 Domicilio</span><b>' + plata(domi()) + "</b><span></span></div>" : "");
 }
 
 function cjDev() { const d = $("cjDevA"); if (!d) return; const t = cjTotal(), v = +ped.pagaCon || 0; d.textContent = v && v >= t ? "Devuelta: " + plata(v - t) : v ? "Falta: " + plata(t - v) : ""; d.style.color = v && v < t ? "#c62828" : "#1f7a44"; }
 function cjPie() {
   const pie = document.querySelector("#hProd .pie"); if (!pie || !CAJA || window.innerWidth < 1000) return;
+  if (MESA) cjPedRender();   /* el desglose (pizza armando, empaque, domicilio) se actualiza con cada cambio */
   /* 13 dic 2026 (Aníbal): se cobra al guardar → la mesa queda libre de una vez; «sin cobrar» para cuando pagan al final. En domicilio es al revés (cobra el domiciliario) */
   let s2 = $("pSinCob"); if (!s2) { s2 = document.createElement("button"); s2.id = "pSinCob"; s2.className = "btn cjsc"; pie.appendChild(s2); }
   let g = $("pGuardar"); if (!g) { g = document.createElement("button"); g.id = "pGuardar"; g.className = "btn cjgu"; pie.appendChild(g); }
