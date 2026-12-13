@@ -41,6 +41,8 @@ h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
 .barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 30%);z-index:10;display:none}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 16px;font-weight:900;font-size:16px;background:var(--yel);color:var(--on)}
 .btn:disabled{opacity:.45}
+/* 13 dic 2026 (Aníbal): un solo amarillo en botones (el fuerte de la marca); el pálido solo de fondo de secciones. Botón apagado = gris, se pone amarillo cuando ya se puede */
+.btn:disabled:not(.envia){opacity:1;background:#e9eaee!important;color:#7b818b!important;border-color:#e9eaee!important;cursor:not-allowed}
 .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
 .btn .cnt{background:#fff;color:#111;border-radius:999px;padding:1px 9px;font-size:13px}
 .hoja{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:rgba(0,0,0,.45)}
@@ -348,7 +350,7 @@ main{background:#fff}
 #hCar .cuenta{background:#fafaf8;border-color:#e6e6e4}
 #hCar .cuenta .cr button,#hCar .sug button{background:#FFD200;color:#111}
 #hCar .sug{border-color:#bbb}
-.ubic{background:#fffbe6;border-color:#111;color:#111}.ubic small{color:#777}.ubic.ok{background:#ecfdf5;border-color:#15803d;color:#15803d}
+.ubic{background:#fff;border-color:#111;color:#111}.ubic small{color:#777}.ubic.ok{background:#ecfdf5;border-color:#15803d;color:#15803d}
 .codok{background:#ecfdf5;color:#15803d}.codok button{border-color:#15803d;color:#15803d}
 .codsub{color:#777}.coderr{color:#d32f2f}
 .fila[style*="4ade80"]{color:#15803d!important}
