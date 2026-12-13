@@ -431,6 +431,20 @@ main{background:#fff}
 
 #hCar .ia .ctk div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hCar .ia .ctk div.rs span:first-child{white-space:normal}#hCar .ia .ctk div.rs{margin-bottom:2px}
+
+/* 13 dic 2026 (Aníbal): MODO CAJA de la contingencia (?caja=1) */
+body.caja .prueba{display:none}body.caja .sedesel{pointer-events:none}
+#cjTop{position:sticky;top:0;z-index:40;background:#111;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:4px solid #FFD200;font-weight:800;font-size:14px}#cjTop .bd{background:#FFD200;color:#111;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900}#cjTop .bd.pr{background:#e53935;color:#fff}#cjTop .sp{flex:1}#cjTop button{border:0;border-radius:999px;padding:7px 12px;font-weight:900;cursor:pointer;background:#fff;color:#111}#cjTop button.y{background:#FFD200}
+.cjov{position:fixed;inset:0;z-index:60;background:#e9ecef;overflow:auto;display:none}.cjov.on{display:block}
+.cjh{background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:4px solid #FFD200;position:sticky;top:0;z-index:2}.cjh b{flex:1;font-size:17px}.cjh select{border:0;border-radius:8px;padding:6px 8px;font-weight:800}.cjh .bd{background:#FFD200;color:#111;border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px}.cjh .bd.pr{background:#e53935;color:#fff}.cjh button{border:0;border-radius:999px;padding:7px 12px;font-weight:900;cursor:pointer;background:#fff;color:#111}.cjh select{width:auto;flex:0 0 auto;max-width:200px}
+.cjban{background:#FFF6CC;padding:8px 14px;font-weight:700;font-size:13.5px;color:#5c4a00;border-bottom:1px solid #f0e2a0}
+.cjtabs{display:flex;gap:4px;padding:8px 10px 0;background:#f1f3f5;border-bottom:1px solid #dee2e6;overflow-x:auto}.cjtab{padding:9px 16px;font-weight:800;font-size:14px;color:#495057;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;border:1px solid transparent}.cjtab.on{background:rgb(249,250,251);color:#111;border-color:#dee2e6;border-bottom-color:rgb(249,250,251);margin-bottom:-1px}
+.cjpl{position:relative;background:rgb(249,250,251);margin:0 auto}.cjm{position:absolute;border-radius:6px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.18);cursor:pointer;user-select:none}.cjm:active{transform:scale(.96)}.cjm.us{background:#f08c00!important}.cjm i{position:absolute;top:3px;right:5px;background:#fff;color:#f08c00;border-radius:999px;font-style:normal;font-size:12px;padding:0 6px}.cjm.sel{outline:4px solid #111;outline-offset:2px}
+.cjley{display:flex;flex-wrap:wrap;gap:14px;padding:8px 14px;font-size:13px;color:#555}.cjley span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:rgb(53,211,116)}.cjley .l2:before{background:#f08c00}
+.cjcaja{max-width:420px;margin:60px auto;background:#fff;border-radius:16px;padding:22px;text-align:center}.cjcaja input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin:12px 0}.cjcaja button{width:100%;padding:12px;border:0;border-radius:10px;background:#111;color:#FFD200;font-weight:900;font-size:16px;cursor:pointer}
+.cjb{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#111;color:#fff;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:800}.cjb button{border:0;border-radius:999px;background:#FFD200;color:#111;font-weight:900;padding:6px 12px;cursor:pointer}
+.cjya{font-size:16px!important;font-weight:900!important;margin-top:10px}
+.cjcola{max-width:640px;margin:14px auto;background:#fff;border-radius:14px;overflow:hidden}.cjcola .it{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #f0f1f4}.cjcola .it b{display:block}.cjcola small{color:#666}.cjcola .st{margin-left:auto;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;white-space:nowrap}.cjcola .q{background:#FFF1E0;color:#b25a00}.cjcola .ok{background:#e3f6ea;color:#1f7a44}.cjcola h3{margin:0;padding:12px 14px;background:#111;color:#fff;font-size:15px;display:flex;justify-content:space-between}.cjcola h3 span{color:#FFD200}
 </style>
 </head>
 <body>
@@ -567,7 +581,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 function bogota() { const d = new Date(Date.now() - 5 * 3600e3); return { d, h: d.getUTCHours() + d.getUTCMinutes() / 60, fecha: d.toISOString().slice(0, 10), dow: d.getUTCDay() }; }
 function cierraHoy(b) { const dow = FESTIVOS.includes(b.fecha) ? 0 : b.dow; return SEDE.cierra[dow]; }
 function h12(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return ((hh + 11) % 12 + 1) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); }
-function abierta() { const b = bogota(); return b.h >= SEDE.abre && b.h < cierraHoy(b); }
+function abierta() { if (typeof CAJA !== "undefined" && CAJA) return true; const b = bogota(); return b.h >= SEDE.abre && b.h < cierraHoy(b); }
 
 /* ============ MENÚ ============ */
 let carrito = []; try { carrito = JSON.parse(localStorage.getItem("pg_carrito_" + SEDE.id) || "[]"); } catch (e) { carrito = []; }
@@ -1118,37 +1132,38 @@ function pintarCarrito() {
   { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
     if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
       if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
-  h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button></div>';
-  const datosOk = String(ped.nombre || "").trim().length >= 3 && String(ped.cel || "").replace(/\D/g, "").length === 10;
+  if (CAJA) h += cjBloque(); else h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button></div>';
+  const datosOk = CAJA || String(ped.nombre || "").trim().length >= 3 && String(ped.cel || "").replace(/\D/g, "").length === 10;
   const dirOk = ped.tipo !== "domicilio" || (String(ped.dir || "").trim().length >= 5 && !!ped.barrio && (ped.barrio !== "__otro" || String(ped.barrioOtro || "").trim().length >= 3));
   const pagoOk = !!ped.pago, progOk = ab || !!ped.prog;
   if (CAB === null) CAB = !datosOk ? "datos" : !dirOk ? "dir" : !pagoOk ? "pago" : !progOk ? "cuando" : "";
-  h += secc("datos", "👤", "Tus datos", datosOk ? esc(ped.nombre.trim().split(" ").slice(0, 2).join(" ")) + " · " + esc(ped.cel) : "falta", datosOk, '<div class="dos"><div>' + campo("nombre", "Tu nombre", "text", "Nombre y apellido") + "</div><div>" + campo("cel", "Tu WhatsApp", "tel", "300 000 0000") + "</div></div>") + bloqueCliente();
+  h += secc("datos", "👤", CAJA ? "Cliente (opcional)" : "Tus datos", CAJA ? (esc(String(ped.nombre || "").trim()) || "opcional") : datosOk ? esc(ped.nombre.trim().split(" ").slice(0, 2).join(" ")) + " · " + esc(ped.cel) : "falta", datosOk, '<div class="dos"><div>' + campo("nombre", "Tu nombre", "text", "Nombre y apellido") + "</div><div>" + campo("cel", "Tu WhatsApp", "tel", "300 000 0000") + "</div></div>") + bloqueCliente();
   let hDir = ""; if (ped.tipo === "domicilio") hDir += campo("dir", "Dirección", "text", "Calle, número, casa o apto") + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;pintarCarrito()"><option value="">Escoge tu barrio</option>' + BARRIOS.map(x => '<option' + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + '<option value="__otro"' + (ped.barrio && !barrioSel() ? " selected" : "") + '>Otro barrio (no está en la lista)</option></select>' + (ped.barrio && !barrioSel() ? campo("barrioOtro", "¿Cuál barrio?", "text", "Escribe tu barrio") + '<div class="nota">🛵 Te cobramos ' + plata(DOMI_BASE) + ' de domicilio por ahora; si tu barrio tiene otro valor, te avisamos por WhatsApp.</div>' : "") : campo("barrio", "Barrio", "text", "Barrio")) + campo("ref", "Punto de referencia (opcional)", "text", "Ej. frente a la tienda");
   if (ped.tipo === "domicilio") { const mOk = ped.lat && ped.dirMapa === ped.dir; hDir += '<button class="ubic' + (mOk ? " ok" : "") + '" onclick="abrirMapa()">' + (mOk ? "📍 Ubicación marcada ✓ <small>(cambiar)</small>" : "📍 Marca tu casa en el mapa <small>(el domiciliario llega directo)</small>") + "</button>"; }
   if (ped.tipo === "domicilio") h += secc("dir", "📍", "Dirección", dirOk ? esc(ped.dir) + " · " + esc(ped.barrio === "__otro" ? (ped.barrioOtro || "") : ped.barrio) : "falta", dirOk, hDir);
   let hP = "";
-  hP += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + SEDE.pagos.map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
-  { const cu = (SEDE.cuentas || {})[ped.pago];
+  hP += '<label class="f">¿Cómo vas a pagar?</label><div class="seg" style="flex-wrap:wrap">' + (CAJA ? cjPagos() : SEDE.pagos).map(x => '<button style="flex:1 1 45%" class="' + (ped.pago === x ? "on" : "") + '" onclick="ped.pago=\'' + x + '\';pintarCarrito()">' + x + "</button>").join("") + "</div>";
+  { const cu = CAJA ? null : (SEDE.cuentas || {})[ped.pago];
     if (Array.isArray(cu)) hP += '<div class="cuenta"><div class="ct">💳 Paga a esta cuenta</div>' + cu.map(([a, b]) => '<div class="cr"><span>' + esc(a) + '</span><b>' + esc(b) + '</b>' + (/^\d+$/.test(b) ? '<button onclick="copiar(\'' + b + '\',this)">Copiar</button>' : "") + "</div>").join("") + '<div class="cn">📸 Después de pagar, envíanos el comprobante por WhatsApp.</div></div>';
     else if (cu) hP += '<div class="cuenta"><div class="cn">' + esc(cu).replace(/(https:\/\/\S+)/, '<a href="$1" target="_blank" style="color:#111;font-weight:900">Pagar con tarjeta</a>') + "</div></div>"; }
   if (ped.pago === "Efectivo") hP += campo("pagaCon", "¿Con cuánto pagas? (para llevarte las devueltas)", "number", "Ej. 50000");
-  h += secc("pago", "💳", "Pago", pagoOk ? esc(ped.pago) : "escoge", pagoOk, hP);
+  if (CAJA) hP += '<label class="chk cjya"><input type="checkbox"' + (ped.pagado ? " checked" : "") + ' onchange="ped.pagado=this.checked;pintarCarrito()"> ✅ Ya pagó</label>';
+  h += secc("pago", "💳", "Pago", pagoOk ? esc(ped.pago) + (CAJA ? (ped.pagado ? " · pagado" : " · por cobrar") : "") : "escoge", pagoOk, hP);
   let hC = "";
   if (!ab) { const op = horasProg(); hC += '<label class="f">📅 ¿Para cuándo lo programamos?</label><select onchange="ped.prog=this.value;pintarCarrito()"><option value="">Escoge la hora</option>' + op.map(([v, t]) => '<option value="' + v + '"' + (ped.prog === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"; }
   if (!ab) h += secc("cuando", "📅", "¿Para cuándo?", progOk ? esc((horasProg().find(x => x[0] === ped.prog) || ["", ped.prog])[1]) : "escoge la hora", progOk, hC);
   /* 12 dic 2026 (Aníbal): «¿Es para regalar?» → sticker de dedicatoria en la caja de la pizza */
   const hR = '<label class="f">Para</label><input maxlength="30" value="' + esc(REG.para) + '" placeholder="Ej. Mamá" oninput="REG.para=this.value"><label class="f">Tu mensaje</label><textarea maxlength="120" placeholder="Escribe aquí el mensaje 💌" oninput="REG.msg=this.value;var c=document.getElementById(\'regN\');if(c)c.textContent=this.value.length+\'/120\'">' + esc(REG.msg) + '</textarea><div id="regN" style="text-align:right;font-size:12px;color:#777">' + REG.msg.length + '/120</div><label class="f">De</label><input maxlength="30" value="' + esc(REG.de) + '" placeholder="Ej. Tus hijos" oninput="REG.de=this.value"><div class="regch">' + REG_RAP.map((t, i) => '<button onclick="tRegMsg(' + i + ')">' + esc(t[0]) + "</button>").join("") + '</div><div style="color:#888;font-size:12.5px;margin-top:8px">Le pegamos el mensaje a la caja de la pizza 💌</div>';
-  h += secc("regalo", "🎁", "¿Es para regalar?", REG.msg.trim() ? "Para " + esc(REG.para.trim() || "…") : "opcional", !!REG.msg.trim(), hR);
+  if (!CAJA) h += secc("regalo", "🎁", "¿Es para regalar?", REG.msg.trim() ? "Para " + esc(REG.para.trim() || "…") : "opcional", !!REG.msg.trim(), hR);
   /* 13 dic 2026 (Aníbal): código de descuento o cupón */
   const hK = COD.ok ? '<div class="codok">' + '<span>' + (COD.tipo === "regalo" ? '🎁 <b>' + esc(COD.code) + '</b><br>' + esc(COD.premio || "Regalo") + (descuento() ? ' · ahorras <b>' + plata(descuento()) + '</b>' : ' · se descuenta en caja al cobrar') : '🎟️ <b>' + esc(COD.code) + '</b> · ' + esc(COD.txt) + ' · ahorras <b>' + plata(descuento()) + '</b>') + '</span>' + '<button onclick="quitarCodigo()">Quitar</button></div>' : '<div class="codsub">Cupón del Club, tarjeta regalo o código de descuento</div>' + '<div class="codin"><input id="codIn" maxlength="20" placeholder="Escribe tu código" value="' + esc(COD.code) + '" oninput="COD.code=this.value.toUpperCase();this.value=COD.code" autocapitalize="characters"><button onclick="aplicarCodigo(this)">Aplicar</button></div>' + (COD.err ? '<div class="coderr">⚠️ ' + esc(COD.err) + "</div>" : "");
-  h += secc("codigo", "🎟️", "¿Tienes un cupón o código?", COD.ok ? (descuento() ? "-" + plata(descuento()) : "🎁 regalo") : "opcional", COD.ok, hK);
+  if (!CAJA) h += secc("codigo", "🎟️", "¿Tienes un cupón o código?", COD.ok ? (descuento() ? "-" + plata(descuento()) : "🎁 regalo") : "opcional", COD.ok, hK);
   h += secc("nota", "📝", "Nota", ped.nota ? esc(String(ped.nota).slice(0, 28)) : "opcional", !!ped.nota, '<textarea oninput="ped.nota=this.value" placeholder="Ej. me avisan cuando lleguen">' + esc(ped.nota) + "</textarea>");
   h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + (descuento() ? '<div class="fila" style="color:#4ade80"><span>' + (COD.tipo === "regalo" ? "🎁 " + esc(COD.premio || "Regalo") : "🎟️ Código " + esc(COD.code)) + '</span><span>-' + plata(descuento()) + "</span></div>" : "") + (COD.ok && COD.tipo === "regalo" && !descuento() ? '<div class="fila" style="color:#4ade80"><span>🎁 ' + esc(COD.premio || "Regalo") + '</span><span>en caja</span></div>' : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi() - descuento()) + "</span></div></div>";
   if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
   h += '<div id="cErr"></div><div id="cRes"></div>';
   $("cBody").innerHTML = h; parejo();
-  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
+  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
 }
 /* micro pizzas y Club del cliente (11 dic 2026) */
 let CLI = null, CLI_TEL = "";
@@ -1178,12 +1193,106 @@ function bloqueCliente() {
 function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value' + (k === "cel" ? ';verCliente()' : "") + '">'; }
 function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarrito(); }
 function validar() {
+  if (CAJA) { if (!MESA) return "Escoge la mesa en el plano."; if (ped.tipo === "domicilio" && String(ped.dir || "").trim().length < 5) return "Escribe la dirección del domicilio."; return ""; }
   if (ped.nombre.trim().length < 3) return "Escribe tu nombre.";
   if (ped.cel.replace(/\D/g, "").length !== 10) return "Escribe tu celular de 10 números.";
   if (ped.tipo === "domicilio" && (ped.dir.trim().length < 5 || !ped.barrio || (ped.barrio === "__otro" && String(ped.barrioOtro || "").trim().length < 3))) return "Escribe la dirección y escoge el barrio.";
   if (!abierta() && !ped.prog) return "La sede está cerrada: escoge la hora para programarlo.";
   return "";
 }
+
+/* ===== 13 dic 2026 (Aníbal): MODO CAJA de la CONTINGENCIA (?caja=1) =====
+   Si Odoo se cae, la cajera escoge piso y mesa (igual al plano de Odoo), arma el pedido aquí y lo guarda:
+   la comanda sale ya por EtiquetasPG y el pedido sube solo a la caja (pagado, si ya pagó) cuando Odoo vuelva. */
+var CAJA = /[?&]caja=1\b/.test(location.search);
+const CJ_API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/caja/", CJ_PAGOS = ["Efectivo", "Nequi", "Bancolombia", "Datáfono"];
+var CJ = { plano: null, usadas: {}, cola: [], subidos: [], on: false, prueba: false, caja: 0, piso: 0 }, MESA = null, CJ_CLAVE = "";
+try { CJ_CLAVE = localStorage.getItem("pg_caja_clave") || ""; CJ.caja = Number(localStorage.getItem("pg_caja_cfg_" + SEDE.id)) || 0; } catch (e) {}
+function cjOv() { let o = $("cjOv"); if (!o) { o = document.createElement("div"); o.id = "cjOv"; o.className = "cjov"; document.body.appendChild(o); } return o; }
+async function cjFetch(ruta, body) {
+  const res = await fetch(CJ_API + ruta + (body ? "" : "?sede=" + SEDE.id), { method: body ? "POST" : "GET", headers: Object.assign({ "x-clave": CJ_CLAVE }, body ? { "content-type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 401) { CJ_CLAVE = ""; try { localStorage.removeItem("pg_caja_clave"); } catch (e) {} cjLogin("Clave incorrecta"); throw new Error("clave"); }
+  return res.json();
+}
+function cjLogin(err) { const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>🍕 Caja · ' + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + '</b><span class="bd">MODO CONTINGENCIA</span></div><div class="cjcaja"><h2 style="margin:0">🧾 Caja de contingencia</h2><div style="color:#666;margin-top:6px">Escribe la clave del panel</div><input id="cjCl" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')cjEntrar()"><button onclick="cjEntrar()">Entrar</button><div style="color:#c62828;margin-top:8px">' + esc(err || "") + "</div></div>"; }
+function cjEntrar() { CJ_CLAVE = ($("cjCl").value || "").trim(); try { localStorage.setItem("pg_caja_clave", CJ_CLAVE); } catch (e) {} cjCargar(true); }
+async function cjCargar(abrir) {
+  if (!CJ_CLAVE) return cjLogin();
+  let r; try { r = await cjFetch("estado"); } catch (e) { return; }
+  if (!r || !r.ok) return;
+  CJ.plano = r.plano; CJ.usadas = r.usadas || {}; CJ.cola = r.cola || []; CJ.subidos = r.subidos || []; CJ.on = !!r.on; CJ.prueba = !!r.prueba;
+  cjTop();
+  const o = cjOv();
+  if (!CJ.on) { o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>🍕 Caja · ' + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + '</b></div><div class="cjcaja"><div style="font-size:44px">✅</div><h2 style="margin:6px 0">La contingencia está apagada</h2><div style="color:#555">Odoo está funcionando: toma los pedidos en la caja normal.' + (CJ.cola.length ? "<br><br>⏳ Quedan <b>" + CJ.cola.length + "</b> pedido(s) subiendo a la caja." : "") + '</div><button style="margin-top:14px" onclick="cjCargar(true)">Revisar otra vez</button></div>' + cjListaHtml(); return; }
+  if (abrir || o.classList.contains("on")) abrirPlano();
+}
+function cjTop() {
+  let t = $("cjTop"); if (!t) { t = document.createElement("div"); t.id = "cjTop"; document.body.prepend(t); }
+  t.innerHTML = '<span>🧾 CAJA</span><span class="bd' + (CJ.prueba ? " pr" : "") + '">' + (CJ.prueba ? "PRUEBA · NO PREPARAR" : "CONTINGENCIA") + '</span><span class="sp">' + (MESA ? cjIco(MESA.tipo) + " " + esc(cjNom(MESA)) : "") + '</span><button onclick="cjVerCola()">⏳ Cola (' + CJ.cola.length + ')</button><button class="y" onclick="abrirPlano()">🍽️ Mesas</button>';
+}
+const cjIco = t => t === "domicilio" ? "🛵" : t === "recoger" ? "🛍️" : "🍽️";
+const cjNom = m => (m.tipo === "domicilio" ? "Domicilio" : m.tipo === "recoger" ? "Para llevar" : "Mesa") + " " + m.n;
+function cjTipo(piso) { const n = String(piso || "").toUpperCase(); return /DOMICILIO/.test(n) ? "domicilio" : /RECOGE|LLEVAR/.test(n) ? "recoger" : "mesa"; }
+function abrirPlano() {
+  const o = cjOv(), pl = CJ.plano; o.classList.add("on");
+  if (!pl || !pl.pisos || !pl.pisos.length) { o.innerHTML = '<div class="cjh"><b>🍕 Caja</b></div><div class="cjcaja"><h2>No tengo el plano de mesas</h2><div style="color:#555">Avísale a Aníbal.</div><button style="margin-top:12px" onclick="cjCargar(true)">Intentar otra vez</button></div>'; return; }
+  const cajas = pl.cajas.filter(c => pl.pisos.some(f => (f.cajas || []).includes(c.id)));
+  if (!cajas.some(c => c.id === CJ.caja)) CJ.caja = (cajas[0] || {}).id || 0;
+  const pisos = pl.pisos.filter(f => (f.cajas || []).includes(CJ.caja));
+  if (!pisos.some(f => f.id === CJ.piso)) CJ.piso = (pisos[0] || {}).id || 0;
+  const f = pisos.find(x => x.id === CJ.piso) || { mesas: [] };
+  const W = Math.min(window.innerWidth - 16, 1180), maxX = Math.max(400, ...f.mesas.map(m => (m.x || 0) + (m.w || 100))) + 30, maxY = Math.max(200, ...f.mesas.map(m => (m.y || 0) + (m.h || 100))) + 20, S = W / maxX;
+  const mesas = f.mesas.map(m => { const u = CJ.usadas[m.id] || 0, sel = MESA && MESA.id === m.id;
+    return '<div class="cjm' + (u ? " us" : "") + (sel ? " sel" : "") + '" onclick="elegirMesa(' + m.id + ')" style="left:' + Math.round(m.x * S) + "px;top:" + Math.round(m.y * S) + "px;width:" + Math.round(m.w * S) + "px;height:" + Math.round(m.h * S) + "px;font-size:" + Math.max(14, Math.round(Math.min(m.w, m.h) * S * 0.36)) + "px;background:" + esc(m.c || "rgb(53,211,116)") + ";border-radius:" + (m.f === "round" ? "50%" : "6px") + '">' + esc(m.n) + (u ? "<i>" + u + "</i>" : "") + "</div>"; }).join("");
+  o.innerHTML = '<div class="cjh"><b>🍕 Caja · ' + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + '</b><select onchange="CJ.caja=+this.value;try{localStorage.setItem(\'pg_caja_cfg_' + SEDE.id + '\',this.value)}catch(e){};CJ.piso=0;abrirPlano()">' + cajas.map(c => '<option value="' + c.id + '"' + (c.id === CJ.caja ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") + '</select><span class="bd' + (CJ.prueba ? " pr" : "") + '">' + (CJ.prueba ? "PRUEBA" : "MODO CONTINGENCIA") + '</span><button onclick="cjVerCola()">⏳ Cola (' + CJ.cola.length + ')</button>' + (MESA ? '<button onclick="cerrarPlano()">✕</button>' : "") + '</div>' +
+    '<div class="cjban">⚠️ Odoo no está disponible. Toma el pedido aquí: la comanda sale ya y sube sola a la caja' + " (pagado, si ya pagó)" + ' cuando Odoo vuelva.</div>' +
+    '<div class="cjtabs">' + pisos.map(x => '<div class="cjtab' + (x.id === CJ.piso ? " on" : "") + '" onclick="CJ.piso=' + x.id + ';abrirPlano()">' + esc(x.name) + "</div>").join("") + "</div>" +
+    '<div class="cjpl" style="width:' + W + "px;height:" + Math.round(maxY * S) + "px;background:" + esc(f.bg || "rgb(249,250,251)") + '">' + mesas + "</div>" +
+    '<div class="cjley"><span>Libre</span><span class="l2">Con pedido en contingencia (el número es cuántos)</span><em style="margin-left:auto;font-style:normal">👆 Toca la mesa para tomar el pedido</em></div>';
+}
+function cerrarPlano() { cjOv().classList.remove("on"); }
+function elegirMesa(id) {
+  const f = (CJ.plano.pisos || []).find(x => x.id === CJ.piso), m = f && f.mesas.find(x => x.id === id); if (!m) return;
+  const nueva = !MESA || MESA.id !== id;
+  MESA = { id: m.id, n: m.n, piso: f.name, tipo: cjTipo(f.name) };
+  ped.tipo = MESA.tipo === "domicilio" ? "domicilio" : "recoger";
+  if (nueva && !carrito.length) { ped.nombre = ""; ped.cel = ""; ped.dir = ""; ped.barrio = ""; ped.ref = ""; ped.nota = ""; ped.pagado = false; ped.pago = "Efectivo"; }
+  cerrarPlano(); cjTop(); pintarBarra();
+  if (!carrito.length) { try { abrirArmador(); } catch (e) {} } else abrirCarrito();
+}
+function cjPagos() {   /* los mismos medios de pago que tiene esa caja en Odoo (sin el número de caja) */
+  const c = CJ.plano && (CJ.plano.cajas || []).find(x => x.id === CJ.caja), l = [];
+  for (const n of ((c && c.pagos) || [])) { const t = String(n).replace(/\s*\d+$/, "").toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()); if (t && !l.includes(t)) l.push(t); }
+  if (l.length && !l.includes(ped.pago)) ped.pago = l.find(x => /efectivo/i.test(x)) || l[0];
+  return l.length ? l : CJ_PAGOS;
+}
+function cjBloque() { if (!MESA) return '<div class="cjb"><span>🍽️ Falta escoger la mesa</span><button onclick="cerrar(\'hCar\');abrirPlano()">Escoger</button></div>'; return '<div class="cjb"><span>' + cjIco(MESA.tipo) + " " + esc(cjNom(MESA)) + ' <small style="opacity:.7">· ' + esc(MESA.piso) + '</small></span><button onclick="cerrar(\'hCar\');abrirPlano()">Cambiar</button></div>'; }
+function cjItems() {
+  return carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
+    return p.t ? { id: p.id, t: p.t, n: p.n >= 99 ? 99 : p.n, combo: !!p.combo, borde: i.s.borde, esp: i.s.esp || [], clase: "pizza", tamano: TAMN[p.t], ingredientes: p.n >= 99 ? "Full" : String(p.n), producto: p.nom, cantidad: i.q, precio_unitario: i.u, detalle: det, ings: ingsDe(i.s), extra: extraDe(i.s) + (p.combo ? " · + Coca-Cola mini (combo)" : "") }
+               : { id: p.id, producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
+}
+async function cjEnviar() {
+  if (enviando) return; enviando = true;
+  $("cPie").innerHTML = '<button class="btn" disabled>🧾 Guardando…</button>';
+  const body = { sede: SEDE.id, caja: CJ.caja, mesaId: MESA.id, mesa: MESA.n, piso: MESA.piso, tipo: MESA.tipo, nombre: ped.nombre || "", celular: ped.cel || "", direccion: ped.dir || "", barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : (ped.barrio || ""), referencia: ped.ref || "", domicilio: MESA.tipo === "domicilio" ? domi() : 0,
+    pago: ped.pago || "Efectivo", pagado: !!ped.pagado, paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, nota: ped.nota || "", items: cjItems() };
+  let r = null; try { r = await cjFetch("pedido", body); } catch (e) { r = { error: e && e.message === "clave" ? "Clave incorrecta" : "No hay internet. Intenta otra vez." }; }
+  enviando = false;
+  if (!r || !r.ok) { pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo guardar.") + "</div>"; return; }
+  const m = MESA; carrito = []; guardar(); pintarBarra(); pintarMenu(); MESA = null; ped.nombre = ""; ped.cel = ""; ped.dir = ""; ped.nota = ""; ped.pagado = false; ped.pagaCon = "";
+  $("cBody").innerHTML = '<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🧾</div><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">PEDIDO GUARDADO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">' + cjIco(m.tipo) + " " + esc(cjNom(m)) + " · " + plata(r.total) + '</h2><div class="nota" style="font-size:15px">🖨️ La comanda sale en la impresora.<br>⏳ Sube sola a la caja ' + (body.pagado ? "<b>ya pagada</b> " : "") + "cuando Odoo vuelva." + (r.prueba ? "<br>🧪 Prueba: sale como «NO PREPARAR»." : "") + "</div></div>";
+  $("cPie").innerHTML = '<button class="btn" onclick="cerrar(\'hCar\');abrirPlano()">🍽️ Siguiente pedido</button>';
+  cjCargar(false);
+}
+function cjListaHtml() {
+  const fila = (x, st) => '<div class="it">' + cjIco(x.tipo) + "<div><b>" + esc(x.tipo === "mesa" ? "Mesa " + x.mesa : x.tipo === "domicilio" ? "Domicilio · " + (x.cliente || "") : "Para llevar · " + (x.cliente || "")) + " · " + plata(x.total) + "</b><small>" + esc(x.code) + " · " + esc(x.pago || "") + (x.pagado ? " · pagado" : " · por cobrar") + " · " + new Date(x.t).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }) + (x.oid ? " · orden " + x.oid : "") + "</small></div>" + st + "</div>";
+  const tot = CJ.cola.reduce((a, x) => a + (+x.total || 0), 0);
+  return '<div class="cjcola"><h3>⏳ En cola <span>' + CJ.cola.length + " · " + plata(tot) + "</span></h3>" + (CJ.cola.length ? CJ.cola.map(x => fila(x, '<span class="st q">⏳ En cola</span>')).join("") : '<div class="it" style="color:#777">No hay pedidos en cola</div>') + "</div>" +
+    (CJ.subidos.length ? '<div class="cjcola"><h3>✅ Ya subieron a la caja hoy <span>' + CJ.subidos.length + "</span></h3>" + CJ.subidos.slice().reverse().map(x => fila(x, '<span class="st ok">✅ En caja' + (x.pagado ? " · pagado" : "") + "</span>")).join("") + "</div>" : "");
+}
+function cjVerCola() { const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>⏳ Pedidos de la contingencia</b><button onclick="abrirPlano()">🍽️ Mesas</button></div>' + cjListaHtml(); }
+function cjIniciar() { document.body.classList.add("caja"); cjTop(); cjCargar(true); setInterval(() => cjCargar(false), 20000); }
 const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
 const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
 let enviando = false;
@@ -1191,6 +1300,7 @@ function copiar(t, b) { try { navigator.clipboard.writeText(t); } catch (x) {} b
 async function enviar() {
   if (enviando) return;
   const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
+  if (CAJA) return cjEnviar();   /* 13 dic 2026: modo caja (contingencia) */
   try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, barrioOtro: ped.barrioOtro, ref: ped.ref, pago: ped.pago, tipo: ped.tipo, lat: ped.lat, lng: ped.lng, dirMapa: ped.dirMapa })); } catch (x) {}
   const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
   const items = carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
@@ -1239,7 +1349,8 @@ function hornoPizzerito(r, body, wa) {
 
 $("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
-if (ELEGIR) pintarSedes();
+if (CAJA) cjIniciar();
+else if (ELEGIR) pintarSedes();
 else if (!/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
 </script>
 </body>
