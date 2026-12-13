@@ -414,6 +414,12 @@ main{background:#fff}
 #pBody>.franja{width:calc(100% + 32px)}
 .cs .ts{display:none}#cBody>.cs:not(.ab):not(.cs-nota) .tl{display:none}#cBody>.cs:not(.ab):not(.cs-nota) .ts{display:inline}
 #pBody>.acc:not(.ab)[data-k=pres] .ah b,#pBody>.acc:not(.ab)[data-k=borde] .ah b,#pBody>.acc:not(.ab)[data-k=porc] .ah b{white-space:nowrap;font-size:12.8px;letter-spacing:-.2px}
+#hCar .ia .tags{display:block;margin:5px 0}
+#hCar .ia .tg1{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px}
+#hCar .ia .tg1 .mt{font-size:11px;font-weight:900;color:#fff;background:#111;border-radius:6px;padding:2px 6px;margin-right:2px}
+#hCar .ia .tag.gr{background:#fff6cc;color:#5a4800}
+#hCar .ia .tag.sg{background:#111;color:#FFD200}
+#hCar .ia .tgx{font-size:12px;color:#777;font-weight:700}
 </style>
 </head>
 <body>
@@ -1085,11 +1091,16 @@ function pintarCarrito() {
   /* 12 dic 2026 (Aníbal, opción A): pedido compacto; el detalle se abre con «Ver detalle» */
   let h = carrito.map((i, k) => { const p = prodPorId(i.id), d = String(detalle(p, i.s) || ""), ls = d.split("\n").filter(Boolean), corto = ls.length > 1 ? ls[ls.length - 1] : d, ab2 = DET_AB.has(k);
     /* 13 dic 2026 (Aníbal, opción A): plato negro + etiquetas */
-    const T = [];
-    if (p.t) { const S2 = i.s; if (S2.sug) T.push("⭐ " + S2.sug); (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk], pre = S2.mitad ? "½ " : ""; Object.entries(m.ing).forEach(([x, q]) => T.push(pre + x + (q > 1 ? " x" + q : ""))); (m.gratis || []).forEach(x => T.push("🎁 " + x)); }); if (S2.borde) T.push(S2.borde); if (S2.porc) T.push(S2.porc); (S2.esp || []).forEach(x => T.push("🧂 " + x)); }
-    else if (i.s && i.s.sabor) T.push(i.s.sabor);
+    /* 13 dic 2026 (Aníbal): que se entienda cómo va armada: una fila por mitad, los «sin costo» aparte y borde/porciones/especias en una línea */
+    let T = "";
+    const chips = L => L.map(x => '<span class="tag">' + esc(x) + "</span>").join("");
+    if (p.t) { const S2 = i.s; if (S2.sug) T += '<div class="tg1"><span class="tag sg">⭐ ' + esc(S2.sug) + "</span></div>";
+      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk], ing = Object.entries(m.ing).map(([x, q]) => x + (q > 1 ? " x" + q : "")), gr = (m.gratis || []);
+        T += '<div class="tg1">' + (S2.mitad ? '<b class="mt">Mitad ' + (mk + 1) + "</b>" : "") + chips(["🧀 Queso"].concat(ing)) + (gr.length ? gr.map(x => '<span class="tag gr">🎁 ' + esc(x) + "</span>").join("") : "") + "</div>"; });
+      const ex = [S2.borde, S2.porc].concat((S2.esp || []).map(x => "🧂 " + x)).filter(Boolean); if (ex.length) T += '<div class="tgx">' + esc(ex.join(" · ")) + "</div>"; }
+    else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
     const f = !p.t && fotoDe(p);
-    return '<div class="item ia"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T.length ? '<div class="tags">' + T.map(x => '<span class="tag">' + esc(x) + "</span>").join("") + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
+    return '<div class="item ia"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
   { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
     if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
       if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
