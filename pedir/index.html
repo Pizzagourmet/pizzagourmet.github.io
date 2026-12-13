@@ -395,6 +395,8 @@ main{background:#fff}
 #cBody>.cs:not(.ab) .csh{min-height:64px}
 #cBody>.cs.cs-nota{width:100%}
 #cBody>.cs.cs-nota .csh{min-height:0}
+#cBody>.cs.cs-nota.par{width:calc(50% - 4px)}
+#cBody>.cs.cs-nota.par .csh{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;min-height:74px}#cBody>.cs.cs-nota.par .csh em{margin-left:0}#cBody>.cs.cs-nota.par .csh i{display:none}
 </style>
 </head>
 <body>
@@ -1053,6 +1055,9 @@ function cerrarMapa() { const o = document.getElementById("mapOv"); if (o) o.rem
 const REG_RAP = [["🎂 Feliz cumpleaños", "¡Feliz cumpleaños! 🎂"], ["❤️ Te quiero", "Te quiero mucho ❤️"], ["🎉 Felicitaciones", "¡Felicitaciones! 🎉"], ["🙏 Gracias", "Gracias por todo 🙏"]];
 function tRegMsg(i) { REG.msg = REG_RAP[i][1]; SND.ing(); pintarCarrito(); }
 function tDet(k) { DET_AB.has(k) ? DET_AB.delete(k) : DET_AB.add(k); pintarCarrito(); }
+
+/* 13 dic 2026 (Aníbal): si un cuadrito queda solo en su fila, la Nota se pone a su lado; si no, la Nota va a lo ancho */
+function parejo() { let col = 0; document.querySelectorAll("#cBody > .cs").forEach(e => { if (e.classList.contains("cs-nota")) { e.classList.toggle("par", col === 1 && !e.classList.contains("ab")); return; } if (e.classList.contains("ab")) { col = 0; return; } col = col === 1 ? 0 : 1; }); }
 function tCab(k) { CAB = CAB === k ? "" : k; pintarCarrito(); }
 function secc(k, ic, t, res, ok, inner) { const on = CAB === k; return '<div class="cs cs-' + k + (on ? " ab" : "") + '"><div class="csh" onclick="tCab(\'' + k + '\')"><b>' + ic + " " + t + "</b><em class=\"" + (ok ? "ok" : (/falta|escoge/.test(res) ? "f" : "")) + '">' + res + (ok ? " ✓" : "") + "</em><i>" + (on ? "▾" : "›") + "</i></div>" + (on ? '<div class="csb">' + inner + "</div>" : "") + "</div>"; }
 function pintarCarrito() {
@@ -1099,7 +1104,7 @@ function pintarCarrito() {
   h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + (descuento() ? '<div class="fila" style="color:#4ade80"><span>' + (COD.tipo === "regalo" ? "🎁 " + esc(COD.premio || "Regalo") : "🎟️ Código " + esc(COD.code)) + '</span><span>-' + plata(descuento()) + "</span></div>" : "") + (COD.ok && COD.tipo === "regalo" && !descuento() ? '<div class="fila" style="color:#4ade80"><span>🎁 ' + esc(COD.premio || "Regalo") + '</span><span>en caja</span></div>' : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi() - descuento()) + "</span></div></div>";
   if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
   h += '<div id="cErr"></div><div id="cRes"></div>';
-  $("cBody").innerHTML = h;
+  $("cBody").innerHTML = h; parejo();
   $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
 }
 /* micro pizzas y Club del cliente (11 dic 2026) */
@@ -1111,18 +1116,19 @@ async function verCliente() {
 }
 function bloqueCliente() {
   if (!CLI) return "";
-  const m = CLI.micro || {}, c = CLI.club, sub = carrito.reduce((a, i) => a + i.u * i.q, 0) + domi();
-  let h = '<div class="cuenta"><div class="ct">🍕 Tu tarjeta de micro pizzas</div>';
-  h += '<div class="microb">' + Array.from({ length: m.meta || 10 }, (_, i) => '<img class="' + (i < (m.puntos || 0) ? "on" : "") + '" src="' + ING_DIR.replace("ing/", "micro/") + "m" + (i % 6 + 1) + '.webp" alt="">').join("") + "</div>";
-  h += '<div class="cn">' + (m.tiene ? "Llevas <b>" + Math.min(m.puntos, m.meta) + " de " + m.meta + "</b> en " + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + "." : "Aún no tienes tarjeta: se crea sola con este pedido.") + (sub >= 40000 ? " Este pedido te suma <b>1 micro pizza</b> 🎉" : " Con pedidos desde $40.000 sumas 1 micro pizza.") + "</div>";
-  if (m.puntos >= (m.meta || 10)) h += '<label class="chk"><input type="checkbox"' + (ped.premio ? " checked" : "") + ' onchange="ped.premio=this.checked;pintarCarrito()"> 🎁 Usar mi premio: Pizza Junior 3 ingredientes o su valor (se descuenta en caja)</label>';
-  h += "</div>";
+  /* 13 dic 2026 (Aníbal): micro pizzas y Club como cuadritos al lado de «Tus datos»; al tocarlos se abren grandes */
+  const m = CLI.micro || {}, c = CLI.club, sub = carrito.reduce((a, i) => a + i.u * i.q, 0) + domi(), meta = m.meta || 10, pts = Math.min(m.puntos || 0, meta), premio = (m.puntos || 0) >= meta;
+  let inner = '<div class="microb">' + Array.from({ length: meta }, (_, i) => '<img class="' + (i < pts ? "on" : "") + '" src="' + ING_DIR.replace("ing/", "micro/") + "m" + (i % 6 + 1) + '.webp" alt="">').join("") + "</div>";
+  inner += '<div class="cn">' + (m.tiene ? "Llevas <b>" + pts + " de " + meta + "</b> en " + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + "." : "Aún no tienes tarjeta: se crea sola con este pedido.") + (sub >= 40000 ? " Este pedido te suma <b>1 micro pizza</b> 🎉" : " Con pedidos desde $40.000 sumas 1 micro pizza.") + "</div>";
+  if (premio) inner += '<label class="chk"><input type="checkbox"' + (ped.premio ? " checked" : "") + ' onchange="ped.premio=this.checked;pintarCarrito()"> 🎁 Usar mi premio: Pizza Junior 3 ingredientes o su valor (se descuenta en caja)</label>';
+  const res = premio ? (ped.premio ? "🎁 premio en este pedido" : "🎁 ¡premio listo!") : (m.tiene ? pts + " de " + meta : "tarjeta nueva") + (sub >= 40000 ? " · +1" : "");
+  let h = secc("micro", "🍕", "Micro pizzas", res, premio, inner);
   if (c && c.socio) {
-    h += '<div class="cuenta"><div class="ct">🎟️ Club Pizza Gourmet</div>';
-    if (!c.cupones.length) h += '<div class="cn">Ya usaste tus cupones de este mes.</div>';
-    else if (!c.habil) h += '<div class="cn">Tienes ' + c.cupones.length + " cupón(es). Se usan de <b>lunes a jueves</b> (no festivos).</div>";
-    else h += '<div class="cn">Escoge un cupón para este pedido (se aplica en caja):</div>' + ['<label class="chk"><input type="radio" name="cup"' + (!ped.cupon ? " checked" : "") + ' onchange="ped.cupon=\'\';pintarCarrito()"> No usar cupón</label>'].concat(c.cupones.map(x => '<label class="chk"><input type="radio" name="cup"' + (ped.cupon === x ? " checked" : "") + ' onchange="ped.cupon=this.value;pintarCarrito()" value="' + esc(x) + '"> ' + esc(x) + "</label>")).join("");
-    h += "</div>";
+    let ic = "";
+    if (!c.cupones.length) ic = '<div class="cn">Ya usaste tus cupones de este mes.</div>';
+    else if (!c.habil) ic = '<div class="cn">Tienes ' + c.cupones.length + " cupón(es). Se usan de <b>lunes a jueves</b> (no festivos).</div>";
+    else ic = '<div class="cn">Escoge un cupón para este pedido (se aplica en caja):</div>' + ['<label class="chk"><input type="radio" name="cup"' + (!ped.cupon ? " checked" : "") + ' onchange="ped.cupon=\'\';pintarCarrito()"> No usar cupón</label>'].concat(c.cupones.map(x => '<label class="chk"><input type="radio" name="cup"' + (ped.cupon === x ? " checked" : "") + ' onchange="ped.cupon=this.value;pintarCarrito()" value="' + esc(x) + '"> ' + esc(x) + "</label>")).join("");
+    h += secc("club", "🎟️", "Club Pizza Gourmet", ped.cupon ? esc(ped.cupon) : (c.cupones.length ? c.cupones.length + " cupón(es)" : "sin cupones"), !!ped.cupon, ic);
   }
   return h;
 }
