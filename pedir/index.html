@@ -157,18 +157,23 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .numgr{font:900 46px/1.1 system-ui;letter-spacing:-.02em;margin:4px 0;animation:caer .5s ease-out both}
 .pasos{display:flex;gap:4px;margin:10px 0 14px}.pasos span{flex:1;font-size:11.5px;font-weight:800;padding:7px 0 0;border-top:4px solid #ddd;color:#999}.pasos span.on{border-color:#111;color:#111}
 .franja{background:#fde8e8;color:#8a1c1c;font-size:12.5px;font-weight:700;text-align:center;padding:7px 10px;margin:0 -16px}
-#sedes{position:fixed;inset:0;z-index:50;background:#fff;overflow-y:auto}
-#sedes .stop{background:#111;color:#fff;padding:22px 18px 26px;text-align:center;border-radius:0 0 26px 26px}
+#sedes{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow-y:auto}
+#sedes .stop{text-align:center;padding:30px 18px 14px;background:radial-gradient(ellipse at 50% 0,#3a2a00 0,#000 70%)}
 #sedes .stop img{width:180px;background:#fff;border-radius:16px;padding:8px 12px}
-#sedes h1{font-size:23px;margin:14px 0 4px}#sedes .stop p{margin:0;opacity:.75;font-size:14px}
-#sedes .slista{padding:16px}
-#sedes .ssede{width:100%;text-align:left;display:flex;gap:12px;align-items:center;border:1px solid #e6e6e6;background:#fff;border-radius:18px;padding:10px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);font:inherit;color:#111}
-#sedes .ph{width:80px;height:80px;border-radius:14px;background:#eee center/cover;flex:none}
-#sedes .tx{flex:1;min-width:0}#sedes .tx b{font-size:17px;display:block}
-#sedes .h{font-size:12px;color:#666;margin:2px 0 6px}
-#sedes .est{font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}#sedes .est i{width:8px;height:8px;border-radius:50%;display:inline-block}
-#sedes .sbtn{flex:none;background:#ffcc00;color:#111;border-radius:12px;padding:10px 12px;font-weight:900;font-size:14px}
-#sedes .spie{text-align:center;color:#888;font-size:12px;padding:4px 16px 24px}
+#sedes h1{font-size:25px;margin:16px 0 4px;font-weight:900}#sedes h1 span{color:#FFD200}#sedes .stop p{margin:0;color:#aaa;font-size:14px}
+#sedes .sloc{display:inline-flex;gap:6px;align-items:center;margin-top:14px;border:1px solid #333;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;color:#ddd;background:none}
+#sedes .slista{padding:10px 14px 18px;display:grid;gap:12px;max-width:920px;margin:0 auto}
+@media(min-width:760px){#sedes .slista{grid-template-columns:1fr 1fr}}
+#sedes .ssede{position:relative;width:100%;text-align:left;display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#151515,#0b0b0b);border:1px solid #262626;border-radius:20px;padding:14px;font:inherit;color:#fff;cursor:pointer}
+#sedes .ssede.on{border-color:#FFD200;box-shadow:0 0 0 1px #FFD200,0 8px 30px rgba(255,210,0,.12)}
+#sedes .ph{width:76px;height:76px;border-radius:50%;background:#222 center/cover;flex:none;box-shadow:0 0 0 3px #222,0 6px 18px rgba(0,0,0,.6)}
+#sedes .tx{flex:1;min-width:0}#sedes .ciu{font-size:11px;letter-spacing:.12em;color:#FFD200;font-weight:800}#sedes .tx b{font-size:19px;font-weight:900;display:block;margin:1px 0}
+#sedes .h{font-size:12.5px;color:#9a9a9a;margin:2px 0 6px}
+#sedes .est{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:20px;background:#1e1e1e;color:#bbb}#sedes .est i{width:7px;height:7px;border-radius:50%;background:#777}
+#sedes .est.ab{background:rgba(34,197,94,.12);color:#4ade80}#sedes .est.ab i{background:#4ade80;box-shadow:0 0 8px #4ade80}
+#sedes .sbtn{flex:none;width:44px;height:44px;border-radius:50%;background:#FFD200;color:#111;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center}
+#sedes .stag{position:absolute;top:10px;right:12px;font-size:10.5px;font-weight:900;background:#FFD200;color:#111;border-radius:10px;padding:2px 8px}
+#sedes .spie{text-align:center;color:#888;font-size:12.5px;padding:0 20px 26px}
 .prod.sg{flex-wrap:wrap}.prod.sg .tx{flex:1;min-width:0}
 .otros{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}.otros small{color:#777;font-weight:700;font-size:11.5px}
 .otros span{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;background:var(--card2);color:var(--txt);cursor:pointer;white-space:nowrap}.otros span b{font-weight:900;color:#FFD200}
@@ -344,8 +349,8 @@ const SEDES = {
 const SEDE_HOST = (location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/) || [])[1] || "";
 /* 12 dic 2026 (Aníbal): la dirección general (pedir.pizzagourmet.com.co / app instalada) primero muestra las 4 sedes; luego recuerda la escogida */
 let ELEGIR = false;
-const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) { k = "turbo"; ELEGIR = true; return SEDES[k]; } try { localStorage.setItem("pg_sede", k); } catch (e) {} return SEDES[k]; })();
-function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); } catch (e) {} location.href = SEDE_HOST ? "https://" + k + ".pizzagourmet.com.co/" : location.pathname + "?sede=" + k; }
+const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) { k = "turbo"; ELEGIR = true; return SEDES[k]; } try { localStorage.setItem("pg_sede", k); localStorage.setItem("pg_ultsede", k); } catch (e) {} return SEDES[k]; })();
+function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); localStorage.setItem("pg_ultsede", k); } catch (e) {} location.href = SEDE_HOST ? "https://" + k + ".pizzagourmet.com.co/" : location.pathname + "?sede=" + k; }
 function verSedes() { try { localStorage.removeItem("pg_sede"); } catch (e) {} location.href = SEDE_HOST ? "https://pedir.pizzagourmet.com.co/" : location.pathname; }
 const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
 const TAM = {
@@ -498,13 +503,28 @@ function abrirSug(i, t) {
 const SEDE_INFO = { uraba: ["Nuestro Urabá", "junior-full"], ortiz: ["Ortíz", "familiar-5"], monteria: ["Nuestro Montería", "grande-6"], turbo: ["Turbo", "mediana-7"] };
 function estadoDe(x) { const b = bogota(), dow = FESTIVOS.includes(b.fecha) ? 0 : b.dow, c = x.cierra[dow];
   return b.h >= x.abre && b.h < c ? ["#1a7f37", "Abierto · cierra a las " + h12(c)] : ["#b42318", (b.h < x.abre ? "Abre hoy a las " : "Abre mañana a las ") + (x.abre === 12 ? "12 m" : h12(x.abre))]; }
+/* 12 dic 2026 (Aníbal): portada de sedes en negro premium — ciudad en dorado, estado en vivo, ⭐ tu sede y 📍 cerca de ti */
+const CIUDAD = { uraba: ["APARTADÓ", "apartado"], ortiz: ["APARTADÓ", "apartado"], monteria: ["MONTERÍA", "monteria"], turbo: ["TURBO", "turbo"] };
+const CIUDAD_GPS = { apartado: [7.8828, -76.6255], monteria: [8.7479, -75.8814], turbo: [8.0926, -76.7282] };
+let CERCA = "";
+const HOR_CORTO = { uraba: "Todos los días · 12 m – 9 pm", ortiz: "Lun a vie 5–10 pm · Sáb, dom y festivos hasta 10:30", monteria: "Todos los días · 12 m – 9 pm · Vie y sáb hasta 9:30", turbo: "Lun a vie 5–10 pm · Sáb, dom y festivos hasta 10:30" };
 function pintarSedes() {
-  const d = document.createElement("div"); d.id = "sedes";
-  d.innerHTML = '<div class="stop"><img src="' + (location.hostname.endsWith("pizzagourmet.com.co") ? "/" : "/pedir/") + 'logo.png" alt="Pizza Gourmet"><h1>¿Desde qué sede pides?</h1><p>Escoge tu sede y crea la pizza de tus sueños</p></div><div class="slista">' +
-    ["uraba", "ortiz", "monteria", "turbo"].filter(k => SEDES[k]).map(k => { const x = SEDES[k], e = estadoDe(x), inf = SEDE_INFO[k];
-      return '<button class="ssede" onclick="cambiarSede(\'' + k + '\')"><div class="ph" style="background-image:url(' + BASE_FOTOS + inf[1] + '.jpg)"></div><div class="tx"><b>' + inf[0] + '</b><div class="h">' + esc(x.horarioTxt) + '</div><span class="est" style="color:' + e[0] + '"><i style="background:' + e[0] + '"></i>' + e[1] + '</span></div><span class="sbtn">Pide aquí</span></button>'; }).join("") +
-    '</div><div class="spie">Si estamos cerrados, igual puedes dejar tu pedido programado 🕐</div>';
-  document.body.appendChild(d); document.body.style.overflow = "hidden";
+  let d = document.getElementById("sedes"); if (!d) { d = document.createElement("div"); d.id = "sedes"; document.body.appendChild(d); }
+  let ult = ""; try { ult = localStorage.getItem("pg_ultsede") || ""; } catch (e) {}
+  let ks = ["uraba", "ortiz", "monteria", "turbo"].filter(k => SEDES[k]);
+  const peso = k => (CERCA && CIUDAD[k][1] === CERCA ? 0 : 2) + (k === ult ? 0 : 1);
+  if (CERCA || ult) ks = ks.slice().sort((x, y) => peso(x) - peso(y));
+  d.innerHTML = '<div class="stop"><img src="' + (location.hostname.endsWith("pizzagourmet.com.co") ? "/" : "/pedir/") + 'logo.png" alt="Pizza Gourmet"><h1>¿Desde qué <span>sede</span> pides?</h1><p>Escoge tu sede y crea la pizza de tus sueños 🍕</p><button class="sloc" onclick="sedeCerca(this)">' + (CERCA ? "📍 Ya te ubicamos" : "📍 Usar mi ubicación para la más cercana") + '</button></div><div class="slista">' +
+    ks.map(k => { const x = SEDES[k], e = estadoDe(x), inf = SEDE_INFO[k], ab = /^Abierto/.test(e[1]), cerca = CERCA && CIUDAD[k][1] === CERCA, mia = k === ult;
+      return '<button class="ssede' + (mia || cerca ? " on" : "") + '" onclick="cambiarSede(\'' + k + '\')">' + (cerca ? '<span class="stag">📍 Cerca de ti</span>' : mia ? '<span class="stag">⭐ Tu sede</span>' : "") + '<div class="ph" style="background-image:url(' + BASE_FOTOS + inf[1] + '.jpg)"></div><div class="tx"><div class="ciu">' + CIUDAD[k][0] + '</div><b>' + inf[0] + '</b><div class="h">' + esc(HOR_CORTO[k] || x.horarioTxt) + '</div><span class="est' + (ab ? " ab" : "") + '"><i></i>' + esc(e[1].replace("cierra a las ", "cierra ").replace(/:00/g, "")) + '</span></div><span class="sbtn">›</span></button>'; }).join("") +
+    '</div><div class="spie">🕐 Si estamos cerrados, igual puedes dejar tu pedido programado</div>';
+  document.body.style.overflow = "hidden";
+}
+function sedeCerca(bt) {
+  if (!navigator.geolocation) return; bt.textContent = "📍 Buscando…";
+  navigator.geolocation.getCurrentPosition(pos => { const { latitude: la, longitude: lo } = pos.coords; let mejor = "", dm = 1e9;
+    for (const [c, g] of Object.entries(CIUDAD_GPS)) { const dd = Math.hypot(la - g[0], (lo - g[1]) * Math.cos(la * Math.PI / 180)) * 111; if (dd < dm) { dm = dd; mejor = c; } }
+    CERCA = dm < 60 ? mejor : ""; if (!CERCA) bt.textContent = "📍 No hay una sede cerca de ti"; else pintarSedes(); }, () => { bt.textContent = "📍 Activa la ubicación del celular"; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
 }
 function abrirArmador(t) { const ps = pizzasDe(t || "junior"); if (!ps.length) return; abrirProd(ps[0].id); }
 function pintarMenu() {
