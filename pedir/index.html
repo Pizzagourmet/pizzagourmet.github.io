@@ -1226,8 +1226,9 @@ function pintarCarrito() {
   h += secc("pago", "💳", "Pago", pagoOk ? esc(ped.pago) + (CAJA ? (ped.pagado ? " · pagado" : " · por cobrar") : "") : "escoge", pagoOk, hP);
   h += hDirS + hCli;
   let hC = "";
-  if (!ab) { const op = horasProg(); hC += '<label class="f">📅 ¿Para cuándo lo programamos?</label><select onchange="ped.prog=this.value;pintarCarrito()"><option value="">Escoge la hora</option>' + op.map(([v, t]) => '<option value="' + v + '"' + (ped.prog === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"; }
-  if (!ab) h += secc("cuando", "📅", "¿Para cuándo?", progOk ? esc((horasProg().find(x => x[0] === ped.prog) || ["", ped.prog])[1]) : "escoge la hora", progOk, hC);
+  /* 13 dic 2026 (Aníbal): abierta → «Ya mismo» por defecto y también se puede programar; cerrada → solo las horas */
+  if (!CAJA) { const op = horasProg(); hC += '<label class="f">📅 ¿Para cuándo lo programamos?</label><select onchange="ped.prog=this.value;pintarCarrito()"><option value="">' + (ab ? "⚡ Ya mismo (lo antes posible)" : "Escoge la hora") + "</option>" + op.map(([v, t]) => '<option value="' + v + '"' + (ped.prog === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>"; }
+  if (!CAJA) h += secc("cuando", "📅", "¿Para cuándo?", ped.prog ? esc((horasProg().find(x => x[0] === ped.prog) || ["", ped.prog])[1]) : ab ? "⚡ Ya mismo" : "escoge la hora", progOk, hC);
   /* 12 dic 2026 (Aníbal): «¿Es para regalar?» → sticker de dedicatoria en la caja de la pizza */
   const hR = '<label class="f">Para</label><input maxlength="30" value="' + esc(REG.para) + '" placeholder="Ej. Mamá" oninput="REG.para=this.value"><label class="f">Tu mensaje</label><textarea maxlength="120" placeholder="Escribe aquí el mensaje 💌" oninput="REG.msg=this.value;var c=document.getElementById(\'regN\');if(c)c.textContent=this.value.length+\'/120\'">' + esc(REG.msg) + '</textarea><div id="regN" style="text-align:right;font-size:12px;color:#777">' + REG.msg.length + '/120</div><label class="f">De</label><input maxlength="30" value="' + esc(REG.de) + '" placeholder="Ej. Tus hijos" oninput="REG.de=this.value"><div class="regch">' + REG_RAP.map((t, i) => '<button onclick="tRegMsg(' + i + ')">' + esc(t[0]) + "</button>").join("") + '</div><div style="color:#888;font-size:12.5px;margin-top:8px">Le pegamos el mensaje a la caja de la pizza 💌</div>';
   if (!CAJA) h += secc("regalo", "🎁", "¿Es para regalar?", REG.msg.trim() ? "Para " + esc(REG.para.trim() || "…") : "opcional", !!REG.msg.trim(), hR);
@@ -1239,7 +1240,7 @@ function pintarCarrito() {
   if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
   h += '<div id="cErr"></div><div id="cRes"></div>';
   $("cBody").innerHTML = h; parejo();
-  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
+  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab && !ped.prog ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
 }
 /* micro pizzas y Club del cliente (11 dic 2026) */
 let CLI = null, CLI_TEL = "";
