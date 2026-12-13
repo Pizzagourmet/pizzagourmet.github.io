@@ -17,19 +17,41 @@ nav button{flex:1;font-size:18px;font-weight:700;padding:12px;border-radius:12px
 nav button.on{background:#f9c80e;color:#111}
 .fr{flex:1;border:0;width:100%;display:none;background:#fff}.fr.on{display:block}
 body.app header{padding:8px 16px}body.app header img{height:32px}body.app header h1{font-size:17px}body.app main,body.app footer{display:none}
+
+#subs{display:none;gap:6px;padding:6px 12px;background:#1d1d1d}#subs.on{display:flex}
+#subs button{flex:1;padding:8px;border-radius:10px;border:0;background:#333;color:#ddd;font-weight:700;cursor:pointer}#subs button.on{background:#fff;color:#111}
 </style></head><body>
 <header><img src="../logo.png" alt="Pizza Gourmet"><div><h1>Caja</h1><small id="sd">Pizza Gourmet</small></div></header>
 <main>
  <a class="b" id="bw"><div class="i">📋</div><b>Pedidos web</b><span>Todos los pedidos que van llegando por el menú web de la sede.</span></a>
  <a class="b c" id="bc"><div class="i">🧾</div><b>Caja de contingencia</b><span>Úsala si Odoo no funciona. Lo que cobres aquí queda guardado y sube solo a Odoo.</span></a>
 </main>
-<nav id="nav" hidden><button id="tw" onclick="ver('w')">📋 Pedidos web</button><button id="tc" onclick="ver('c')">🧾 Caja de contingencia</button></nav><iframe class="fr" id="fw" allow="clipboard-write; notifications" title="Pedidos web"></iframe><iframe class="fr" id="fc" allow="clipboard-write" title="Caja de contingencia"></iframe>
+<nav id="nav" hidden><button id="tw" onclick="ver('w')">📋 Pedidos web</button><button id="tc" onclick="ver('c')">🧾 Caja de contingencia</button></nav><div id="subs"></div><iframe class="fr" id="fw" allow="clipboard-write; notifications" title="Pedidos web"></iframe><iframe class="fr" id="fc" allow="clipboard-write" title="Caja de contingencia"></iframe>
 <footer>La clave es la de tu sede. Pizzerito IAsistente te la envió por WhatsApp.</footer>
 <script>
 var N={uraba:"Nuestro Urabá",ortiz:"Ortíz",monteria:"Nuestro Montería",turbo:"Turbo"};
 var h=(location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/)||[])[1];
 var S=h||new URLSearchParams(location.search).get("sede")||"";
-if(!N[S]){document.querySelector("main").innerHTML='<p style="font-size:20px">Abre el link de tu sede.</p>';}
+
+var ADM=/^pedir\.pizzagourmet\.com\.co$/.test(location.hostname)||new URLSearchParams(location.search).get("admin")==="1";
+if(ADM){
+ document.getElementById("sd").textContent="Las 4 sedes";document.title="Caja · Pizza Gourmet";
+ var base=/pizzagourmet\.com\.co$/.test(location.hostname)?"/":"../", SC="uraba";
+ var subs=document.getElementById("subs");
+ Object.keys(N).forEach(function(k){var b=document.createElement("button");b.textContent=N[k].replace("Nuestro ","");b.id="sb_"+k;b.onclick=function(){verC(k)};subs.appendChild(b);
+  var f=document.createElement("iframe");f.className="fr";f.id="fc_"+k;f.title="Contingencia "+N[k];document.body.insertBefore(f,document.querySelector("footer"));});
+ window.verC=function(k){SC=k;["w"].concat(Object.keys(N)).forEach(function(x){var f=document.getElementById(x==="w"?"fw":"fc_"+x);f.classList.toggle("on",x===k);});
+  var f=document.getElementById("fc_"+k);if(!f.src)f.src=base+"?sede="+k+"&caja=1";
+  Object.keys(N).forEach(function(x){document.getElementById("sb_"+x).classList.toggle("on",x===k)});
+  document.getElementById("tw").classList.remove("on");document.getElementById("tc").classList.add("on");subs.classList.add("on");try{localStorage.setItem("pg_caja_sede",k)}catch(e){}};
+ window.ver=function(t){document.body.classList.add("app");document.getElementById("nav").hidden=false;
+  if(t==="c"){var k0="uraba";try{k0=localStorage.getItem("pg_caja_sede")||"uraba"}catch(e){}return verC(N[k0]?k0:"uraba");}
+  subs.classList.remove("on");var f=document.getElementById("fw");if(!f.src)f.src="https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel";
+  Object.keys(N).forEach(function(x){document.getElementById("fc_"+x).classList.remove("on")});f.classList.add("on");
+  document.getElementById("tw").classList.add("on");document.getElementById("tc").classList.remove("on");};
+ var m=document.createElement("link");m.rel="manifest";m.href="manifest-admin.webmanifest";document.head.appendChild(m);
+ ver("w");
+} else if(!N[S]){document.querySelector("main").innerHTML='<p style="font-size:20px">Abre el link de tu sede.</p>';}
 else{
  document.getElementById("sd").textContent="Pizza Gourmet "+N[S];document.title="Caja · "+N[S];
  var base=h?"/":"../";
