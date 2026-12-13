@@ -397,6 +397,23 @@ main{background:#fff}
 #cBody>.cs.cs-nota .csh{min-height:0}
 #cBody>.cs.cs-nota.par{width:calc(50% - 4px)}
 #cBody>.cs.cs-nota.par .csh{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;min-height:74px}#cBody>.cs.cs-nota.par .csh em{margin-left:0}#cBody>.cs.cs-nota.par .csh i{display:none}
+/* 13 dic 2026 (Aníbal): armar pizza — Presentación, Borde y Porciones de a tres; la que se abre va a lo ancho */
+#pBody{display:flex;flex-wrap:wrap;column-gap:8px;align-content:flex-start}
+#pBody>*{width:100%}
+#pBody>.acc[data-k=pres],#pBody>.acc[data-k=borde],#pBody>.acc[data-k=porc]{width:calc((100% - 16px)/3)}
+#pBody>.acc.ab{width:100%!important}
+#pBody>.acc:not(.ab)[data-k=pres] .ah,#pBody>.acc:not(.ab)[data-k=borde] .ah,#pBody>.acc:not(.ab)[data-k=porc] .ah{flex-direction:column;align-items:flex-start;gap:3px;padding:11px 10px;min-height:66px}
+#pBody>.acc:not(.ab)[data-k=pres] .ah b,#pBody>.acc:not(.ab)[data-k=borde] .ah b,#pBody>.acc:not(.ab)[data-k=porc] .ah b{font-size:13.5px;white-space:normal;line-height:1.15}
+#pBody>.acc:not(.ab)[data-k=pres] .ah em,#pBody>.acc:not(.ab)[data-k=borde] .ah em,#pBody>.acc:not(.ab)[data-k=porc] .ah em{margin-left:0;font-size:12.5px;max-width:100%;white-space:normal;text-align:left}
+#pBody>.acc:not(.ab)[data-k=pres] .ah i,#pBody>.acc:not(.ab)[data-k=borde] .ah i,#pBody>.acc:not(.ab)[data-k=porc] .ah i{display:none}
+#pBody>.pz{width:calc(100% + 32px)}
+#pBody>.acc[data-k=gratis0],#pBody>.acc[data-k=esp]{width:calc(50% - 4px)}
+#pBody>.acc:not(.ab)[data-k=gratis0] .ah,#pBody>.acc:not(.ab)[data-k=esp] .ah{flex-direction:column;align-items:flex-start;gap:3px;padding:11px 12px;min-height:62px}
+#pBody>.acc:not(.ab)[data-k=gratis0] .ah em,#pBody>.acc:not(.ab)[data-k=esp] .ah em{margin-left:0;font-size:12.5px;max-width:100%;text-align:left}
+#pBody>.acc:not(.ab)[data-k=gratis0] .ah i,#pBody>.acc:not(.ab)[data-k=esp] .ah i{display:none}
+#pBody>.franja{width:calc(100% + 32px)}
+.cs .ts{display:none}#cBody>.cs:not(.ab):not(.cs-nota) .tl{display:none}#cBody>.cs:not(.ab):not(.cs-nota) .ts{display:inline}
+#pBody>.acc:not(.ab)[data-k=pres] .ah b,#pBody>.acc:not(.ab)[data-k=borde] .ah b,#pBody>.acc:not(.ab)[data-k=porc] .ah b{white-space:nowrap;font-size:12.8px;letter-spacing:-.2px}
 </style>
 </head>
 <body>
@@ -1058,8 +1075,9 @@ function tDet(k) { DET_AB.has(k) ? DET_AB.delete(k) : DET_AB.add(k); pintarCarri
 
 /* 13 dic 2026 (Aníbal): si un cuadrito queda solo en su fila, la Nota se pone a su lado; si no, la Nota va a lo ancho */
 function parejo() { let col = 0; document.querySelectorAll("#cBody > .cs").forEach(e => { if (e.classList.contains("cs-nota")) { e.classList.toggle("par", col === 1 && !e.classList.contains("ab")); return; } if (e.classList.contains("ab")) { col = 0; return; } col = col === 1 ? 0 : 1; }); }
-function tCab(k) { CAB = CAB === k ? "" : k; pintarCarrito(); }
-function secc(k, ic, t, res, ok, inner) { const on = CAB === k; return '<div class="cs cs-' + k + (on ? " ab" : "") + '"><div class="csh" onclick="tCab(\'' + k + '\')"><b>' + ic + " " + t + "</b><em class=\"" + (ok ? "ok" : (/falta|escoge/.test(res) ? "f" : "")) + '">' + res + (ok ? " ✓" : "") + "</em><i>" + (on ? "▾" : "›") + "</i></div>" + (on ? '<div class="csb">' + inner + "</div>" : "") + "</div>"; }
+const CORTO_CS = { codigo: "Cupón o código", regalo: "¿Es regalo?", club: "Club" };
+function tCab(k) { CAB = CAB === k ? "" : k; pintarCarrito(); if (CAB) setTimeout(() => { const e = document.querySelector("#cBody > .cs.ab"); if (e) e.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 30); }   /* 13 dic 2026: la sección que se abre queda a la vista */
+function secc(k, ic, t, res, ok, inner) { const on = CAB === k; return '<div class="cs cs-' + k + (on ? " ab" : "") + '"><div class="csh" onclick="tCab(\'' + k + '\')"><b>' + ic + " " + (CORTO_CS[k] ? '<span class="tl">' + t + '</span><span class="ts">' + CORTO_CS[k] + "</span>" : t) + "</b><em class=\"" + (ok ? "ok" : (/falta|escoge/.test(res) ? "f" : "")) + '">' + res + (ok ? " ✓" : "") + "</em><i>" + (on ? "▾" : "›") + "</i></div>" + (on ? '<div class="csb">' + inner + "</div>" : "") + "</div>"; }
 function pintarCarrito() {
   if (ped.cel && !CLI_TEL) setTimeout(verCliente, 0);
   if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
