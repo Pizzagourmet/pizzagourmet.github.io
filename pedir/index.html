@@ -512,7 +512,7 @@ body.caja .prueba{display:none}body.caja .sedesel{pointer-events:none}
 .cjcaja{max-width:420px;margin:60px auto;background:#fff;border-radius:16px;padding:22px;text-align:center}.cjcaja input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin:12px 0}.cjcaja button{width:100%;padding:12px;border:0;border-radius:10px;background:#111;color:#FFD200;font-weight:900;font-size:16px;cursor:pointer}
 .cjb{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#111;color:#fff;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:800}.cjb button{border:0;border-radius:999px;background:#FFD200;color:#111;font-weight:900;padding:6px 12px;cursor:pointer}
 .cjya{font-size:16px!important;font-weight:900!important;margin-top:10px}
-.cjcola{max-width:640px;margin:14px auto;background:#fff;border-radius:14px;overflow:hidden}.cjcola .it{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #f0f1f4}.cjcola .it b{display:block}.cjcola small{color:#666}.cjcola .st{margin-left:auto;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;white-space:nowrap}.cjcola .q{background:#FFF1E0;color:#b25a00}.cjcola .ok{background:#e3f6ea;color:#1f7a44}.cjcola h3{margin:0;padding:12px 14px;background:#111;color:#fff;font-size:15px;display:flex;justify-content:space-between}.cjcola h3 span{color:#FFD200}
+.cjdt{background:#fffdf6;border-bottom:1px solid #f0f1f4;padding:10px 16px 14px 46px;font-size:14px}.cjdt .r{margin:6px 0}.cjdt .k{display:block;color:#6b7280;font-size:11.5px;font-weight:800;letter-spacing:.04em}.cjdt .tkc{background:#fff;border:1px solid #efe6c8;border-radius:10px;padding:10px 12px;font:600 13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}.cjdt .tkc .l{display:flex;justify-content:space-between;gap:8px;font-weight:900}.cjdt .tkc .dd{padding-left:12px;font-weight:600;color:#333}.cjdt .tkc .tt{border-top:2px dashed #bbb;margin-top:6px;padding-top:6px;font-size:16px}.cjcola{max-width:640px;margin:14px auto;background:#fff;border-radius:14px;overflow:hidden}.cjcola .it{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #f0f1f4}.cjcola .it b{display:block}.cjcola small{color:#666}.cjcola .st{margin-left:auto;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;white-space:nowrap}.cjcola .q{background:#FFF1E0;color:#b25a00}.cjcola .ok{background:#e3f6ea;color:#1f7a44}.cjcola h3{margin:0;padding:12px 14px;background:#111;color:#fff;font-size:15px;display:flex;justify-content:space-between}.cjcola h3 span{color:#FFD200}
 </style>
 </head>
 <body>
@@ -1290,10 +1290,11 @@ async function cjCargar(abrir) {
   if (!CJ_CLAVE) return cjLogin();
   let r; try { r = await cjFetch("estado"); } catch (e) { return; }
   if (!r || !r.ok) return;
-  CJ.plano = r.plano; CJ.usadas = r.usadas || {}; CJ.cola = r.cola || []; CJ.subidos = r.subidos || []; CJ.on = !!r.on; CJ.prueba = !!r.prueba;
+  CJ.plano = r.plano; CJ.usadas = r.usadas || {}; CJ.cola = (r.cola || []).map(c => CJ_PAG.has(c.code) ? Object.assign(c, { pagado: true }) : c); CJ.subidos = r.subidos || []; CJ.on = !!r.on; CJ.prueba = !!r.prueba;
   cjTop();
   const o = cjOv();
   if (!CJ.on) { o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>🍕 Caja · ' + esc(SEDE.nombre.replace(/^Pizza Gourmet /, "")) + '</b></div><div class="cjcaja"><div style="font-size:44px">✅</div><h2 style="margin:6px 0">La contingencia está apagada</h2><div style="color:#555">Odoo está funcionando: toma los pedidos en la caja normal.' + (CJ.cola.length ? "<br><br>⏳ Quedan <b>" + CJ.cola.length + "</b> pedido(s) subiendo a la caja." : "") + '</div><button style="margin-top:14px" onclick="cjCargar(true)">Revisar otra vez</button></div>' + cjListaHtml(); return; }
+  if (CJ_VISTA === "cola" && o.classList.contains("on") && !abrir) return cjVerCola();
   if (abrir || o.classList.contains("on")) abrirPlano();
 }
 function cjTop() {
@@ -1303,7 +1304,9 @@ function cjTop() {
 const cjIco = t => t === "domicilio" ? "🛵" : t === "recoger" ? "🛍️" : "🍽️";
 const cjNom = m => (m.tipo === "domicilio" ? "Domicilio" : m.tipo === "recoger" ? "Para llevar" : "Mesa") + " " + m.n;
 function cjTipo(piso) { const n = String(piso || "").toUpperCase(); return /DOMICILIO/.test(n) ? "domicilio" : /RECOGE|LLEVAR/.test(n) ? "recoger" : "mesa"; }
+let CJ_VISTA = "plano";
 function abrirPlano() {
+  CJ_VISTA = "plano";
   if (MESA) cjBorrCar();
   const o = cjOv(), pl = CJ.plano; o.classList.add("on");
   if (!pl || !pl.pisos || !pl.pisos.length) { o.innerHTML = '<div class="cjh"><b>🍕 Caja</b></div><div class="cjcaja"><h2>No tengo el plano de mesas</h2><div style="color:#555">Avísale a Aníbal.</div><button style="margin-top:12px" onclick="cjCargar(true)">Intentar otra vez</button></div>'; return; }
@@ -1393,7 +1396,9 @@ function cjLado() {
 }
 
 /* 13 dic 2026 (Aníbal): la mesa queda ocupada (verde) solo mientras esté POR COBRAR; al cobrar queda libre aunque el pedido siga en cola. Los domicilios siguen visibles hasta que suban. */
-const cjOcupa = c => c.tipo === "domicilio" || !c.pagado;
+/* 13 dic 2026 (Aníbal): al cobrar, la mesa queda libre de una vez (el servidor puede tardar unos segundos en mostrar el cobro) */
+const CJ_PAG = new Set();
+const cjOcupa = c => c.tipo === "domicilio" || !(c.pagado || CJ_PAG.has(c.code));
 function verMesa(id) {
   const f = (CJ.plano.pisos || []).find(x => x.id === CJ.piso), m = f && f.mesas.find(x => x.id === id); if (!m) return;
   const os = CJ.cola.filter(c => c.mesaId === id && cjOcupa(c)); if (!os.length) return elegirMesa(id);
@@ -1411,12 +1416,12 @@ function verMesa(id) {
 }
 function cerrarMesa() { const w = $("cjMs"); if (w) w.innerHTML = ""; CJ.cob = null; }
 async function cobrarMesa(id) {
-  const os = CJ.cola.filter(c => c.mesaId === id && !c.pagado); if (!os.length) return cerrarMesa();
+  const os = CJ.cola.filter(c => c.mesaId === id && !c.pagado && !CJ_PAG.has(c.code)); if (!os.length) return cerrarMesa();
   const b = document.querySelector("#cjMs .cjbb .y"); if (b) { b.disabled = true; b.textContent = "Cobrando…"; }
   let r = null; try { r = await cjFetch("cobrar", { sede: SEDE.id, codes: os.map(o => o.code), pago: CJ.cob.pago, paga_con: +CJ.cob.con || 0 }); } catch (e) { r = { error: "No hay internet. Intenta otra vez." }; }
   const malos = r && r.out ? r.out.filter(x => !x.ok) : [];
   if (!r || !r.ok || malos.length) { const e = $("cjErr"); if (e) e.textContent = "⚠️ " + ((r && r.error) || malos.map(x => x.code + ": " + x.error).join(" · ")); if (b) { b.disabled = false; b.textContent = "Reintentar"; } await cjCargar(false); return; }
-  cerrarMesa(); await cjCargar(true);
+  os.forEach(o => { CJ_PAG.add(o.code); o.pagado = true; }); cerrarMesa(); abrirPlano(); await cjCargar(false);
 }
 
 /* 13 dic 2026 (Aníbal): en la caja TODO en una sola pantalla: a la derecha, debajo de los ingredientes, bebidas + cliente + pago + nota; abajo «Agregar otra» y «Guardar e imprimir» */
@@ -1503,12 +1508,32 @@ async function cjEnviar() {
   cjCargar(false);
 }
 function cjListaHtml() {
-  const fila = (x, st) => '<div class="it">' + cjIco(x.tipo) + "<div><b>" + esc(x.tipo === "mesa" ? "Mesa " + x.mesa : x.tipo === "domicilio" ? "Domicilio · " + (x.cliente || "") : "Para llevar · " + (x.cliente || "")) + " · " + plata(x.total) + "</b><small>" + esc(x.code) + " · " + esc(x.pago || "") + (x.pagado ? " · pagado" : " · por cobrar") + " · " + new Date(x.t).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }) + (x.oid ? " · orden " + x.oid : "") + "</small></div>" + st + "</div>";
+  const fila = (x, st) => '<div class="it" style="cursor:pointer" onclick="cjDet(&quot;' + esc(x.code) + '&quot;)">' + cjIco(x.tipo) + "<div><b>" + esc(x.tipo === "mesa" ? "Mesa " + x.mesa : x.tipo === "domicilio" ? "Domicilio · " + (x.cliente || "") : "Para llevar · " + (x.cliente || "")) + " · " + plata(x.total) + "</b><small>" + esc(x.code) + " · " + esc(x.pago || "") + (x.pagado ? " · pagado" : " · por cobrar") + " · " + new Date(x.t).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }) + (x.oid ? " · orden " + x.oid : "") + "</small></div>" + st + '<i style="font-style:normal;color:#999;margin-left:6px">' + (CJ_AB.has(x.code) ? "▴" : "▾") + "</i></div>" + (CJ_AB.has(x.code) ? cjDetHtml(x.code) : "");
   const tot = CJ.cola.reduce((a, x) => a + (+x.total || 0), 0);
   return '<div class="cjcola"><h3>⏳ En cola <span>' + CJ.cola.length + " · " + plata(tot) + "</span></h3>" + (CJ.cola.length ? CJ.cola.map(x => fila(x, '<span class="st q">⏳ En cola</span>')).join("") : '<div class="it" style="color:#777">No hay pedidos en cola</div>') + "</div>" +
     (CJ.subidos.length ? '<div class="cjcola"><h3>✅ Ya subieron a la caja hoy <span>' + CJ.subidos.length + "</span></h3>" + CJ.subidos.slice().reverse().map(x => fila(x, '<span class="st ok">✅ En caja' + (x.pagado ? " · pagado" : "") + "</span>")).join("") + "</div>" : "");
 }
-function cjVerCola() { const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>⏳ Pedidos de la contingencia</b><button onclick="abrirPlano()">🍽️ Mesas</button></div>' + cjListaHtml(); }
+/* 13 dic 2026 (Aníbal): al tocar un pedido de la cola se abre con toda la información; otro toque lo cierra */
+const CJ_AB = new Set(), CJ_DC = {};
+async function cjDet(code) {
+  if (CJ_AB.has(code)) { CJ_AB.delete(code); return cjVerCola(); }
+  CJ_AB.add(code); cjVerCola();
+  if (!CJ_DC[code]) { let r = null; try { r = await cjFetch("detalle", { sede: SEDE.id, code }); } catch (e) {} CJ_DC[code] = r && r.ok ? r : { error: (r && r.error) || "No se pudo cargar" }; if (CJ_VISTA === "cola") cjVerCola(); }
+}
+function cjDetHtml(code) {
+  const d = CJ_DC[code]; if (!d) return '<div class="cjdt">Cargando…</div>'; if (d.error) return '<div class="cjdt">⚠️ ' + esc(d.error) + "</div>";
+  const cel = String(d.celular || "").replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
+  let x = '<div class="cjdt"><div class="r"><span class="k">CLIENTE</span>' + esc(d.cliente || "—") + (cel ? " · 📱 " + esc(cel) : "") + "</div>";
+  x += '<div class="r"><span class="k">ENTREGA</span>' + (d.tipo === "domicilio" ? "🛵 " + esc([d.direccion, d.barrio].filter(Boolean).join(" · ")) + (d.referencia ? " (" + esc(d.referencia) + ")" : "") : d.tipo === "mesa" ? "🍽️ Mesa " + esc(d.mesa) : "🛍️ Para llevar · " + esc(d.mesa)) + (d.mesaOdoo && d.mesaOdoo !== d.mesa ? " · en Odoo: mesa " + esc(d.mesaOdoo) : "") + (d.orden ? " · orden " + esc(d.orden) : "") + "</div>";
+  x += '<div class="tkc">' + d.items.map(i => '<div class="l"><span>' + esc(i.q) + " × " + esc(i.n) + "</span><span>" + plata(i.u * i.q) + "</span></div>" + (i.d ? '<div class="dd">' + String(i.d).split(" · ").flatMap(z => z.split(", ")).map(z => "<div>• " + esc(z) + "</div>").join("") + "</div>" : "")).join("");
+  if (d.empaque) x += '<div class="l"><span>📦 Empaque</span><span>' + plata(d.empaque) + "</span></div>";
+  if (d.domicilio) x += '<div class="l"><span>🛵 Domicilio</span><span>' + plata(d.domicilio) + "</span></div>";
+  x += '<div class="l tt"><span>TOTAL</span><span>' + plata(d.total) + "</span></div></div>";
+  x += '<div class="r"><span class="k">PAGO</span>💳 ' + esc(d.pago || "") + (d.paga_con ? " · paga con " + plata(d.paga_con) + (d.paga_con >= d.total ? " · devuelta " + plata(d.paga_con - d.total) : "") : "") + "</div>";
+  if (d.nota) x += '<div class="r"><span class="k">NOTA</span>📝 ' + esc(d.nota) + "</div>";
+  return x + "</div>";
+}
+function cjVerCola() { CJ_VISTA = "cola"; const o = cjOv(); o.classList.add("on"); o.innerHTML = '<div class="cjh"><b>⏳ Pedidos de la contingencia</b><button onclick="abrirPlano()">🍽️ Mesas</button></div>' + cjListaHtml(); }
 function cjIniciar() { document.body.classList.add("caja"); cjTop(); cjCargar(true); setInterval(() => cjCargar(false), 20000); }
 const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
 const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
