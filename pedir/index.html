@@ -189,6 +189,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .prod.sg{flex-wrap:wrap}.prod.sg .tx{flex:1;min-width:0}
 .otros{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}.otros small{color:#777;font-weight:700;font-size:11.5px}
 .otros span{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;background:var(--card2);color:var(--txt);cursor:pointer;white-space:nowrap}.otros span b{font-weight:900;color:#111;background:#FFD200;border:1px solid #111;border-radius:999px;padding:0 6px;margin-left:2px}   /* 14 dic 2026 (Aníbal): precio en pastilla amarilla con borde negro para que se lea */
+/* 14 dic 2026 (Aníbal): "También en" ordenado en cuadrícula de 3 (tamaño arriba, precio abajo) */
+.otros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.otros small{grid-column:1/-1}.otros span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border-radius:12px;text-align:center;font-size:12px}.otros span b{margin-left:0}
 .subt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.subt::-webkit-scrollbar{display:none}
 .subt button{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px}
 .subt button.on{background:#ffcc00;border-color:#ffcc00;color:#111}
