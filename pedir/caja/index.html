@@ -66,6 +66,7 @@ else{
  document.getElementById("bw").onclick=function(e){e.preventDefault();ver("w")};
  document.getElementById("bc").onclick=function(e){e.preventDefault();ver("c")};
  var m=document.createElement("link");m.rel="manifest";m.href="manifest-"+S+".webmanifest";document.head.appendChild(m);
+ ver("w");   /* 14 dic 2026 (Aníbal): al entrar abre de una con las dos pestañas */
 }
 /* 14 dic 2026 (Aníbal): la clave se pone UNA vez: la que se ponga en Pedidos web o en Contingencia sirve para las dos */
 function pgK(){try{return localStorage.getItem("pg_caja_clave")||""}catch(e){return""}}
