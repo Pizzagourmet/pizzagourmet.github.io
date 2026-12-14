@@ -25,6 +25,7 @@ header img{height:44px}
 .sede b{display:block;font-size:17px;font-weight:900}
 .estado{font-size:12.5px;color:var(--mut);margin-top:2px}
 .estado .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.aviso-cfg{margin:10px 16px 0;background:#FFD200;color:#111;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;text-align:center}
 .cerrado-banner{margin:0 16px 10px;background:#fdecec;border:1px solid #f3b4b4;border-radius:14px;padding:10px 12px;font-size:13.5px}
 .cerrado-banner{text-align:center;padding:14px 16px}.cerrado-banner .cbi{font-size:28px;line-height:1}.cerrado-banner .cbt{display:block;font-size:16.5px;margin:6px 0 4px}.cerrado-banner .cbs{font-size:14.5px;line-height:1.45;max-width:340px;margin:0 auto}.cerrado-banner .cbh{margin:10px auto 0;padding-top:9px;border-top:1px dashed rgba(0,0,0,.25);font-size:13px;line-height:1.55;color:#555;max-width:340px}
 .chips{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:8px 16px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
@@ -614,6 +615,7 @@ const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).
 function cambiarSede(k) { try { localStorage.setItem("pg_sede", k); localStorage.setItem("pg_ultsede", k); } catch (e) {} location.href = SEDE_HOST ? "https://" + k + ".pizzagourmet.com.co/" : location.pathname + "?sede=" + k; }
 function verSedes() { try { localStorage.removeItem("pg_sede"); } catch (e) {} location.href = SEDE_HOST ? "https://pedir.pizzagourmet.com.co/" : location.pathname; }
 const FESTIVOS = ["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"];
+let CFG = {};   /* 14 dic 2026 (Aníbal): configuración del panel del menú web (se llena abajo, en aplicarCfg) */
 const TAM = {
   micro:   { cm: 12, porc: ["4 porciones"], borde: 3000, sinCosto: false },
   mini:    { cm: 20, porc: ["4 porciones"], borde: 4000, sinCosto: true },
@@ -683,16 +685,22 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 function bogota() { const d = new Date(Date.now() - 5 * 3600e3); return { d, h: d.getUTCHours() + d.getUTCMinutes() / 60, fecha: d.toISOString().slice(0, 10), dow: d.getUTCDay() }; }
 function cierraHoy(b) { const dow = FESTIVOS.includes(b.fecha) ? 0 : b.dow; return SEDE.cierra[dow]; }
 function h12(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return ((hh + 11) % 12 + 1) + ":" + String(mm).padStart(2, "0") + (hh < 12 ? " am" : " pm"); }
-function abierta() { if (typeof CAJA !== "undefined" && CAJA) return true; const b = bogota(); return b.h >= SEDE.abre && b.h < cierraHoy(b); }
+function abierta() { if (typeof CAJA !== "undefined" && CAJA) return true; if (enPausa()) return false; const b = bogota(); return b.h >= SEDE.abre && b.h < cierraHoy(b); }
+/* 14 dic 2026 (Aníbal): «cerrar ahora» desde el panel */
+function enPausa() { return !!(typeof CFG !== "undefined" && CFG.pausa && CFG.pausa.hasta > Date.now()); }
+function pausaH() { if (!enPausa()) return 0; const d = new Date(CFG.pausa.hasta - 5 * 3600e3); return d.toISOString().slice(0, 10) === bogota().fecha ? d.getUTCHours() + d.getUTCMinutes() / 60 : 0; }
 
 /* ============ MENÚ ============ */
 let carrito = []; try { carrito = JSON.parse(localStorage.getItem("pg_carrito_" + SEDE.id) || "[]"); } catch (e) { carrito = []; }
 function guardar() { try { localStorage.setItem("pg_carrito_" + SEDE.id, JSON.stringify(carrito)); } catch (e) {} }
 
 function pintarEstado() {
-  const b = bogota(), ab = abierta(), c = cierraHoy(b);
+  const b = bogota(), ab = abierta(), c = cierraHoy(b), av = typeof CFG !== "undefined" && CFG.aviso ? '<div class="aviso-cfg">📢 ' + esc(CFG.aviso) + "</div>" : "";
+  if (enPausa() && b.h >= SEDE.abre && b.h < c) { const ph = pausaH();   /* 14 dic 2026 (Aníbal): cerrado por un momento desde el panel (solo en horario; fuera de horario sale el aviso normal) */
+    $("estado").innerHTML = '<span class="dot" style="background:var(--red)"></span>Cerrado por un momento' + (ph ? " · vuelve a las " + h12(ph) : "");
+    $("banner").innerHTML = av + '<div class="cerrado-banner"><div class="cbi">⏸️</div><b class="cbt">Pausamos los pedidos por un momento</b><div class="cbs">' + esc(CFG.pausa.msg || "Puedes dejar tu pedido programado.") + "</div>" + (ph ? '<div class="cbh">Volvemos a recibir pedidos a las ' + h12(ph) + "</div>" : "") + "</div>"; return; }
   $("estado").innerHTML = '<span class="dot" style="background:' + (ab ? "var(--grn)" : "var(--red)") + '"></span>' + (ab ? "Abierto · cierra a las " + h12(c) : (b.h < SEDE.abre ? "Cerrado · abre hoy a las " + h12(SEDE.abre) : "Cerrado · abre mañana a las " + h12(SEDE.abre)));
-  $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner"><div class="cbi">🌙</div><b class="cbt">Estamos cerrados en este momento</b><div class="cbs">Puedes crear la pizza de tus sueños y dejarla <b>programada</b> para cuando abramos.</div><div class="cbh">' + SEDE.horarioTxt.split(/\s*·\s*/).map(esc).join("<br>") + '</div></div>';   /* 14 dic 2026 (Aníbal): texto nuevo y centrado */
+  $("banner").innerHTML = av + (ab ? "" : '<div class="cerrado-banner"><div class="cbi">🌙</div><b class="cbt">Estamos cerrados en este momento</b><div class="cbs">Puedes crear la pizza de tus sueños y dejarla <b>programada</b> para cuando abramos.</div><div class="cbh">' + SEDE.horarioTxt.split(/\s*·\s*/).map(esc).join("<br>") + '</div></div>');   /* 14 dic 2026 (Aníbal): texto nuevo y centrado */
 }
 /* fotos propias del menú (Kling, 12 dic 2026); si no hay, la de OlaClick */
 const FOTOS = { "micro|3": "micro-3", "mini|3": "mini-3", "mini|4": "mini-4", "mini|5": "mini-5", "junior|3": "junior-3", "junior|4": "junior-4", "junior|5": "junior-5", "junior|6": "junior-6", "junior|7": "junior-7", "junior|99": "junior-full", "estandar|3": "estandar-3", "estandar|4": "estandar-4", "estandar|5": "estandar-5", "estandar|6": "estandar-6", "estandar|7": "estandar-7", "estandar|99": "estandar-full", "mediana|3": "mediana-3", "mediana|4": "mediana-4", "mediana|5": "mediana-5", "mediana|6": "mediana-6", "mediana|7": "mediana-7", "mediana|99": "mediana-full", "grande|3": "grande-3", "grande|4": "grande-4", "grande|5": "grande-5", "grande|6": "grande-6", "grande|7": "grande-7", "grande|99": "grande-full", "familiar|3": "familiar-3", "familiar|4": "familiar-4", "familiar|5": "familiar-5", "familiar|6": "familiar-6", "familiar|7": "familiar-7", "familiar|99": "familiar-full" };
@@ -750,7 +758,7 @@ const SUG = [
 ];
 let SUG_T = "mini";   /* 12 dic 2026 (Aníbal): las sugerencias por tamaño, para no tener que bajar */
 function listaSug() {
-  const ts = ORD_T.filter(t => SUG.some(g => g[1] === t));
+  const ts = ORD_T.filter(t => SUG.some(g => g[1] === t) && pizzasDe(t).length); if (ts.length && !ts.includes(SUG_T)) SUG_T = ts[0];
   return '<div class="nota" style="margin:2px 0 10px">Tócala y te sale armada: la puedes pedir en <b>cualquier tamaño</b> y cambiarle lo que quieras.</div><div class="subt">' +
     ts.map(t => '<button class="' + (t === SUG_T ? "on" : "") + '" onclick="SUG_T=\'' + t + '\';pintarMenu()">' + TAMN[t] + "</button>").join("") + "</div>" +
     SUG.map((g, i) => { if (g[1] !== SUG_T) return ""; const p = pizzasDe(g[1]).find(x => x.n === g[2]); if (!p) return ""; const f = fotoDe(p);
@@ -797,7 +805,8 @@ function pintarMenu() {
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
   let uo = null; try { uo = JSON.parse(localStorage.getItem("pg_ultola_" + SEDE.id) || "null"); } catch (x) {}   /* 14 dic 2026 (Aníbal): último pedido de OlaClick, de primero */
   const hUo = !ult.length && uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span></span><button onclick=\"repetirOla()\" style=\"margin-top:8px;border:0;border-radius:10px;background:#FFD200;color:#111;font-weight:900;padding:10px 14px;font-size:14px;cursor:pointer\">🔁 Pedir lo mismo de la última vez</button></div>" : "";
-  $("menu").innerHTML = hUo + (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  const rep0 = (CFG.impulso || {}).repetir !== false;   /* 14 dic 2026 (Aníbal): se apaga desde el panel */
+  $("menu").innerHTML = (rep0 ? hUo : "") + (rep0 && ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
@@ -1204,7 +1213,7 @@ function abrirCarrito() { CAB = null; DET_AB.clear(); pintarCarrito(); $("hCar")
 function horasProg() {   /* 14 dic 2026 (Aníbal): se puede programar hasta la hora del cierre */
   const b = bogota(), out = [], hoyC = cierraHoy(b);
   const mk = (fecha, etiqueta, desde, hasta) => { for (let h = Math.ceil(desde * 2) / 2; h <= hasta; h += 0.5) out.push([fecha + " " + h, etiqueta + " " + h12(h)]); };
-  if (b.h < hoyC - 0.75) mk(b.fecha, "Hoy", Math.max(SEDE.abre + 0.5, b.h + 0.75), hoyC);
+  if (b.h < hoyC - 0.75) mk(b.fecha, "Hoy", Math.max(SEDE.abre + 0.5, b.h + 0.75, pausaH()), hoyC);
   const m = new Date(Date.parse(b.fecha + "T12:00:00Z") + 864e5), mf = m.toISOString().slice(0, 10), mc = SEDE.cierra[FESTIVOS.includes(mf) ? 0 : m.getUTCDay()];
   mk(mf, "Mañana", SEDE.abre + 0.5, mc);
   return out;
@@ -1272,9 +1281,11 @@ function pintarCarrito() {
     const f = !p.t && fotoDe(p);
     return '<div class="item ia"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
   { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
-    if (piz.length && !beb) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
+    if (piz.length && !beb && (CFG.impulso || {}).bebida !== false) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
       if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
-  if (CAJA) h += cjBloque(); else h += '<label class="f">¿Cómo lo quieres?</label><div class="seg"><button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button><button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button></div>';
+  if (CAJA) h += cjBloque(); else { const sv = CFG.servicios || {}, sD = sv.domicilio !== false, sR = sv.recoger !== false;   /* 14 dic 2026 (Aníbal): tipos de servicio desde el panel */
+    if (!sD && ped.tipo === "domicilio") ped.tipo = "recoger"; if (!sR && ped.tipo === "recoger") ped.tipo = "domicilio";
+    h += '<label class="f">¿Cómo lo quieres?</label><div class="seg">' + (sD ? '<button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button>' : "") + (sR ? '<button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button>' : "") + '</div>'; }
   const datosOk = CAJA || String(ped.nombre || "").trim().length >= 3 && String(ped.cel || "").replace(/\D/g, "").length === 10;
   const dirOk = ped.tipo !== "domicilio" || (String(ped.dir || "").trim().length >= 5 && !!ped.barrio && (ped.barrio !== "__otro" || String(ped.barrioOtro || "").trim().length >= 3));
   const pagoOk = !!ped.pago, progOk = ab || !!ped.prog;
@@ -1905,7 +1916,26 @@ function hornoPizzerito(r, body, wa) {
 }
 
 $("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
-pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
+/* ===== 14 dic 2026 (Aníbal): PANEL DEL MENÚ WEB (pedir.pizzagourmet.com.co/admin). Horario, cerrar ahora, aviso, servicios, combos, tamaños,
+   sugerencias, festivos e impulso se manejan desde el panel. Los precios siguen saliendo de Odoo. Si no carga, queda todo como está aquí en el código. ===== */
+const CFG0 = { abre: SEDE.abre, cierra: Object.assign({}, SEDE.cierra), horarioTxt: SEDE.horarioTxt, fest: FESTIVOS.slice(), sug: SUG.slice(), menu: MENU.map(c => c.items.slice()) };
+function aplicarCfg(c) {
+  CFG = c && typeof c === "object" ? c : {};
+  SEDE.abre = CFG.abre != null ? CFG.abre : CFG0.abre; SEDE.cierra = CFG.cierra || Object.assign({}, CFG0.cierra); SEDE.horarioTxt = CFG.horarioTxt || CFG0.horarioTxt;
+  FESTIVOS.length = 0; FESTIVOS.push(...(Array.isArray(CFG.festivos) ? CFG.festivos : CFG0.fest));
+  SUG.length = 0; if (Array.isArray(CFG.sug) && CFG.sug.length) SUG.push(...CFG.sug.filter(g => g.on !== false).map(g => [g.nom, g.t, g.n, g.ing || [], g.gratis || []])); else SUG.push(...CFG0.sug);
+  if (!CAJA) { const off = new Set(CFG.combosOff || []), tOff = new Set(CFG.tamOff || []);
+    MENU.forEach((cat, i) => { cat.items = CFG0.menu[i].filter(p => !off.has(p.id) && !(p.t && tOff.has(p.t))); }); }
+}
+async function cargarCfg() {
+  try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/config?sede=" + SEDE.id, { cache: "no-store" })).json();
+    if (!r || !r.ok) return; const k = JSON.stringify(r); if (k === localStorage.getItem("pg_cfg_" + SEDE.id)) return;
+    try { localStorage.setItem("pg_cfg_" + SEDE.id, k); } catch (e) {}
+    aplicarCfg(r); pintarEstado(); pintarMenu(); pintarBarra();
+  } catch (e) {}
+}
+try { aplicarCfg(JSON.parse(localStorage.getItem("pg_cfg_" + SEDE.id) || "{}")); } catch (e) {}
+pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios(); cargarCfg(); setInterval(cargarCfg, 120000);
 const LINK_C = !CAJA && /[?&]c=/.test(location.search); if (LINK_C) cargarDatosLink();
 /* 14 dic 2026 (Aníbal): el menú queda guardado en el celular del cliente; si GitHub o el internet fallan, igual abre con los últimos precios */
 if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }, 6000));

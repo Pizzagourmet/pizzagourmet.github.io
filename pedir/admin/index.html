@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel · Menú web Pizza Gourmet</title>
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icono-192.png">
+<style>
+:root{--y:#FFD200;--k:#111;--g:#6b7280;--l:#e5e7eb;--bg:#f5f5f4;--grn:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--k);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:20;background:var(--k);color:#fff;border-bottom:4px solid var(--y)}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:760px;margin:0 auto}
+.hd img{width:36px;height:36px;border-radius:9px;background:#fff}
+.hd b{font-size:17px;flex:1}
+.hd small{display:block;font-weight:500;color:#bbb;font-size:12px}
+.hd button{background:#222;color:#fff;border:1px solid #333;border-radius:10px;padding:7px 10px;font-size:13px}
+.sedes{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
+.sedes button{flex:none;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;background:#222;color:#fff}
+.sedes button.on{background:var(--y);color:var(--k)}
+.sedes button i{font-style:normal;font-size:10px;margin-left:6px;vertical-align:middle}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:10}
+.tabs .in{display:flex;max-width:760px;margin:0 auto;width:100%}
+.tabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:14px;color:var(--g);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--k);border-bottom-color:var(--y)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 120px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px #0000000d}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p.d{margin:0 0 12px;color:var(--g);font-size:13px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0f0f0}
+.row:first-of-type{border-top:0}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:15px}
+.row .tx small{color:var(--g);font-size:12px}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#d1d5db;border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px #0003}
+.sw input:checked+span{background:var(--grn)}
+.sw input:checked+span:before{transform:translateX(20px)}
+input.in,select.in,textarea.in{width:100%;border:1px solid #d6d6d6;border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff}
+textarea.in{min-height:64px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--g);margin:12px 0 5px;font-weight:600}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;background:var(--k);color:#fff;cursor:pointer}
+.btn.y{background:var(--y);color:var(--k)}
+.btn.w{background:#fff;color:var(--k);border:1px solid #d6d6d6}
+.btn.r{background:#fee2e2;color:var(--red)}
+.btn.s{padding:8px 12px;font-size:13px;border-radius:10px}
+.estado{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#f9fafb;margin-bottom:12px}
+.estado .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.estado b{font-size:16px}
+.estado small{display:block;color:var(--g);font-size:13px}
+.pausas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hor{display:grid;grid-template-columns:1fr 120px;gap:8px 10px;align-items:center}
+.hor span{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid #d6d6d6;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px}
+.chips button.on{background:var(--k);color:#fff;border-color:var(--k)}
+.sub{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.sub button{flex:none;border:1px solid #d6d6d6;background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}
+.sub button.on{background:var(--y);border-color:var(--y)}
+.sg{border:1px solid #eee;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.sg.off{opacity:.55}
+.sg .top{display:flex;align-items:center;gap:8px}
+.sg .top b{flex:1;font-size:15px}
+.sg .ing{font-size:13px;color:#444;margin-top:4px}
+.ib{border:0;background:#f3f4f6;border-radius:9px;width:34px;height:34px;font-size:15px;flex:none}
+.bar{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f3f3f3}
+.bar input{padding:8px 10px;font-size:14px}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--l);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
+.save.on{display:block}
+.save .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.save span{flex:1;font-size:14px;color:var(--g)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--k);color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-weight:600;box-shadow:0 6px 20px #0004}
+.login{max-width:380px;margin:12vh auto;padding:24px;text-align:center}
+.login img{width:84px;height:84px;border-radius:20px}
+.login h1{margin:14px 0 4px;font-size:22px}
+.login p{color:var(--g);margin:0 0 18px}
+.nota{background:#fffbea;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.hoja{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.hoja .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+.hoja h3{margin:0 0 6px}
+.vacio{color:var(--g);text-align:center;padding:20px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/admin/";
+const D = {"sedes":{"turbo":{"nombre":"Pizza Gourmet Turbo","abre":17,"cierra":{"0":22.5,"1":22,"2":22,"3":22,"4":22,"5":22,"6":22.5},"horarioTxt":"Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm"},"ortiz":{"nombre":"Pizza Gourmet Ortíz","abre":17,"cierra":{"0":22.5,"1":22,"2":22,"3":22,"4":22,"5":22,"6":22.5},"horarioTxt":"Lunes a viernes 5:00 pm – 10:00 pm · Sábado, domingo y festivos 5:00 pm – 10:30 pm"},"uraba":{"nombre":"Pizza Gourmet Nuestro Urabá","abre":12,"cierra":{"0":21,"1":21,"2":21,"3":21,"4":21,"5":21,"6":21},"horarioTxt":"Todos los días 12:00 m – 9:00 pm"},"monteria":{"nombre":"Pizza Gourmet Nuestro Montería","abre":12,"cierra":{"0":21,"1":21,"2":21,"3":21,"4":21,"5":21.5,"6":21.5},"horarioTxt":"Todos los días 12:00 m – 9:00 pm · Viernes y sábado hasta 9:30 pm"}},"festivos":["2026-12-08","2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"],"sug":[{"nom":"Hawaiana","t":"mini","n":3,"ing":["Jamón","Piña 🍍"],"gratis":[],"on":true},{"nom":"Gourmet Picante","t":"mini","n":4,"ing":["Carne molida","Boloñesa 🥩","Peperoni"],"gratis":["Pimentón","Jalapeño 🌶"],"on":true},{"nom":"Hawaiana y Pollo","t":"mini","n":5,"ing":["Jamón","Piña 🍍","Pollo 🐥","Pollo BBQ 🐥"],"gratis":[],"on":true},{"nom":"Campestre","t":"junior","n":4,"ing":["Pollo 🐥","Jamón","Maíz tierno 🌽"],"gratis":[],"on":true},{"nom":"Campesina","t":"junior","n":5,"ing":["Salami","Pollo 🐥","Jamón","Chorizo"],"gratis":[],"on":true},{"nom":"4 Estaciones","t":"junior","n":6,"ing":["Piña 🍍","Jamón","Tocineta ahumada 🥓","Maíz tierno 🌽","Champiñones 🍄"],"gratis":["Jalapeño 🌶"],"on":true},{"nom":"Caprichosa","t":"junior","n":7,"ing":["Pernil de cerdo 🐖","Piña 🍍","Chorizo","Maíz tierno 🌽","Peperoni","Pollo BBQ 🐥"],"gratis":[],"on":true},{"nom":"Canadiense","t":"estandar","n":3,"ing":["Jamón","Peperoni"],"gratis":[],"on":true},{"nom":"Carnívora de 4","t":"estandar","n":4,"ing":["Pernil de cerdo 🐖","Tocineta ahumada 🥓","Ropa vieja 🥩"],"gratis":[],"on":true},{"nom":"New York","t":"estandar","n":5,"ing":["Carne molida","Chorizo","Jamón","Peperoni"],"gratis":["Pimentón"],"on":true},{"nom":"Española","t":"estandar","n":6,"ing":["Salchicha 🌭","Chorizo","Jamón","Salami","Pollo 🐥"],"gratis":["Tomate 🍅"],"on":true},{"nom":"Mix","t":"estandar","n":7,"ing":["Ropa vieja 🥩","Chicharrón 🐷","Tocineta ahumada 🥓","Jamón","Maíz tierno 🌽","Salchicha 🌭"],"gratis":["Madurito 🍌"],"on":true},{"nom":"Libanesa","t":"mediana","n":3,"ing":["Pernil de cerdo 🐖","Champiñones 🍄"],"gratis":["Tomate 🍅","Pico de gallo 🥗"],"on":true},{"nom":"Criolla","t":"mediana","n":4,"ing":["Carne molida","Maíz tierno 🌽","Chicharrón 🐷"],"gratis":[],"on":true},{"nom":"Texana","t":"mediana","n":5,"ing":["Carne molida","Maíz tierno 🌽","Tocineta ahumada 🥓","Salami"],"gratis":[],"on":true},{"nom":"Colombiana","t":"mediana","n":6,"ing":["Piña 🍍","Pollo 🐥","Tocineta ahumada 🥓","Jamón","Salami"],"gratis":["Madurito 🍌"],"on":true},{"nom":"Italiana","t":"mediana","n":7,"ing":["Salami","Peperoni","Jamón","Tocineta ahumada 🥓","Salchicha 🌭","Chorizo"],"gratis":[],"on":true},{"nom":"Tropical","t":"grande","n":3,"ing":["Piña 🍍","Tocineta caramelizada 🥓"],"gratis":["Madurito 🍌"],"on":true},{"nom":"Caribeña","t":"grande","n":4,"ing":["Chorizo","Piña 🍍","Pollo 🐥"],"gratis":[],"on":true},{"nom":"Serrana","t":"grande","n":5,"ing":["Salami","Pernil de cerdo 🐖","Champiñones 🍄","Carne molida"],"gratis":[],"on":true},{"nom":"Rústica","t":"grande","n":6,"ing":["Pollo 🐥","Ropa vieja 🥩","Maíz tierno 🌽","Jamón","Salami"],"gratis":[],"on":true},{"nom":"Suprema","t":"grande","n":7,"ing":["Piña 🍍","Pernil de cerdo 🐖","Pollo BBQ 🐥","Tocineta ahumada 🥓","Champiñones 🍄","Jamón"],"gratis":["Pimentón"],"on":true},{"nom":"Gourmet","t":"familiar","n":3,"ing":["Carne molida","Maíz tierno 🌽"],"gratis":[],"on":true},{"nom":"Jardinera","t":"familiar","n":4,"ing":["Pollo 🐥","Tocineta ahumada 🥓","Maíz tierno 🌽"],"gratis":[],"on":true},{"nom":"Americana","t":"familiar","n":5,"ing":["Salami","Jamón","Piña 🍍","Pernil de cerdo 🐖"],"gratis":[],"on":true},{"nom":"Carnívora de 6","t":"familiar","n":6,"ing":["Carne molida","Pollo 🐥","Jamón","Chorizo","Salami"],"gratis":[],"on":true},{"nom":"Especial","t":"familiar","n":7,"ing":["Champiñones 🍄","Boloñesa 🥩","Ropa vieja 🥩","Maíz tierno 🌽","Salchicha 🌭","Jamón"],"gratis":[],"on":true}],"combos":[{"id":"combo-micro","nom":"Combo Micro + Coca-Cola mini","t":"micro"},{"id":"combo-mini3","nom":"Combo Mini 3 ing. + Coca-Cola mini","t":"mini"},{"id":"combo-mini4","nom":"Combo Mini 4 ing. + Coca-Cola mini","t":"mini"},{"id":"combo-mini5","nom":"Combo Mini 5 ing. + Coca-Cola mini","t":"mini"}],"tam":[{"t":"micro","nom":"Micro"},{"t":"mini","nom":"Mini"},{"t":"junior","nom":"Junior"},{"t":"estandar","nom":"Estándar"},{"t":"mediana","nom":"Mediana"},{"t":"grande","nom":"Grande"},{"t":"familiar","nom":"Familiar"}],"ingr":["Piña 🍍","Piña caramelizada 🍍","Pollo 🐥","Jamón","Salami","Chorizo","Peperoni","Pollo BBQ 🐥","Boloñesa 🥩","Salchicha 🌭","Bocadillo 🍬","Ropa vieja 🥩","Maíz tierno 🌽","Carne molida","Champiñones 🍄","Chicharrón 🐷","Pernil de cerdo 🐖","Queso mozzarella 🧀","Tocineta ahumada 🥓","Tocineta caramelizada 🥓"],"gratis":["Tomate 🍅","Cebolla 🧅","Madurito 🍌","Jalapeño 🌶","Pimentón","Aceitunas","Pico de gallo 🥗","Papa fosforito 🥔"]};
+const SEDE_N = { turbo: "Turbo", ortiz: "Ortíz", uraba: "Nuestro Urabá", monteria: "Nuestro Montería" };
+const DIAS = ["Domingo y festivos", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+let TOK = localStorage.getItem("pga_tok") || "", SEDE = localStorage.getItem("pga_sede") || "turbo", TAB = "sede", SUG_T = "mini";
+let ST = null, W = null, V = null, B = null, BCH = {}, VCH = {}, SUCIO = false;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plata = v => "$" + Math.round(v || 0).toLocaleString("es-CO");
+const copia = o => JSON.parse(JSON.stringify(o));
+const hhmm = h => { const a = Math.floor(h), m = Math.round((h - a) * 60); return String(a).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
+const dec = s => { const [a, b] = String(s || "0:0").split(":").map(Number); return a + (b || 0) / 60; };
+const h12 = h => { const a = Math.floor(h), m = Math.round((h - a) * 60); return ((a + 11) % 12 + 1) + (m ? ":" + String(m).padStart(2, "0") : "") + (a < 12 ? " am" : " pm"); };
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2300); }
+async function llamar(ruta, op = {}) {
+  const r = await fetch(API + ruta, { ...op, headers: { "content-type": "application/json", authorization: "Bearer " + TOK } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && ruta !== "entrar") { TOK = ""; localStorage.removeItem("pga_tok"); pintarEntrar("Su sesión se cerró. Entre de nuevo."); throw new Error("sesión"); }
+  if (!r.ok) throw new Error(j.error || "No se pudo");
+  return j;
+}
+
+/* ---------- entrar ---------- */
+function pintarEntrar(msg) {
+  $("#app").innerHTML = '<div class="login"><img src="../icono-192.png" alt=""><h1>Panel del menú web</h1><p>Pizza Gourmet · solo administración</p>' +
+    '<input class="in" id="clave" type="password" inputmode="numeric" placeholder="Clave" autocomplete="current-password" style="text-align:center;font-size:20px;letter-spacing:4px">' +
+    '<div id="err" style="color:var(--red);min-height:22px;margin:8px 0;font-size:14px">' + esc(msg || "") + '</div><button class="btn y" style="width:100%" onclick="entrar()">Entrar</button></div>';
+  $("#clave").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); }); $("#clave").focus();
+}
+async function entrar() {
+  try { const j = await llamar("entrar", { method: "POST", body: JSON.stringify({ clave: $("#clave").value }) }); TOK = j.tok; localStorage.setItem("pga_tok", TOK); await cargar(); }
+  catch (e) { $("#err").textContent = e.message; }
+}
+async function salir() { try { await llamar("salir", { method: "POST" }); } catch (e) {} TOK = ""; localStorage.removeItem("pga_tok"); pintarEntrar(); }
+
+/* ---------- datos ---------- */
+async function cargar() {
+  $("#app").innerHTML = '<div class="vacio" style="padding-top:30vh">Cargando…</div>';
+  ST = await llamar("estado");
+  const c = ST.cfg || {};
+  W = { festivos: c.festivos || D.festivos.slice(), sug: c.sug ? copia(c.sug) : copia(D.sug), sedes: {} };
+  for (const s in SEDE_N) { const d = D.sedes[s], x = (c.sedes || {})[s] || {};
+    W.sedes[s] = { abre: x.abre != null ? x.abre : d.abre, cierra: x.cierra || copia(d.cierra), horarioTxt: x.horarioTxt || d.horarioTxt, pausa: x.pausa || null, aviso: x.aviso || "",
+      servicios: x.servicios || { domicilio: true, recoger: true }, combosOff: x.combosOff || [], tamOff: x.tamOff || [], impulso: x.impulso || { bebida: true, repetir: true } }; }
+  V = copia(ST.vivo); B = copia(ST.barrios); BCH = {}; VCH = {}; SUCIO = false;
+  pintar();
+}
+function cambio() { SUCIO = true; pintarSave(); }
+function pintarSave() { const s = $("#save"); if (s) s.className = "save" + (SUCIO ? " on" : ""); }
+async function guardar(msg) {
+  const body = { cfg: W };
+  if (Object.keys(VCH).length) body.vivo = Object.fromEntries(Object.keys(VCH).map(s => [s, V[s]]));
+  if (Object.keys(BCH).length) body.barrios = Object.fromEntries(Object.keys(BCH).map(s => [s, B[s]]));
+  const b = $("#save button"); if (b) b.disabled = true;
+  try { await llamar("guardar", { method: "POST", body: JSON.stringify(body) }); BCH = {}; VCH = {}; SUCIO = false; ST.vivo = copia(V); for (const s in body.barrios || {}) ST.barriosPanel[s] = true; toast(msg || "✅ Guardado. El menú se actualiza en menos de 1 minuto."); pintar(); }
+  catch (e) { if (e.message !== "sesión") alert("No se guardó: " + e.message); if (b) b.disabled = false; }
+}
+function descartar() { if (confirm("¿Descartar los cambios sin guardar?")) cargar(); }
+
+/* ---------- pantalla ---------- */
+function pintar() {
+  const S = W.sedes[SEDE];
+  $("#app").innerHTML = '<header><div class="hd"><img src="../icono-192.png" alt=""><b>Panel del menú web<small>Pizza Gourmet</small></b><button onclick="verMenu()">Ver menú ↗</button><button onclick="salir()">Salir</button></div>' +
+    '<nav class="sedes">' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
+    '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["impulso", "Impulso"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
+    "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, impulso: vImpulso })[TAB](S) + "</main>" +
+    '<div id="save" class="save' + (SUCIO ? " on" : "") + '"><div class="in"><span>Tiene cambios sin guardar</span><button class="btn w s" onclick="descartar()">Descartar</button><button class="btn y" onclick="guardar()">Guardar</button></div></div>';
+}
+function irSede(s) { SEDE = s; localStorage.setItem("pga_sede", s); pintar(); }
+function verMenu() { open("https://" + SEDE + ".pizzagourmet.com.co/", "_blank"); }
+const pausada = S => S.pausa && S.pausa.hasta > Date.now();
+const sw = (on, fn) => '<label class="sw"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="' + fn + '"><span></span></label>';
+
+/* ---------- Sede ---------- */
+function vSede(S) {
+  const p = pausada(S), vivo = V[SEDE];
+  let h = '<div class="card"><h3>Estado del menú</h3>' +
+    '<div class="estado"><span class="dot" style="background:' + (p ? "var(--red)" : vivo ? "var(--grn)" : "#f59e0b") + '"></span><div><b>' + (p ? "Cerrado por un momento" : vivo ? "En vivo" : "En prueba") + "</b><small>" +
+    (p ? "Vuelve a recibir pedidos a las " + new Date(S.pausa.hasta).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }) + ". Se pueden dejar programados." : vivo ? "Los clientes pueden pedir." : "Solo los celulares de prueba pueden pedir; la comanda sale «PRUEBA – NO PREPARAR».") + "</small></div></div>" +
+    '<div class="row"><div class="tx"><b>Menú en vivo</b><small>Apagado = en prueba</small></div>' + sw(vivo, "cambiarVivo(this.checked)") + "</div>";
+  if (ST.vivoGeneral) h += '<div class="nota">Está prendido el «en vivo» general para todas las sedes.</div>';
+  h += p ? '<button class="btn" style="width:100%;margin-top:10px" onclick="quitarPausa()">▶️ Volver a abrir ya</button>' :
+    '<label class="f">Cerrar el menú ahora (por ejemplo, horno dañado o mucha demora)</label><div class="pausas">' +
+    [[30, "30 minutos"], [60, "1 hora"], [120, "2 horas"], [0, "Resto del día"]].map(([m, n]) => '<button class="btn w" onclick="pausar(' + m + ')">⏸️ ' + n + "</button>").join("") + "</div>";
+  h += "</div>";
+  h += '<div class="card"><h3>Aviso arriba del menú</h3><p class="d">Sale en franja amarilla arriba del menú. Déjelo vacío para no mostrar nada.</p><textarea class="in" maxlength="200" placeholder="Ej: Hoy domicilios con demora de 60 minutos" oninput="W.sedes[SEDE].aviso=this.value;cambio()">' + esc(S.aviso) + "</textarea></div>";
+  h += '<div class="card"><h3>Horario</h3><p class="d">El menú se abre y se cierra solo con este horario. Los domingos y los festivos usan la misma hora de cierre.</p>' +
+    '<div class="hor"><span><b>Abre todos los días</b></span><input class="in" type="time" value="' + hhmm(S.abre) + '" onchange="W.sedes[SEDE].abre=dec(this.value);cambio()">' +
+    DIAS.map((d, i) => "<span>Cierra " + d.toLowerCase() + '</span><input class="in" type="time" value="' + hhmm(S.cierra[i]) + '" onchange="W.sedes[SEDE].cierra[' + i + ']=dec(this.value);cambio()">').join("") + "</div>" +
+    '<label class="f">Texto del horario que ven los clientes</label><textarea class="in" maxlength="160" oninput="W.sedes[SEDE].horarioTxt=this.value;cambio()">' + esc(S.horarioTxt) + "</textarea></div>";
+  h += '<div class="card"><h3>Tipos de servicio</h3>' +
+    '<div class="row"><div class="tx"><b>🛵 Domicilio</b></div>' + sw(S.servicios.domicilio, "servicio('domicilio',this.checked)") + "</div>" +
+    '<div class="row"><div class="tx"><b>🏃 Recoger en la sede</b></div>' + sw(S.servicios.recoger, "servicio('recoger',this.checked)") + "</div></div>";
+  h += '<div class="card"><h3>Festivos</h3><p class="d">Valen para las 4 sedes. En festivo el menú cierra a la hora del domingo.</p><div class="chips">' +
+    W.festivos.slice().sort().map(f => '<button onclick="quitarFest(\'' + f + '\')">' + fechaC(f) + " ✕</button>").join("") + '</div><div style="display:flex;gap:8px;margin-top:10px"><input class="in" type="date" id="nfest"><button class="btn s" onclick="agregarFest()">Agregar</button></div></div>';
+  return h;
+}
+const fechaC = f => { const d = new Date(f + "T12:00:00"); return d.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
+function cambiarVivo(on) {
+  if (!confirm(on ? "¿Poner el menú de " + SEDE_N[SEDE] + " EN VIVO? Desde ya los clientes pueden pedir y los pedidos llegan a la caja de verdad." : "¿Pasar " + SEDE_N[SEDE] + " a PRUEBA? Los clientes ya no podrán pedir por el menú web.")) { pintar(); return; }
+  V[SEDE] = on; VCH[SEDE] = 1; guardar(on ? "🟢 " + SEDE_N[SEDE] + " quedó en vivo" : "🧪 " + SEDE_N[SEDE] + " quedó en prueba");
+}
+function pausar(min) {
+  const ahora = Date.now(); let hasta;
+  if (min) hasta = ahora + min * 60000; else { const b = new Date(ahora - 5 * 3600e3), dow = W.festivos.includes(b.toISOString().slice(0, 10)) ? 0 : b.getUTCDay(), c = W.sedes[SEDE].cierra[dow];
+    hasta = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 5) + c * 3600e3; if (hasta <= ahora) hasta = ahora + 3600e3; }
+  const msg = prompt("Mensaje para los clientes (opcional):", "Estamos con muchos pedidos. Puedes dejar tu pedido programado.");
+  if (msg === null) return;
+  W.sedes[SEDE].pausa = { hasta, msg: msg.trim() }; guardar("⏸️ Menú de " + SEDE_N[SEDE] + " cerrado por un momento");
+}
+function quitarPausa() { W.sedes[SEDE].pausa = null; guardar("▶️ " + SEDE_N[SEDE] + " vuelve a recibir pedidos"); }
+function servicio(k, on) { const s = W.sedes[SEDE].servicios; s[k] = on; if (!s.domicilio && !s.recoger) { alert("Debe quedar al menos uno prendido."); s[k] = true; pintar(); return; } cambio(); }
+function quitarFest(f) { W.festivos = W.festivos.filter(x => x !== f); cambio(); pintar(); }
+function agregarFest() { const v = $("#nfest").value; if (!v) return; if (!W.festivos.includes(v)) W.festivos.push(v); cambio(); pintar(); }
+
+/* ---------- Menú ---------- */
+function vMenu(S) {
+  let h = '<div class="nota">💲 Los precios se cambian en Odoo: el menú los toma solo de ahí.</div>';
+  h += '<div class="card"><h3>Tamaños</h3><p class="d">Apague un tamaño para que no se pueda pedir en ' + SEDE_N[SEDE] + ".</p>" +
+    D.tam.map(x => '<div class="row"><div class="tx"><b>' + x.nom + "</b></div>" + sw(!S.tamOff.includes(x.t), "lista('tamOff','" + x.t + "',!this.checked)") + "</div>").join("") + "</div>";
+  h += '<div class="card"><h3>Combos</h3><p class="d">Solo en ' + SEDE_N[SEDE] + ".</p>" +
+    D.combos.map(x => '<div class="row"><div class="tx"><b>' + esc(x.nom) + "</b></div>" + sw(!S.combosOff.includes(x.id), "lista('combosOff','" + x.id + "',!this.checked)") + "</div>").join("") + "</div>";
+  const ts = D.tam.filter(x => W.sug.some(g => g.t === x.t)).map(x => x.t); if (!ts.includes(SUG_T)) SUG_T = ts[0] || "mini";
+  h += '<div class="card"><h3>Sugerencias de la carta</h3><p class="d">Valen para las 4 sedes. El cliente la toca y le sale la pizza armada.</p>' +
+    '<div class="sub">' + D.tam.filter(x => ts.includes(x.t)).map(x => '<button class="' + (x.t === SUG_T ? "on" : "") + '" onclick="SUG_T=\'' + x.t + '\';pintar()">' + x.nom + " (" + W.sug.filter(g => g.t === x.t).length + ")</button>").join("") + "</div>" +
+    W.sug.map((g, i) => g.t !== SUG_T ? "" : '<div class="sg' + (g.on === false ? " off" : "") + '"><div class="top"><b>' + esc(g.nom) + ' <small style="color:var(--g);font-weight:500">· ' + g.n + " ing.</small></b>" +
+      '<button class="ib" onclick="moverSug(' + i + ',-1)">↑</button><button class="ib" onclick="moverSug(' + i + ',1)">↓</button><button class="ib" onclick="editarSug(' + i + ')">✏️</button>' + sw(g.on !== false, "W.sug[" + i + "].on=this.checked;cambio();pintar()") + "</div>" +
+      '<div class="ing">🧀 Queso · ' + esc(g.ing.join(" · ")) + (g.gratis.length ? ' <span style="color:var(--g)">+ ' + esc(g.gratis.join(", ")) + "</span>" : "") + "</div></div>").join("") +
+    '<button class="btn w" style="width:100%;margin-top:6px" onclick="editarSug(-1)">+ Nueva sugerencia</button></div>';
+  return h;
+}
+function lista(k, id, off) { const a = W.sedes[SEDE][k], i = a.indexOf(id); if (off && i < 0) a.push(id); if (!off && i >= 0) a.splice(i, 1); cambio(); }
+function moverSug(i, d) { const a = W.sug; let j = i + d; while (j >= 0 && j < a.length && a[j].t !== a[i].t) j += d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; cambio(); pintar(); }
+let ES = null;
+function editarSug(i) {
+  ES = i >= 0 ? { i, ...copia(W.sug[i]) } : { i: -1, nom: "", t: SUG_T, n: 3, ing: [], gratis: [], on: true };
+  const h = document.createElement("div"); h.className = "hoja"; h.id = "hoja"; h.addEventListener("click", e => { if (e.target === h) h.remove(); }); document.body.appendChild(h); pintarES();
+}
+function pintarES() {
+  $("#hoja").innerHTML = '<div class="box"><h3>' + (ES.i >= 0 ? "Editar sugerencia" : "Nueva sugerencia") + "</h3>" +
+    '<label class="f">Nombre</label><input class="in" maxlength="40" value="' + esc(ES.nom) + '" oninput="ES.nom=this.value">' +
+    '<label class="f">Tamaño en que aparece</label><div class="chips">' + D.tam.map(x => '<button class="' + (x.t === ES.t ? "on" : "") + '" onclick="ES.t=\'' + x.t + '\';pintarES()">' + x.nom + "</button>").join("") + "</div>" +
+    '<label class="f">Ingredientes (además del queso) · ' + ES.ing.length + ' escogidos → pizza de ' + (ES.ing.length + 1) + " ingredientes</label><div class=\"chips\">" +
+    D.ingr.filter(x => !/queso mozz/i.test(x)).map(x => '<button class="' + (ES.ing.includes(x) ? "on" : "") + '" onclick="togES(\'ing\',' + JSON.stringify(x).replace(/"/g, "&quot;") + ')">' + esc(x) + "</button>").join("") + "</div>" +
+    '<label class="f">Toppings sin costo (máximo 2)</label><div class="chips">' + D.gratis.map(x => '<button class="' + (ES.gratis.includes(x) ? "on" : "") + '" onclick="togES(\'gratis\',' + JSON.stringify(x).replace(/"/g, "&quot;") + ')">' + esc(x) + "</button>").join("") + "</div>" +
+    '<div style="display:flex;gap:8px;margin-top:18px">' + (ES.i >= 0 ? '<button class="btn r" onclick="borrarSug()">Borrar</button>' : "") + '<span style="flex:1"></span><button class="btn w" onclick="$(\'#hoja\').remove()">Cancelar</button><button class="btn y" onclick="listoES()">Listo</button></div></div>';
+}
+function togES(k, x) { const a = ES[k], i = a.indexOf(x); if (i >= 0) a.splice(i, 1); else { if (k === "gratis" && a.length >= 2) return; if (k === "ing" && a.length >= 8) return; a.push(x); } pintarES(); }
+function listoES() {
+  if (!ES.nom.trim()) return alert("Escriba el nombre."); if (!ES.ing.length) return alert("Escoja al menos un ingrediente.");
+  const g = { nom: ES.nom.trim(), t: ES.t, n: ES.ing.length + 1, ing: ES.ing, gratis: ES.gratis, on: ES.on !== false };
+  if (ES.i >= 0) W.sug[ES.i] = g; else W.sug.push(g); SUG_T = g.t; $("#hoja").remove(); cambio(); pintar();
+}
+function borrarSug() { if (!confirm("¿Borrar «" + ES.nom + "»?")) return; W.sug.splice(ES.i, 1); $("#hoja").remove(); cambio(); pintar(); }
+
+/* ---------- Domicilios ---------- */
+let BQ = "";
+function vDomi() {
+  const l = B[SEDE] || [];
+  let h = '<div class="card"><h3>Barrios y valor del domicilio · ' + SEDE_N[SEDE] + "</h3>" +
+    (ST.barriosPanel[SEDE] ? '<p class="d">Esta lista manda en el menú web y en Pizzerito.</p>' : '<div class="nota">Hoy esta lista viene de OlaClick. Cuando la guarde aquí por primera vez, queda en el panel y desde ahí manda en el menú web y en Pizzerito (así ya no depende de OlaClick).</div>') +
+    '<input class="in" placeholder="🔎 Buscar barrio" value="' + esc(BQ) + '" oninput="BQ=this.value;pintarBarrios()" style="margin-bottom:8px">' +
+    '<div id="blist"></div><button class="btn w" style="width:100%;margin-top:10px" onclick="nuevoBarrio()">+ Agregar barrio</button></div>';
+  setTimeout(pintarBarrios, 0);
+  return h;
+}
+function pintarBarrios() {
+  const l = B[SEDE] || [], q = BQ.trim().toLowerCase();
+  const rows = l.map((b, i) => [b, i]).filter(([b]) => !q || b.n.toLowerCase().includes(q));
+  $("#blist").innerHTML = '<div style="font-size:12px;color:var(--g);margin-bottom:4px">' + l.length + " barrios</div>" + rows.map(([b, i]) => '<div class="bar"><input class="in" value="' + esc(b.n) + '" onchange="B[SEDE][' + i + '].n=this.value;bc()"><input class="in" inputmode="numeric" value="' + b.v + '" onchange="B[SEDE][' + i + '].v=+this.value.replace(/\\D/g,\'\')||0;bc()"><button class="ib" onclick="B[SEDE].splice(' + i + ',1);bc();pintarBarrios()">🗑</button></div>').join("") || '<div class="vacio">Sin barrios</div>';
+}
+function bc() { BCH[SEDE] = 1; cambio(); }
+function nuevoBarrio() { const n = prompt("Nombre del barrio"); if (!n || !n.trim()) return; const v = prompt("Valor del domicilio a " + n.trim(), String((B[SEDE][0] || {}).v || 5000)); if (v === null) return; B[SEDE].push({ n: n.trim(), v: +v.replace(/\D/g, "") || 0 }); B[SEDE].sort((a, b) => a.n.localeCompare(b.n, "es")); BQ = ""; bc(); pintar(); }
+
+/* ---------- Impulso ---------- */
+function vImpulso(S) {
+  return '<div class="card"><h3>Impulso de ventas · ' + SEDE_N[SEDE] + "</h3>" +
+    '<div class="row"><div class="tx"><b>🥤 Sugerir bebida en el carrito</b><small>Si el pedido no lleva bebida, le ofrece una Coca-Cola (400 ml o 1,5 L según el tamaño).</small></div>' + sw(S.impulso.bebida, "W.sedes[SEDE].impulso.bebida=this.checked;cambio()") + "</div>" +
+    '<div class="row"><div class="tx"><b>🔁 Repetir el último pedido</b><small>Muestra arriba del menú el último pedido del cliente con el botón para pedirlo igual.</small></div>' + sw(S.impulso.repetir, "W.sedes[SEDE].impulso.repetir=this.checked;cambio()") + "</div></div>";
+}
+
+addEventListener("beforeunload", e => { if (SUCIO) { e.preventDefault(); e.returnValue = ""; } });
+if (TOK) cargar().catch(e => { if (e.message !== "sesión") $("#app").innerHTML = '<div class="vacio" style="padding-top:30vh">No se pudo cargar: ' + esc(e.message) + '<br><br><button class="btn" onclick="cargar()">Reintentar</button></div>'; }); else pintarEntrar();
+</script>
+</body>
+</html>
