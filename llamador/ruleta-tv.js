@@ -12,7 +12,7 @@
   css.textContent = "#rulTv{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#2a2a2a,#000 70%);color:#fff;display:none;align-items:center;justify-content:center;gap:4vw;font-family:system-ui,Segoe UI,Roboto,sans-serif}" +
     "#rulTv.on{display:flex}#rulTv .izq{width:40vw;text-align:center}#rulTv h1{font-size:4.4vw;margin:0;font-weight:900}#rulTv h1 span{color:#FFD200}" +
     "#rulTv .nom{font-size:3.4vw;font-weight:800;margin:2vh 0 1vh}#rulTv .sub{font-size:1.8vw;color:#ccc}#rulTv .cnt{font-size:16vw;font-weight:900;color:#FFD200;line-height:1;margin-top:2vh;text-shadow:0 0 4vw rgba(255,210,0,.4)}" +
-    "#rulTv .res{font-size:3.6vw;font-weight:900;color:#FFD200;margin-top:2vh}#rulTv .code{display:inline-block;margin-top:2vh;background:#FFD200;color:#111;border-radius:1vw;padding:1.2vh 2vw;font:900 3.2vw ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4vw}" +
+    "#rulTv .res{font-size:3.6vw;font-weight:900;color:#FFD200;margin-top:2vh}#rulTv .code{display:inline-block;margin-top:2vh;background:#FFD200;color:#111;border-radius:1vw;padding:1.2vh 2vw;font:900 2.4vw system-ui,Segoe UI,Roboto,sans-serif}" +
     "#rulTv .rw{position:relative;width:min(44vw,80vh);height:min(44vw,80vh)}#rulTv canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 .8vw #FFD200,0 0 6vw rgba(255,210,0,.3)}" +
     "#rulTv .fl{position:absolute;left:50%;top:-2.2vh;transform:translateX(-50%);border-left:2vw solid transparent;border-right:2vw solid transparent;border-top:5vh solid #fff;z-index:2}" +
     "#rulTv .ce{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:#111;border:.6vw solid #FFD200;display:flex;align-items:center;justify-content:center;font-size:5vw}";
@@ -58,7 +58,7 @@
       });
       const r = fin.res, gano = r.id !== "nada";
       $("rtSub").textContent = gano ? "¡Felicitaciones! 🎉" : "¡Gracias por tu compra! 🍕";
-      $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + (r.code ? '<div class="code">' + esc(r.code) + '</div><div class="sub" style="margin-top:1.5vh">Para tu próxima compra · pídele el código a la cajera</div>' : "") : '<div class="res">¡Pa la próxima! 🍀</div>';
+      $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Para tu próxima compra · si no te llega, pídelo en la caja</div>' : '<div class="res">¡Pa la próxima! 🍀</div>';
       if (gano) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => son(f, .3, .12), i * 130));
       await espera(12000);
     } catch (e) { console.log("ruleta tv", e); }
