@@ -67,4 +67,12 @@ else{
  document.getElementById("bc").onclick=function(e){e.preventDefault();ver("c")};
  var m=document.createElement("link");m.rel="manifest";m.href="manifest-"+S+".webmanifest";document.head.appendChild(m);
 }
+/* 14 dic 2026 (Aníbal): la clave se pone UNA vez: la que se ponga en Pedidos web o en Contingencia sirve para las dos */
+function pgK(){try{return localStorage.getItem("pg_caja_clave")||""}catch(e){return""}}
+window.addEventListener("message",function(e){var d=e.data||{};if(!d.pgClave)return;var k=String(d.pgClave);if(k===pgK())return;
+ try{localStorage.setItem("pg_caja_clave",k)}catch(x){}
+ document.querySelectorAll("iframe").forEach(function(f){if(!f.src)return;
+  if(/pizzerito\.soyanibaldiaz/.test(f.src)){if(e.source!==f.contentWindow)try{f.contentWindow.postMessage({pgClave:k},"*")}catch(x){}}
+  else if(e.source!==f.contentWindow){var u=f.src;f.src="about:blank";f.src=u;}});});
+document.querySelectorAll("iframe").forEach(function(f){f.addEventListener("load",function(){if(/pizzerito\.soyanibaldiaz/.test(f.src)&&pgK())try{f.contentWindow.postMessage({pgClave:pgK()},"*")}catch(x){}});});
 </script></body></html>
