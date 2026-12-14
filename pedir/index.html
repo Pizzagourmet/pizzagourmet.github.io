@@ -1023,6 +1023,7 @@ function ticketHtml() {
   if (!P.t) return "";
   const lin = [];
   if (S.borde && S.borde !== "Sin borde") lin.push([S.borde.replace("Borde ", "B. "), BORDES.find(b => b[0] === S.borde)[1] ? "+" : "✓"]);
+  if (S.porc) lin.push([S.porc, ""]);   /* 14 dic 2026 (Aníbal): de segundo, las porciones */
   /* 12 dic 2026 (Aníbal): en mitad y mitad el ticket separa cada mitad: queso + ingredientes, «— MITAD —», queso + ingredientes */
   for (const k of (S.mitad ? [0, 1] : [0])) {
     if (k) lin.push(["— MITAD —", "", "mt"]);
@@ -1200,8 +1201,9 @@ function pintarCarrito() {
     if (p.t) { const S2 = i.s, L = [];
       if (S2.sug) L.push(["⭐ " + S2.sug, "", "mt"]);
       if (S2.borde) L.push([S2.borde, S2.borde === "Sin borde" ? "" : "✓"]);
+      if (S2.porc) L.push([S2.porc, ""]);   /* 14 dic 2026 (Aníbal): primero el borde y de segundo las porciones */
       (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad) L.push(["— MITAD " + (mk + 1) + " —", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([x + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
-      (S2.esp || []).forEach(x => L.push([x, "✓"])); if (S2.porc) L.push([S2.porc, ""]);
+      (S2.esp || []).forEach(x => L.push([x, "✓"]));
       const ab3 = DET_AB.has(k), mas = L.length > 3, RES = (S2.mitad ? [0, 1] : [0]).map(mk => { const m = S2.m[mk], t = Object.keys(m.ing).concat((m.gratis || []).map(x => "🎁" + x)).join(", "); return [(S2.mitad ? "½ " : "") + (t || "Solo queso"), "", "rs"]; }); if (S2.borde && !/^(Sin|Con) borde$/i.test(S2.borde)) RES.unshift(["⭕ " + S2.borde, "+", "rs"]);   /* borde especial a la vista (cambia el precio) */
       T = '<div class="ctk' + (mas && !ab3 ? " cer" : "") + '" onclick="tDet(' + k + ')"><div class="ctkh">PIZZA GOURMET</div>' + (mas && !ab3 ? RES : L).map(l => '<div class="' + (l[2] || "") + '"><span>' + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + (mas ? '<div class="ctkv">' + (ab3 ? "Cerrar ▴" : "Ver comanda completa ▾") + "</div>" : "") + "</div>"; }
     else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
