@@ -78,7 +78,7 @@ body{background:#fff}
 /* 14 dic 2026 (Aníbal): TURNERO DIVIDIDO en Montería: mitad izquierda flyer Micro Pizzas (QR registro), mitad derecha turnero */
 .split .tv{padding-left:calc(50% + 3.5vw);padding-right:4.8vw}
 .split .top{margin-left:calc(-.5*min(100vw,177.78vh) - 3.5vw);margin-right:0;width:min(100vw,177.78vh);justify-self:start}
-.split .cols,.split #hero,.split .bot{width:calc(min(100vw,177.78vh)*.5 - 9.3vw);justify-self:start}
+.split .cols,.split .bot{width:calc(min(100vw,177.78vh)*.5 - 9.3vw);justify-self:start}
 .split .tit{font-size:1.45vw;letter-spacing:.25vw}.split .bot{font-size:1.35vw}.split .hora{white-space:nowrap;font-size:1.6vw}
 .split .promo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.25vw}
 .split .cols{grid-template-columns:1fr;grid-template-rows:auto 1fr}
@@ -86,8 +86,15 @@ body{background:#fff}
 .split .lis #lis{padding-right:0!important}
 .split .p{font-size:2.2vw}.split .l{font-size:2.3vw}
 .split .hero b{font-size:4.6vw}.split .hero .nm{font-size:3vw}.split .hero .msg{font-size:1.5vw}
-.split .multi{grid-template-columns:repeat(2,1fr)!important}.split .cel b{font-size:3.4vw}.split .cel span{font-size:2vw}
+.split .multi{grid-template-columns:repeat(2,1fr)!important}.split .cel{padding:.6vw 1vw;gap:.9vw}.split .cel b{font-size:2.9vw}.split .cel span{font-size:1.75vw}
 .split .cols{grid-row:3}.split .bot{grid-row:4}.split .pz{display:none}.split #corre{z-index:7}
+.split .cols,.split .col{min-height:0;overflow:hidden}
+.split .l{font-size:1.9vw;padding:.45vw 1.2vw;gap:1.5vw}.split .l b{min-width:3.6vw}
+.split #lis{gap:.6vw!important}.split #lis .l:nth-child(n+3){display:none}
+.split #prep .p:nth-child(n+4){display:none}.split .p{padding:.25vw 1.2vw}
+.split .hero{padding:.6vw 1.6vw;gap:1.5vw;margin:.6vw 0 .6vw}.split .hero b{font-size:3.8vw}.split .hero .nm{font-size:2.6vw;overflow:hidden;text-overflow:ellipsis}.split .hero .msg{font-size:1.15vw;letter-spacing:.1vw}
+.split .multi{margin:.6vw 0 .6vw;grid-template-columns:repeat(2,minmax(0,1fr))!important}.split .cel{min-width:0}
+.split .hero .nm{flex:1;min-width:0;white-space:nowrap}.split .hero .msg{flex:none}.split .hero{max-width:100%}
 #mp{position:absolute;left:0;right:50%;bottom:0;background:#000;z-index:6;border-right:.5vw solid #111}
 #mp img{width:100%;height:100%;object-fit:contain;display:block}
 </style></head><body>
