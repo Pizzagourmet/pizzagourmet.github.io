@@ -760,7 +760,7 @@ function pintarMenu() {
   setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
   let uo = null; try { uo = JSON.parse(localStorage.getItem("pg_ultola_" + SEDE.id) || "null"); } catch (x) {}   /* 14 dic 2026 (Aníbal): último pedido de OlaClick, de primero */
-  const hUo = !ult.length && uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span><span style=\"display:block;margin-top:4px;font-size:12px;opacity:.75\">Ármalo igual abajo 👇</span></div>" : "";
+  const hUo = !ult.length && uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span></span><button onclick=\"repetirOla()\" style=\"margin-top:8px;border:0;border-radius:10px;background:#FFD200;color:#111;font-weight:900;padding:10px 14px;font-size:14px;cursor:pointer\">🔁 Pedir lo mismo de la última vez</button></div>" : "";
   $("menu").innerHTML = hUo + (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
@@ -1264,6 +1264,40 @@ async function cargarDatosLink() {
     if (r.ultimo) { try { localStorage.setItem("pg_ultola_" + SEDE.id, JSON.stringify(r.ultimo)); } catch (e) {} }
     CLI_TEL = ""; verCliente(); pintarMenu();
   } catch (e) {}
+}
+/* 14 dic 2026 (Aníbal): «Pedir lo mismo» del último pedido de OlaClick: cada producto se busca en este menú (tamaño, ingredientes, borde, porciones, bebidas) y entra al carrito; lo que no se pueda copiar se avisa */
+function repetirOla() {
+  let uo = null; try { uo = JSON.parse(localStorage.getItem("pg_ultola_" + SEDE.id) || "null"); } catch (x) {} if (!uo || !uo.items) return;
+  const nrm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const TODOS = MENU.flatMap(c => c.items), falla = [], nuevos = [];
+  for (const it of uo.items) {
+    const nom = nrm(it.nom + " " + (it.var || "")), mods = (it.mods || []).map(nrm);
+    let p = null;
+    const t = Object.keys(TAMN).find(k => nom.includes(nrm(TAMN[k])));
+    if (t && /combo/.test(nom)) p = TODOS.find(x => x.combo && x.t === t && (!/(\d) ing/.test(nom) || x.n === +(nom.match(/(\d) ing/) || [])[1]));
+    else if (t) { const n = /full/.test(nom) ? 99 : +((nom.match(/(\d+) ingred/) || [])[1] || 0); p = TODOS.find(x => x.t === t && !x.combo && x.n === n); }
+    else p = TODOS.find(x => !x.t && nrm(x.nom) === nrm(it.nom)) || TODOS.find(x => !x.t && (nrm(x.nom).includes(nrm(it.nom)) || nrm(it.nom).includes(nrm(x.nom))));
+    if (!p) { falla.push(it.nom); continue; }
+    const s = nuevoEstado(p);
+    if (p.t) {
+      if (mods.some(m => /mitad/.test(m) && !/completa/.test(m))) { falla.push(it.nom + " (mitad y mitad)"); continue; }
+      for (const m of mods) {
+        const b = BORDES.find(x => nrm(x[0]) === m || (m.startsWith("borde") && nrm(x[0]) === m)); if (b) { s.borde = b[0]; continue; }
+        if (/^sin borde$/.test(m)) { s.borde = "Sin borde"; continue; }
+        const pq = (m.match(/(\d+) porcion/) || [])[1]; if (pq) { const o = TAM[p.t].porc.find(x => x.startsWith(pq + " ")); if (o) s.porc = o; continue; }
+        if (/queso mozzarella|completa/.test(m)) continue;
+        const ing = INGR.find(x => nrm(x) === m); if (ing) { s.m[0].ing[ing] = (s.m[0].ing[ing] || 0) + 1; continue; }
+        const gr = GRATIS.find(x => nrm(x) === m); if (gr) { s.m[0].gratis.push(gr); continue; }
+        const es = ESPECIAS.find(x => nrm(x[0]).startsWith(m) || m.startsWith(nrm(x[0]).split(" ")[0])); if (es) { s.esp.push(es[0]); continue; }
+      }
+      const need = p.n >= 99 ? 0 : p.n - 1, n = cuenta(s.m[0].ing);
+      if (need && n !== need) { falla.push(it.nom + " (revisa los ingredientes)"); }
+    } else if (SABORES) { const sab = [it.var, ...(it.mods || [])].map(nrm).filter(Boolean); for (const k of Object.keys(SABORES)) { const x = SABORES[k].find(v => sab.includes(nrm(v))); if (x) { s.sabor = x; break; } } }
+    nuevos.push({ id: p.id, s, q: it.q || 1, u: precioUnit(p, s) });
+  }
+  if (!nuevos.length) { alert("No pude copiar ese pedido aquí. Ármalo en el menú 👇"); return; }
+  carrito = nuevos; guardar(); pintarBarra(); abrirCarrito();
+  if (falla.length) setTimeout(() => alert("Copié tu pedido. Revisa esto antes de confirmar:\n• " + falla.join("\n• ")), 300);
 }
 /* micro pizzas y Club del cliente (11 dic 2026) */
 let CLI = null, CLI_TEL = "";
