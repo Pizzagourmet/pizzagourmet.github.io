@@ -285,7 +285,7 @@ const DIAS_C = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 function vRuleta() {
   const R = W.ruleta, ok = ST.ruletaOk || [], tot = R.premios.reduce((a, p) => a + (Number(p.p) || 0), 0);
   const costo = tot > 0 ? R.premios.reduce((a, p) => a + (Number(p.p) || 0) / tot * (RUL_VAL[p.id] || 0), 0) : 0;
-  let h = '<div class="card"><h3>🎡 La Pizza Ruleta</h3><p class="d">Pedidos desde el monto mínimo (menú web y WhatsApp): el cliente recibe el link, gira y el premio le queda como código para su <b>próxima compra</b> en esa sede.</p>' +
+  let h = '<div class="card"><h3>🎡 La Pizza Ruleta</h3><p class="d">Pedidos desde el monto mínimo (menú web y WhatsApp): el cliente recibe el link, gira y el premio le queda como código para su <b>próxima compra</b> en esa sede.</p><div class="nota">💰 Va con el <b>cupo diario de marketing</b> de cada sede (3 % de la venta, el mismo de la Pizza Regalo y el juego): solo sale si queda cupo ese día, el premio tiene que caber en lo que queda y lo que regala se descuenta del cupo.</div>' +
     '<div class="row"><div class="tx"><b>Ruleta prendida</b></div>' + sw(R.on, "W.ruleta.on=this.checked;cambio()") + "</div>" +
     '<label class="f">Sedes</label><div class="chips">' + Object.keys(SEDE_N).map(s => ok.includes(s) ? '<button class="' + (R.sedes.includes(s) ? "on" : "") + '" onclick="rulSede(\'' + s + '\')">' + SEDE_N[s] + "</button>" : '<button disabled title="Faltan los cupones en Odoo">' + SEDE_N[s] + " · pronto</button>").join("") + "</div>" +
     '<label class="f">Días que gira</label><div class="chips">' + DIAS_C.map((d, i) => '<button class="' + (R.dias.includes(i) ? "on" : "") + '" onclick="rulDia(' + i + ')">' + d + "</button>").join("") + "</div>" +
