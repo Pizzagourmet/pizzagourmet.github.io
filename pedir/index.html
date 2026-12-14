@@ -819,7 +819,7 @@ function abrirProd(id, idx) {
   P = prodPorId(id); editando = idx == null ? -1 : idx; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null;
   S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
   Q = editando >= 0 ? carrito[editando].q : 1;
-  $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; ABIERTA = editando >= 0 ? "" : "ing0"; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
+  $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; ABIERTA = "ing0"; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
 }
 function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
 function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
@@ -1075,8 +1075,7 @@ let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
 function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
 function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(320, w - 92 - 14, Math.round(innerHeight * 0.32))); }   /* 12 dic 2026 (Aníbal): opción B, comanda angosta y pizza más grande */   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
 function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38)); }   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
-function selTam() {
-  if (editando >= 0) return "";
+function selTam() {   /* 14 dic 2026 (Aníbal): también al editar un pedido se puede cambiar el tamaño y los ingredientes */
   const ts = ORD_T.filter(t => pizzasDe(t).length);
   return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + "</div>" +
     '<div class="ns">' + pizzasDe(P.t).map(p => '<button class="' + (p.id === P.id ? "on" : "") + '" onclick="cambiarTam(\'' + P.t + "\'," + p.n + ')">' + (p.n >= 99 ? "Full" : p.n + " ing.") + "</button>").join("") + "</div>";
