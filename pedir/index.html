@@ -1786,7 +1786,7 @@ const LINK_C = !CAJA && /[?&]c=/.test(location.search); if (LINK_C) cargarDatosL
 if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }, 6000));
 if (CAJA) cjIniciar();
 else if (ELEGIR) pintarSedes();
-else if (!LINK_C && !/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
+/* 14 dic 2026 (Aníbal): ya no entra directo al armador; abre el menú (tamaños, combos y bebidas) y el cliente escoge */
 </script>
 </body>
 </html>
