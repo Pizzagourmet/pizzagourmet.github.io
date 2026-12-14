@@ -473,22 +473,22 @@ body.caja #pBody .acc[data-k="ing0"] .ah b,body.caja #pBody .acc[data-k="ing1"] 
 #cjTk{display:none}
 /* 13 dic 2026 (Aníbal): en la caja (pantalla horizontal) el armador va en dos columnas como Odoo: pizza y comanda grande a la izquierda, todos los botones a la derecha */
 @media (min-width:1000px){
-body.caja .hoja{top:54px}body.caja #hProd .box{height:100%;max-height:100%;border-radius:0;display:grid;grid-template-columns:minmax(380px,40%) 1fr;grid-template-rows:auto 1fr auto}
-body.caja #hProd .top{grid-column:1/3;border-radius:0;margin:0}
-body.caja #hProd #pIzq{grid-column:1;grid-row:2/4;background:#060606;overflow:hidden;display:flex;flex-direction:column;min-height:0}
-body.caja #hProd #pBody{grid-column:2;grid-row:2;min-height:0}
-body.caja #hProd .pie{grid-column:2;grid-row:3}
-body.caja #hProd .box.sinpz #pBody,body.caja #hProd .box.sinpz .pie{grid-column:1/3}body.caja #hProd .box.sinpz #pIzq{display:none}
-body.caja #pIzq .pz{position:static;margin:0;height:100%;padding:10px 14px 14px;box-sizing:border-box;display:flex;flex-direction:column;border:0}
-body.caja #pIzq .pz .esc{flex:1;min-height:0;flex-direction:column;align-items:stretch;padding:0;gap:12px}
-body.caja #pIzq .pz .pzw{flex:0 0 auto;padding-top:14px}
-body.caja #pIzq .pz .tk{width:100%!important;height:auto!important;flex:1;min-height:0;font-size:15px;line-height:1.55;padding:12px 16px;border-radius:12px}
-body.caja #pIzq .pz .tk b{font-size:13px;letter-spacing:.12em}
-body.caja #pIzq .pz .tk .tm{font-size:18px;font-weight:900}
-body.caja #pIzq .pz .tk .li.apr{font-size:14px;line-height:1.4}
-body.caja #pIzq .pz .tk .tt small{font-size:13px}
-body.caja #pIzq .pz .tk .tt span{font-size:26px}
-body.caja #pIzq .pz .sob{bottom:auto;top:8px}
+body.caja .hoja{top:54px}#hProd .box{height:100%;max-height:100%;border-radius:0;display:grid;grid-template-columns:minmax(380px,40%) 1fr;grid-template-rows:auto 1fr auto}
+#hProd .top{grid-column:1/3;border-radius:0;margin:0}
+#hProd #pIzq{grid-column:1;grid-row:2/4;background:#060606;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+#hProd #pBody{grid-column:2;grid-row:2;min-height:0}
+#hProd .pie{grid-column:2;grid-row:3}
+#hProd .box.sinpz #pBody,#hProd .box.sinpz .pie{grid-column:1/3}#hProd .box.sinpz #pIzq{display:none}
+#pIzq .pz{position:static;margin:0;height:100%;padding:10px 14px 14px;box-sizing:border-box;display:flex;flex-direction:column;border:0}
+#pIzq .pz .esc{flex:1;min-height:0;flex-direction:column;align-items:stretch;padding:0;gap:12px}
+#pIzq .pz .pzw{flex:0 0 auto;padding-top:14px}
+#pIzq .pz .tk{width:100%!important;height:auto!important;flex:1;min-height:0;font-size:15px;line-height:1.55;padding:12px 16px;border-radius:12px}
+#pIzq .pz .tk b{font-size:13px;letter-spacing:.12em}
+#pIzq .pz .tk .tm{font-size:18px;font-weight:900}
+#pIzq .pz .tk .li.apr{font-size:14px;line-height:1.4}
+#pIzq .pz .tk .tt small{font-size:13px}
+#pIzq .pz .tk .tt span{font-size:26px}
+#pIzq .pz .sob{bottom:auto;top:8px}
 .cjbt{flex:0 0 100%;width:100%;display:flex;flex-direction:column;gap:8px;padding:6px 0 10px;border-bottom:1px solid #eee;margin-bottom:8px}
 .cjbt .tams,.cjbt .ns{display:flex;flex-wrap:wrap;gap:8px}
 .cjbt button{border:1px solid #d5d8dd;background:#fff;color:#111;border-radius:10px;padding:11px 16px;font-weight:900;font-size:15px;cursor:pointer}
@@ -1458,7 +1458,7 @@ function cjTicket() { if (!CAJA) return; let t = $("cjTk"); if (!t) { t = docume
 
 /* 13 dic 2026 (Aníbal): armador en dos columnas en la caja (pantalla horizontal): pizza + comanda grande a la izquierda; tamaños, ingredientes y demás botones a la derecha */
 function cjLado() {
-  if (!CAJA || window.innerWidth < 1000) return;
+  if (window.innerWidth < 1000) return;   /* 14 dic 2026 (Aníbal): también los clientes que piden desde computador ven el armador en dos columnas */
   const box = document.querySelector("#hProd .box"), pb = $("pBody"); if (!box || !pb) return;
   let iz = $("pIzq"); if (!iz) { iz = document.createElement("div"); iz.id = "pIzq"; box.insertBefore(iz, pb); }
   iz.innerHTML = ""; const pz = pb.querySelector(".pz");
@@ -1466,6 +1466,7 @@ function cjLado() {
   const bt = document.createElement("div"); bt.className = "cjbt";
   Array.from(pz.children).filter(e => e.classList.contains("tams") || e.classList.contains("ns")).forEach(e => bt.appendChild(e));
   iz.appendChild(pz); if (bt.children.length) pb.prepend(bt);
+  if (!CAJA) return;
   if (P && P.t && editando < 0) { const fin = document.createElement("div"); fin.innerHTML = cjFinHtml(); pb.appendChild(fin.firstChild); }
   cjPedRender(); cjPie(); cjBorrPz();
 }
