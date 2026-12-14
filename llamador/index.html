@@ -77,7 +77,7 @@ body{background:#fff}
 
 /* 14 dic 2026 (Aníbal): TURNERO DIVIDIDO en Montería: mitad izquierda flyer Micro Pizzas (QR registro), mitad derecha turnero */
 .split .tv{padding-left:calc(50% + 3.5vw);padding-right:4.8vw}
-.split .top{margin-left:calc(-.5*min(100vw,177.78vh) - 3.5vw);margin-right:0;width:min(100vw,177.78vh);justify-self:start}
+.split .top{margin:-4.6vw -4.8vw 0 -3.5vw;width:auto;justify-content:center;padding:0 2vw}.split .top img{display:none}.split .sede{text-align:center}
 .split .cols,.split .bot{width:calc(min(100vw,177.78vh)*.5 - 9.3vw);justify-self:start}
 .split .tit{font-size:1.45vw;letter-spacing:.25vw}.split .bot{font-size:1.35vw}.split .hora{white-space:nowrap;font-size:1.6vw}
 .split .promo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.25vw}
@@ -177,7 +177,7 @@ try{var NS={uraba:'Nuestro Urabá',ortiz:'Ortíz',monteria:'Nuestro Montería',t
 /* 14 dic 2026: turnero dividido (por ahora solo Montería) */
 try{var FLY={monteria:'flyer_monteria.jpg'};if(FLY[SEDE]){document.body.classList.add('split');var tv=document.querySelector('.tv'),tp=tv.querySelector('.top'),d=document.createElement('div');d.id='mp';d.innerHTML='<img src="'+FLY[SEDE]+'" alt="Tarjeta Micro Pizzas">';tv.appendChild(d);
  var lt=document.querySelector('.lis .tit');lt.after(document.getElementById('hero'));
- var ajusta=function(){d.style.top=(tp.getBoundingClientRect().bottom-tv.getBoundingClientRect().top)+'px'};ajusta();addEventListener('resize',ajusta);setTimeout(function(){dispatchEvent(new Event('resize'))},300);}}catch(e){}
+ var ajusta=function(){d.style.top='0px'};ajusta();addEventListener('resize',ajusta);setTimeout(function(){dispatchEvent(new Event('resize'))},300);}}catch(e){}
 </script>
 <script src="ruleta-tv.js"></script><!-- 14 dic 2026 (Aníbal): La Pizza Ruleta en el televisor (archivo aparte) -->
 </body></html>
