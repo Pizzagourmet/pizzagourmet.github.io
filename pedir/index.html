@@ -1135,9 +1135,9 @@ function pintarBarra() {
   $("bTot").textContent = (carrito.length === 1 && up ? up.nom.replace(" ingredientes", " ing.") + " · " : "") + plata(subtotal());
 }
 function abrirCarrito() { CAB = null; DET_AB.clear(); pintarCarrito(); $("hCar").classList.add("on"); }
-function horasProg() {
+function horasProg() {   /* 14 dic 2026 (Aníbal): se puede programar hasta la hora del cierre */
   const b = bogota(), out = [], hoyC = cierraHoy(b);
-  const mk = (fecha, etiqueta, desde, hasta) => { for (let h = Math.ceil(desde * 2) / 2; h <= hasta - 0.5; h += 0.5) out.push([fecha + " " + h, etiqueta + " " + h12(h)]); };
+  const mk = (fecha, etiqueta, desde, hasta) => { for (let h = Math.ceil(desde * 2) / 2; h <= hasta; h += 0.5) out.push([fecha + " " + h, etiqueta + " " + h12(h)]); };
   if (b.h < hoyC - 0.75) mk(b.fecha, "Hoy", Math.max(SEDE.abre + 0.5, b.h + 0.75), hoyC);
   const m = new Date(Date.parse(b.fecha + "T12:00:00Z") + 864e5), mf = m.toISOString().slice(0, 10), mc = SEDE.cierra[FESTIVOS.includes(mf) ? 0 : m.getUTCDay()];
   mk(mf, "Mañana", SEDE.abre + 0.5, mc);
