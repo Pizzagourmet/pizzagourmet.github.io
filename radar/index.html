@@ -386,11 +386,13 @@ function claveP(p){return [p.medio,p.hora,p.valor,p.nombre,p.orden].join('|')}
 function detalleP(p){
   var f=[];
   function add(a,b){if(b!==''&&b!=null)f.push('<span>'+a+'</span><b>'+b+'</b>')}
-  add('Cliente',esc(p.nombre));
+  add('Quién pagó',esc(p.nombre));
+  if(p.wa){var dw=String(p.wa).replace(/[^0-9]/g,'').slice(-10);if(dw.length===10)add('WhatsApp',dw.slice(0,3)+' '+dw.slice(3,6)+' '+dw.slice(6));}
   add('Medio',esc(p.medio==='Bancolombia'?'Bancolombia':p.medio)+(p.metodo?' · '+esc(p.metodo):''));
   add('Hora del pago',esc(p.hora));
   add('Valor pagado',cop(p.valor));
   add('Orden',p.orden?esc(p.orden):'Sin orden todavía');
+  if(p.cliente)add('Cliente (facturado a)','<span style="color:#16803c">'+esc(p.cliente)+'</span>');
   if(p.horaOrden)add('Hora de la orden',esc(p.horaOrden));
   if(p.fact)add('Valor facturado',cop(p.fact));
   if(p.fact&&p.fact!==p.valor)add('Diferencia',(p.valor>p.fact?'Pagó de más ':'Pagó de menos ')+cop(Math.abs(p.valor-p.fact)));
