@@ -1255,6 +1255,11 @@ async function cargarDatosLink() {
     if (!r || !r.ok) return;
     if (r.nombre) ped.nombre = r.nombre; if (r.cel) ped.cel = String(r.cel);
     if (r.dir) { ped.dir = r.dir; ped.tipo = "domicilio"; } if (r.barrio) ped.barrio = r.barrio; if (r.ref) ped.ref = r.ref;
+    /* OlaClick casi nunca trae el barrio aparte: se busca en la referencia/dirección con la lista de barrios de la sede ("Jesús Mora · al lado de…") */
+    if (!ped.barrio) { const nrm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), txt = nrm((r.ref || "") + " " + (r.dir || ""));
+      for (let k = 0; k < 20 && !BARRIOS.length; k++) await new Promise(z => setTimeout(z, 500));
+      const hit = BARRIOS.slice().sort((x, y) => y.n.length - x.n.length).find(x => x.n.length > 3 && txt.includes(nrm(x.n)));
+      if (hit) { ped.barrio = hit.n; if (r.ref && nrm(r.ref).startsWith(nrm(hit.n))) ped.ref = String(r.ref).slice(hit.n.length).replace(/^\s*[·,.\-:]\s*/, ""); } }
     try { localStorage.setItem("pg_datos", JSON.stringify(ped)); } catch (e) {}
     if (r.ultimo) { try { localStorage.setItem("pg_ultola_" + SEDE.id, JSON.stringify(r.ultimo)); } catch (e) {} }
     CLI_TEL = ""; verCliente(); pintarMenu();
