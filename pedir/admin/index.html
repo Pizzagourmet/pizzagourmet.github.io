@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:20;background:var(--k);color:#fff;border-bo
 .sedes button i{font-style:normal;font-size:10px;margin-left:6px;vertical-align:middle}
 .tabs{display:flex;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:10}
 .tabs .in{display:flex;max-width:760px;margin:0 auto;width:100%}
-.tabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:14px;color:var(--g);border-bottom:3px solid transparent}
+.tabs button{flex:1;border:0;background:none;padding:12px 2px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--g);border-bottom:3px solid transparent}
 .tabs button.on{color:var(--k);border-bottom-color:var(--y)}
 main{max-width:760px;margin:0 auto;padding:14px 14px 120px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px #0000000d}
@@ -136,6 +136,7 @@ async function cargar() {
   for (const s in SEDE_N) { const d = D.sedes[s], x = (c.sedes || {})[s] || {};
     W.sedes[s] = { abre: x.abre != null ? x.abre : d.abre, cierra: x.cierra || copia(d.cierra), horarioTxt: x.horarioTxt || d.horarioTxt, pausa: x.pausa || null, waPausa: x.waPausa || null, aviso: x.aviso || "",
       servicios: x.servicios || { domicilio: true, recoger: true }, combosOff: x.combosOff || [], tamOff: x.tamOff || [], impulso: x.impulso || { bebida: true, repetir: true } }; }
+  W.ruleta = c.ruleta ? copia(c.ruleta) : copia(ST.ruletaDef || { on: false, sedes: [], min: 40000, dias: [], vence: 30, premios: [] });
   V = copia(ST.vivo); B = copia(ST.barrios); BCH = {}; VCH = {}; SUCIO = false;
   pintar();
 }
@@ -156,8 +157,8 @@ function pintar() {
   const S = W.sedes[SEDE];
   $("#app").innerHTML = '<header><div class="hd"><img src="../icono-192.png" alt=""><b>Panel del menú web<small>Pizza Gourmet</small></b><button onclick="verMenu()">Ver menú ↗</button><button onclick="salir()">Salir</button></div>' +
     '<nav class="sedes">' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) || (W.sedes[s].waPausa && W.sedes[s].waPausa.hasta > Date.now()) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
-    '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["impulso", "Impulso"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
-    "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, impulso: vImpulso })[TAB](S) + "</main>" +
+    '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["impulso", "Impulso"], ["ruleta", "🎡 Ruleta"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
+    "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, impulso: vImpulso, ruleta: vRuleta })[TAB](S) + "</main>" +
     '<div id="save" class="save' + (SUCIO ? " on" : "") + '"><div class="in"><span>Tiene cambios sin guardar</span><button class="btn w s" onclick="descartar()">Descartar</button><button class="btn y" onclick="guardar()">Guardar</button></div></div>';
 }
 function irSede(s) { SEDE = s; localStorage.setItem("pga_sede", s); pintar(); }
@@ -277,6 +278,29 @@ function vImpulso(S) {
     '<div class="row"><div class="tx"><b>🥤 Sugerir bebida en el carrito</b><small>Si el pedido no lleva bebida, le ofrece una Coca-Cola (400 ml o 1,5 L según el tamaño).</small></div>' + sw(S.impulso.bebida, "W.sedes[SEDE].impulso.bebida=this.checked;cambio()") + "</div>" +
     '<div class="row"><div class="tx"><b>🔁 Repetir el último pedido</b><small>Muestra arriba del menú el último pedido del cliente con el botón para pedirlo igual.</small></div>' + sw(S.impulso.repetir, "W.sedes[SEDE].impulso.repetir=this.checked;cambio()") + "</div></div>";
 }
+
+/* ---------- La Pizza Ruleta (14 dic 2026) ---------- */
+const RUL_VAL = { nada: 0, beb400: 5900, helado: 2900, micro: 10900, d10: 10000, beb15: 10900, d15: 15000, mini: 17900, junior: 32900 };
+const DIAS_C = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+function vRuleta() {
+  const R = W.ruleta, ok = ST.ruletaOk || [], tot = R.premios.reduce((a, p) => a + (Number(p.p) || 0), 0);
+  const costo = tot > 0 ? R.premios.reduce((a, p) => a + (Number(p.p) || 0) / tot * (RUL_VAL[p.id] || 0), 0) : 0;
+  let h = '<div class="card"><h3>🎡 La Pizza Ruleta</h3><p class="d">Pedidos desde el monto mínimo (menú web y WhatsApp): el cliente recibe el link, gira y el premio le queda como código para su <b>próxima compra</b> en esa sede.</p>' +
+    '<div class="row"><div class="tx"><b>Ruleta prendida</b></div>' + sw(R.on, "W.ruleta.on=this.checked;cambio()") + "</div>" +
+    '<label class="f">Sedes</label><div class="chips">' + Object.keys(SEDE_N).map(s => ok.includes(s) ? '<button class="' + (R.sedes.includes(s) ? "on" : "") + '" onclick="rulSede(\'' + s + '\')">' + SEDE_N[s] + "</button>" : '<button disabled title="Faltan los cupones en Odoo">' + SEDE_N[s] + " · pronto</button>").join("") + "</div>" +
+    '<label class="f">Días que gira</label><div class="chips">' + DIAS_C.map((d, i) => '<button class="' + (R.dias.includes(i) ? "on" : "") + '" onclick="rulDia(' + i + ')">' + d + "</button>").join("") + "</div>" +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f">Pedido mínimo</label><input class="in" inputmode="numeric" value="' + R.min + '" onchange="W.ruleta.min=+this.value.replace(/\\D/g,\'\')||0;cambio()"></div>' +
+    '<div><label class="f">El código vence en (días)</label><input class="in" inputmode="numeric" value="' + R.vence + '" onchange="W.ruleta.vence=+this.value.replace(/\\D/g,\'\')||30;cambio()"></div></div></div>';
+  h += '<div class="card"><h3>Premios y probabilidades</h3><p class="d">«De cada 100 giros» cuántas veces sale. «Tope» = máximo por día en cada sede (0 = sin tope); si se llega al tope, ese premio no sale más ese día.</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 70px 56px;gap:6px 8px;align-items:center;font-size:12px;color:var(--g);font-weight:700"><span>Premio (como sale en la ruleta)</span><span>De 100</span><span>Tope</span></div>' +
+    R.premios.map((p, i) => '<div style="display:grid;grid-template-columns:1fr 70px 56px;gap:6px 8px;align-items:center;padding:6px 0;border-top:1px solid #f3f3f3"><input class="in" style="padding:8px 10px;font-size:14px" maxlength="18" value="' + esc(p.corto) + '" onchange="W.ruleta.premios[' + i + '].corto=this.value;cambio()"><input class="in" style="padding:8px;font-size:14px" inputmode="decimal" value="' + p.p + '" onchange="W.ruleta.premios[' + i + '].p=+this.value.replace(\',\',\'.\')||0;cambio();pintar()"><input class="in" style="padding:8px;font-size:14px" inputmode="numeric" value="' + (p.tope || 0) + '" onchange="W.ruleta.premios[' + i + '].tope=+this.value||0;cambio()"></div>').join("") +
+    '<div class="nota" style="margin-top:12px">Suman <b>' + Math.round(tot * 10) / 10 + "</b> de 100" + (Math.abs(tot - 100) > 0.01 ? " (se reparten en proporción)" : " ✓") + ". Cada giro regala en promedio <b>" + plata(costo) + "</b> a precio de venta (antes de contar los códigos que no se usan).</div></div>";
+  const L = ST.ruletaLog || [];
+  h += '<div class="card"><h3>Últimos giros</h3>' + (L.length ? L.slice(0, 30).map(g => '<div class="row"><div class="tx"><b>' + esc(g.premio) + (g.code ? ' <small style="color:var(--g)">· ' + esc(g.code) + "</small>" : "") + "</b><small>" + esc(g.nombre || g.tel) + " · " + (SEDE_N[g.sede] || g.sede) + " · " + plata(g.total) + " · " + new Date(g.t).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + (g.prueba ? " · 🧪 prueba" : "") + "</small></div></div>").join("") : '<div class="vacio">Todavía nadie ha girado</div>') + "</div>";
+  return h;
+}
+function rulSede(s) { const a = W.ruleta.sedes, i = a.indexOf(s); if (i >= 0) a.splice(i, 1); else a.push(s); cambio(); pintar(); }
+function rulDia(d) { const a = W.ruleta.dias, i = a.indexOf(d); if (i >= 0) a.splice(i, 1); else a.push(d); a.sort(); cambio(); pintar(); }
 
 addEventListener("beforeunload", e => { if (SUCIO) { e.preventDefault(); e.returnValue = ""; } });
 if (TOK) cargar().catch(e => { if (e.message !== "sesión") $("#app").innerHTML = '<div class="vacio" style="padding-top:30vh">No se pudo cargar: ' + esc(e.message) + '<br><br><button class="btn" onclick="cargar()">Reintentar</button></div>'; }); else pintarEntrar();
