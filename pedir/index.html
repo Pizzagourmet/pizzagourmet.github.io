@@ -26,6 +26,7 @@ header img{height:44px}
 .estado{font-size:12.5px;color:var(--mut);margin-top:2px}
 .estado .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .cerrado-banner{margin:0 16px 10px;background:#fdecec;border:1px solid #f3b4b4;border-radius:14px;padding:10px 12px;font-size:13.5px}
+.cerrado-banner{text-align:center;padding:14px 16px}.cerrado-banner .cbi{font-size:28px;line-height:1}.cerrado-banner .cbt{display:block;font-size:16.5px;margin:6px 0 4px}.cerrado-banner .cbs{font-size:14.5px;line-height:1.45;max-width:340px;margin:0 auto}.cerrado-banner .cbh{margin:10px auto 0;padding-top:9px;border-top:1px dashed rgba(0,0,0,.25);font-size:13px;line-height:1.55;color:#555;max-width:340px}
 .chips{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:8px 16px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px;white-space:nowrap}
@@ -660,7 +661,7 @@ function guardar() { try { localStorage.setItem("pg_carrito_" + SEDE.id, JSON.st
 function pintarEstado() {
   const b = bogota(), ab = abierta(), c = cierraHoy(b);
   $("estado").innerHTML = '<span class="dot" style="background:' + (ab ? "var(--grn)" : "var(--red)") + '"></span>' + (ab ? "Abierto · cierra a las " + h12(c) : (b.h < SEDE.abre ? "Cerrado · abre hoy a las " + h12(SEDE.abre) : "Cerrado · abre mañana a las " + h12(SEDE.abre)));
-  $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner">🌙 <b>Estamos cerrados en este momento.</b> Puedes armar tu pedido y dejarlo <b>programado</b> para cuando abramos.<div class="nota">' + esc(SEDE.horarioTxt) + '</div></div>';
+  $("banner").innerHTML = ab ? "" : '<div class="cerrado-banner"><div class="cbi">🌙</div><b class="cbt">Estamos cerrados en este momento</b><div class="cbs">Puedes crear la pizza de tus sueños y dejarla <b>programada</b> para cuando abramos.</div><div class="cbh">' + SEDE.horarioTxt.split(/\s*·\s*/).map(esc).join("<br>") + '</div></div>';   /* 14 dic 2026 (Aníbal): texto nuevo y centrado */
 }
 /* fotos propias del menú (Kling, 12 dic 2026); si no hay, la de OlaClick */
 const FOTOS = { "micro|3": "micro-3", "mini|3": "mini-3", "mini|4": "mini-4", "mini|5": "mini-5", "junior|3": "junior-3", "junior|4": "junior-4", "junior|5": "junior-5", "junior|6": "junior-6", "junior|7": "junior-7", "junior|99": "junior-full", "estandar|3": "estandar-3", "estandar|4": "estandar-4", "estandar|5": "estandar-5", "estandar|6": "estandar-6", "estandar|7": "estandar-7", "estandar|99": "estandar-full", "mediana|3": "mediana-3", "mediana|4": "mediana-4", "mediana|5": "mediana-5", "mediana|6": "mediana-6", "mediana|7": "mediana-7", "mediana|99": "mediana-full", "grande|3": "grande-3", "grande|4": "grande-4", "grande|5": "grande-5", "grande|6": "grande-6", "grande|7": "grande-7", "grande|99": "grande-full", "familiar|3": "familiar-3", "familiar|4": "familiar-4", "familiar|5": "familiar-5", "familiar|6": "familiar-6", "familiar|7": "familiar-7", "familiar|99": "familiar-full" };
