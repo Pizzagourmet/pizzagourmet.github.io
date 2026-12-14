@@ -1286,6 +1286,7 @@ function pintarCarrito() {
       if (S2.porc) L.push([S2.porc, ""]);   /* 14 dic 2026 (Aníbal): primero el borde y de segundo las porciones */
       (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad) L.push(["— MITAD " + (mk + 1) + " —", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([nomIng(x) + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
       (S2.esp || []).forEach(x => L.push([x, "✓"]));
+      if (!CAJA) { const em = ({ micro: 1000, mini: 1000, junior: 1500, estandar: 1500, mediana: 2000, grande: 2000, familiar: 3000 }[p.t] || 0) * i.q; if (em) L.push(["Empaque", plata(em)]); }   /* 14 dic 2026 (Aníbal): el empaque se ve en la comanda */
       const ab3 = DET_AB.has(k), mas = L.length > 3, RES = (S2.mitad ? [0, 1] : [0]).map(mk => { const m = S2.m[mk], t = Object.keys(m.ing).map(nomIng).concat((m.gratis || []).map(x => "🎁" + x)).join(", "); return [(S2.mitad ? "½ " : "") + (t || "Solo queso"), "", "rs"]; }); if (S2.borde && !/^(Sin|Con) borde$/i.test(S2.borde)) RES.unshift(["⭕ " + S2.borde, "+", "rs"]);   /* borde especial a la vista (cambia el precio) */
       T = '<div class="ctk' + (mas && !ab3 ? " cer" : "") + '" onclick="tDet(' + k + ')"><div class="ctkh">PIZZA GOURMET</div>' + (mas && !ab3 ? RES : L).map(l => '<div class="' + (l[2] || "") + '"><span>' + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + (mas ? '<div class="ctkv">' + (ab3 ? "Cerrar ▴" : "Ver comanda completa ▾") + "</div>" : "") + "</div>"; }
     else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
@@ -1334,7 +1335,7 @@ function pintarCarrito() {
   if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
   h += '<div id="cErr"></div><div id="cRes"></div>';
   $("cBody").innerHTML = h; parejo();
-  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab && !ped.prog ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() + empW() - descuento()) + "</button>";
+  $("cPie").style.flexWrap = "wrap"; $("cPie").innerHTML = (!CAJA && (empW() || domi()) ? '<div style="flex:0 0 100%;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:13px;color:#555;margin:0 0 8px">' + '<span>🍕 ' + plata(subtotal()) + '</span>' + (empW() ? '<span>📦 Empaque ' + plata(empW()) + '</span>' : '') + (domi() ? '<span>🛵 Domicilio ' + plata(domi()) + '</span>' : '') + (descuento() ? '<span>🎟️ -' + plata(descuento()) + '</span>' : '') + '</div>' : '') + '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab && !ped.prog ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() + empW() - descuento()) + "</button>";
 }
 /* 14 dic 2026 (Aníbal): link personal que manda Pizzerito por WhatsApp (?c=...): llena los datos del cliente y le muestra su último pedido de OlaClick. Sirve una sola vez; después este celular los recuerda. */
 async function cargarDatosLink() {
