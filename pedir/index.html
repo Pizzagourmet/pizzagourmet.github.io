@@ -1898,11 +1898,29 @@ async function enviar() {
   enviando = false;
   if (!r || !r.ok) { hornoCerrar(); pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>" + (r && r.caido ? '<a class="btn" style="text-decoration:none;margin-top:8px;background:#25D366;color:#fff" href="' + waRespaldo(body) + '" target="_blank">📲 Enviar mi pedido por WhatsApp</a><button class="btn sec" style="margin-top:8px" onclick="enviar()">🔄 Intentar otra vez por la página</button>' : ""); $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
   try { localStorage.setItem("pg_ultimo_" + SEDE.id, JSON.stringify(carrito)); } catch (x) {}
+  let waTxt = "Hola 👋 Acabo de hacer mi pedido en la web: " + r.code; try { waTxt = waPedido(body, r.code); } catch (x) {}
   carrito = []; REG = { para: "", msg: "", de: "" }; COD = { code: "", ok: false }; guardar(); pintarBarra(); pintarMenu();
-  const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Acabo de hacer mi pedido en la web: " + r.code);
+  const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent(waTxt);
   $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">TU NÚMERO DE PEDIDO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">✅ ¡Pedido enviado!</h2><div class="pasos"><span class="on">Recibido</span><span>En cocina</span><span>' + (body.tipo === "domicilio" ? "En camino" : "Listo para recoger") + '</span></div><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> " + (r.programado ? "quedó <b>programado para " + esc(r.programado) + "</b>. Entra a la cocina antes de esa hora para que esté listo a tiempo." : "ya está en la caja de " + esc(SEDE.nombre) + ".") + (/Nequi|Bancolombia/.test(body.pago) ? "<br><br>💳 Cuando pagues, mándanos el <b>comprobante por WhatsApp</b> y te confirmamos el pago automáticamente ✅" : "") + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
   hornoPizzerito(r, body, wa);
   $("cPie").innerHTML = (r.ruleta ? '<a class="btn" style="text-decoration:none;margin-bottom:8px;background:#E11D48;color:#fff" href="' + r.ruleta + '" target="_blank">🎡 ¡Ganaste un giro! Gira La Pizza Ruleta</a>' : "") + (r.seguir ? '<a class="btn sec" style="text-decoration:none;margin-bottom:8px" href="' + r.seguir + '" target="_blank">📍 Seguir mi pedido en vivo</a>' : "")   /* 14 dic 2026 (Aníbal): La Pizza Ruleta en pedidos de $40.000 o más */ + '<a class="btn" style="text-decoration:none" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a>';
+}
+/* 14 dic 2026 (Aníbal): el mensaje de WhatsApp que manda el cliente al confirmar lleva TODO el pedido, como OlaClick (la sede ve la comanda en el chat) */
+function waPedido(b, code) {
+  const L = ["Hola 👋 Acabo de hacer mi pedido en la web", "🔖 *Pedido " + code + "* · " + SEDE.nombre, "", "👤 " + b.nombre + " · 📱 " + b.celular];
+  if (b.tipo === "domicilio") L.push("🛵 *Domicilio:* " + [b.direccion, b.barrio, b.referencia].filter(Boolean).join(" · ")); else L.push("🏃 *Para recoger en la sede*");
+  if (b.programado_para) L.push("📅 Programado para " + b.programado_para);
+  L.push("");
+  for (const i of b.items) { L.push("🍕 *" + i.cantidad + " × " + i.producto + "* — " + plata(i.precio_unitario * i.cantidad));
+    const ps = String(i.detalle || "").split(" · ").filter(Boolean), bor = [], por = [], otr = [], ing = [];
+    ps.forEach(x => { const k = x.indexOf(": "); if (k > 0 && k < 25) { ing.push("   *** " + x.slice(0, k).toUpperCase() + " ***"); x.slice(k + 2).split(", ").forEach(z => ing.push("   • " + z)); } else if (x.indexOf(", ") >= 0) x.split(", ").forEach(z => ing.push("   • " + z)); else (/borde/i.test(x) ? bor : /porci/i.test(x) ? por : otr).push("   " + x); });
+    bor.concat(por, otr, ing).forEach(x => L.push(x)); }
+  L.push("");
+  try { L.push("Productos: " + plata(subtotal())); if (empW()) L.push("📦 Empaque: " + plata(empW())); if (domi()) L.push("🛵 Domicilio: " + plata(domi())); if (descuento()) L.push("🎟️ Descuento: -" + plata(descuento())); L.push("💰 *Total: " + plata(subtotal() + domi() + empW() - descuento()) + "*"); } catch (e) {}
+  L.push("💳 Pago: " + b.pago + (b.paga_con ? " · paga con " + plata(b.paga_con) : ""));
+  if (b.dedicatoria) L.push("💌 Para " + b.dedicatoria.para + ": " + b.dedicatoria.mensaje + " — " + b.dedicatoria.de);
+  if (b.nota) L.push("📝 " + b.nota);
+  return L.join("\n").slice(0, 3500);
 }
 /* 14 dic 2026 (Aníbal): pedido completo escrito para WhatsApp cuando la página no lo pudo enviar (Pizzerito lo toma sin volver a preguntar) */
 function waRespaldo(b) {
