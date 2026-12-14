@@ -1208,6 +1208,8 @@ const subtotal = () => carrito.reduce((a, i) => a + i.u * i.q, 0);
 const subPizzas = () => { const M = MENU.flatMap(c => c.items); return carrito.reduce((a, i) => { const x = M.find(p => p.id === i.id); return a + (x && x.t ? i.u * i.q : 0); }, 0); };   /* 13 dic 2026: el premio Pizza Junior solo descuenta pizzas */
 let BARRIOS = [], DOMI_BASE = SEDE.domicilio;
 const barrioSel = () => BARRIOS.find(x => x.n === ped.barrio);
+/* 14 dic 2026 (Aníbal): empaque por pizza como OlaClick (domicilio y para llevar) */
+const empW = () => CAJA ? 0 : carrito.reduce((a, i) => { const p = prodPorId(i.id); return a + (p && p.t ? ({ micro: 1000, mini: 1000, junior: 1500, estandar: 1500, mediana: 2000, grande: 2000, familiar: 3000 }[p.t] || 0) * i.q : 0); }, 0);
 const domi = () => ped.tipo === "domicilio" ? (barrioSel() ? barrioSel().v : DOMI_BASE) : 0;
 function pintarBarra() {
   const n = carrito.reduce((a, i) => a + i.q, 0);
@@ -1310,7 +1312,7 @@ function pintarCarrito() {
     if (Array.isArray(cu)) hP += '<div class="cuenta"><div class="ct">💳 Paga a esta cuenta</div>' + cu.map(([a, b]) => '<div class="cr"><span>' + esc(a) + '</span><b>' + esc(b) + '</b>' + (/^\d+$/.test(b) ? '<button onclick="copiar(\'' + b + '\',this)">Copiar</button>' : "") + "</div>").join("") + '<div class="cn">📸 Después de pagar, envíanos el comprobante por WhatsApp.</div></div>';
     else if (cu) hP += '<div class="cuenta"><div class="cn">' + esc(cu).replace(/(https:\/\/\S+)/, '<a href="$1" target="_blank" style="color:#111;font-weight:900">Pagar con tarjeta</a>') + "</div></div>"; }
   /* 13 dic 2026 (Aníbal): billetes rápidos para el cliente (solo los que alcanzan para el total) y la devuelta */
-  if (ped.pago === "Efectivo") { const tt = subtotal() + domi() - descuento(), bs = [10000, 20000, 50000, 100000].filter(v => v >= tt), pc = +ped.pagaCon || 0;
+  if (ped.pago === "Efectivo") { const tt = subtotal() + domi() + empW() - descuento(), bs = [10000, 20000, 50000, 100000].filter(v => v >= tt), pc = +ped.pagaCon || 0;
     hP += '<label class="f">¿Con cuánto pagas? (para llevarte las devueltas)</label>' + (bs.length ? '<div class="bils">' + bs.map(v => '<button type="button" class="' + (pc === v ? "on" : "") + '" onclick="ped.pagaCon=' + v + ';pintarCarrito()">' + plata(v) + "</button>").join("") + "</div>" : "") +
       '<input type="number" inputmode="numeric" value="' + esc(ped.pagaCon || "") + '" placeholder="' + (bs.length ? "Otro valor" : "Ej. 150000") + '" oninput="ped.pagaCon=this.value;const d=document.getElementById(&quot;pcDev&quot;);const v=+this.value||0;d.textContent=v>=' + tt + '?&quot;🪙 Te llevamos $&quot;+(v-' + tt + ').toLocaleString(&quot;es-CO&quot;)+&quot; de vuelto&quot;:&quot;&quot;;document.querySelectorAll(&quot;.bils button&quot;).forEach(b=>b.classList.remove(&quot;on&quot;))">' +
       '<div id="pcDev" class="pcdev">' + (pc >= tt ? "🪙 Te llevamos " + plata(pc - tt) + " de vuelto" : "") + "</div>"; }
@@ -1328,11 +1330,11 @@ function pintarCarrito() {
   const hK = COD.ok ? '<div class="codok">' + '<span>' + (COD.tipo === "regalo" ? '🎁 <b>' + esc(COD.code) + '</b><br>' + esc(COD.premio || "Regalo") + (descuento() ? ' · ahorras <b>' + plata(descuento()) + '</b>' : ' · se descuenta en caja al cobrar') : '🎟️ <b>' + esc(COD.code) + '</b> · ' + esc(COD.txt) + ' · ahorras <b>' + plata(descuento()) + '</b>') + '</span>' + '<button onclick="quitarCodigo()">Quitar</button></div>' : '<div class="codsub">Cupón del Club, tarjeta regalo o código de descuento</div>' + '<div class="codin"><input id="codIn" maxlength="20" placeholder="Escribe tu código" value="' + esc(COD.code) + '" oninput="COD.code=this.value.toUpperCase();this.value=COD.code" autocapitalize="characters"><button onclick="aplicarCodigo(this)">Aplicar</button></div>' + (COD.err ? '<div class="coderr">⚠️ ' + esc(COD.err) + "</div>" : "");
   if (!CAJA) h += secc("codigo", "🎟️", "¿Tienes un cupón o código?", COD.ok ? (descuento() ? "-" + plata(descuento()) : "🎁 regalo") : "opcional", COD.ok, hK);
   h += secc("nota", "📝", "Nota", ped.nota ? esc(String(ped.nota).slice(0, 28)) : "opcional", !!ped.nota, '<textarea oninput="ped.nota=this.value" placeholder="Ej. me avisan cuando lleguen">' + esc(ped.nota) + "</textarea>");
-  h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + (descuento() ? '<div class="fila" style="color:#4ade80"><span>' + (COD.tipo === "regalo" ? "🎁 " + esc(COD.premio || "Regalo") : "🎟️ Código " + esc(COD.code)) + '</span><span>-' + plata(descuento()) + "</span></div>" : "") + (COD.ok && COD.tipo === "regalo" && !descuento() ? '<div class="fila" style="color:#4ade80"><span>🎁 ' + esc(COD.premio || "Regalo") + '</span><span>en caja</span></div>' : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi() - descuento()) + "</span></div></div>";
+  h += '<div style="margin-top:14px"><div class="fila"><span>Productos</span><span>' + plata(subtotal()) + "</span></div>" + (empW() ? '<div class="fila"><span>Empaque</span><span>' + plata(empW()) + "</span></div>" : "") + (domi() ? '<div class="fila"><span>Domicilio</span><span>' + plata(domi()) + "</span></div>" : "") + (descuento() ? '<div class="fila" style="color:#4ade80"><span>' + (COD.tipo === "regalo" ? "🎁 " + esc(COD.premio || "Regalo") : "🎟️ Código " + esc(COD.code)) + '</span><span>-' + plata(descuento()) + "</span></div>" : "") + (COD.ok && COD.tipo === "regalo" && !descuento() ? '<div class="fila" style="color:#4ade80"><span>🎁 ' + esc(COD.premio || "Regalo") + '</span><span>en caja</span></div>' : "") + '<div class="fila t"><span>Total</span><span>' + plata(subtotal() + domi() + empW() - descuento()) + "</span></div></div>";
   if (ped.tipo === "domicilio") h += '<div class="nota">El valor del domicilio puede cambiar según el barrio; te lo confirmamos por WhatsApp.</div>';
   h += '<div id="cErr"></div><div id="cRes"></div>';
   $("cBody").innerHTML = h; parejo();
-  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab && !ped.prog ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
+  $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab && !ped.prog ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() + empW() - descuento()) + "</button>";
 }
 /* 14 dic 2026 (Aníbal): link personal que manda Pizzerito por WhatsApp (?c=...): llena los datos del cliente y le muestra su último pedido de OlaClick. Sirve una sola vez; después este celular los recuerda. */
 async function cargarDatosLink() {
@@ -1903,7 +1905,7 @@ function waRespaldo(b) {
   if (b.programado_para) L.push("📅 Programado para " + b.programado_para);
   L.push(""); for (const i of b.items) L.push("• " + i.cantidad + " × " + i.producto + (i.detalle ? " (" + i.detalle + ")" : "") + " — " + plata(i.precio_unitario * i.cantidad));
   L.push("");
-  try { if (domi()) L.push("🛵 Domicilio: " + plata(domi())); if (descuento()) L.push("🎟️ Descuento: -" + plata(descuento())); L.push("💰 *Total: " + plata(subtotal() + domi() - descuento()) + "*"); } catch (e) {}
+  try { if (empW()) L.push("📦 Empaque: " + plata(empW())); if (domi()) L.push("🛵 Domicilio: " + plata(domi())); if (descuento()) L.push("🎟️ Descuento: -" + plata(descuento())); L.push("💰 *Total: " + plata(subtotal() + domi() + empW() - descuento()) + "*"); } catch (e) {}
   L.push("💳 Pago: " + b.pago + (b.paga_con ? " · paga con " + plata(b.paga_con) : ""));
   if (b.cupon || b.codigo) L.push("🎟️ Código: " + (b.cupon || b.codigo));
   if (b.dedicatoria) L.push("💌 Dedicatoria para " + b.dedicatoria.para + ": " + b.dedicatoria.mensaje + " — " + b.dedicatoria.de);
