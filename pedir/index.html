@@ -21,6 +21,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prueba{background:#111;color:#fff;text-align:center;font-weight:900;font-size:12px;padding:5px 8px;letter-spacing:.3px}
 header{padding:14px 16px 10px;display:flex;gap:12px;align-items:center}
 header img{height:44px}
+/* 14 dic 2026 (Aníbal): menú oculto ☰ (solo en el celular de Aníbal) que abre el panel dentro de la misma app */
+.admbtn{margin-left:auto;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid #333;background:#1b1b1b;color:#FFD200;font-size:22px;line-height:1;cursor:pointer}
+.admhoja{position:fixed;inset:0;z-index:9999;background:#f5f5f4;display:none;flex-direction:column}.admhoja.on{display:flex}
+.admtop{display:flex;align-items:center;gap:10px;background:#111;color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:4px solid #FFD200}.admtop b{flex:1;font-size:16px}
+.admtop button{background:#FFD200;color:#111;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+.admhoja iframe{flex:1;width:100%;border:0;background:#f5f5f4}
+body.caja .admbtn{display:none!important}
 .sede{flex:1;min-width:0}
 .sede b{display:block;font-size:17px;font-weight:900}
 .estado{font-size:12.5px;color:var(--mut);margin-top:2px}
@@ -553,7 +560,9 @@ body.caja .prueba{display:none}body.caja .sedesel{pointer-events:none}
 <header>
   <img src="logo.png" alt="Pizza Gourmet">
   <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
+  <button id="admBtn" class="admbtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button>
 </header>
+<div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
 <nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button></nav>
 <div id="banner"></div>
 <nav class="chips" id="chips"></nav>
@@ -1389,6 +1398,13 @@ function repetirItems(items) {
 /* ============ 14 dic 2026 (Aníbal): DOS PESTAÑAS — «Menú» (todo el pedido) y «Mis premios» (Micro Pizzas + historial de Odoo) ============ */
 let TAB = "menu", HISTW = null;
 const telPed = () => String(ped.cel || "").replace(/\D/g, "").slice(-10);
+/* 14 dic 2026 (Aníbal): ☰ panel del menú web dentro de la app; solo sale en su celular (su número guardado, ya entró al panel o ?panel=1). Igual pide la clave. */
+function admVisible() { if (typeof CAJA !== "undefined" && CAJA) return false; try { if (/[?&]panel=1\b/.test(location.search)) localStorage.setItem("pg_admbtn", "1");
+  const cel = String((JSON.parse(localStorage.getItem("pg_datos") || "{}").cel) || "").replace(/\D/g, "").slice(-10);
+  return !!localStorage.getItem("pga_tok") || localStorage.getItem("pg_admbtn") === "1" || cel === "3215702819"; } catch (e) { return false; } }
+function abrirAdm() { const f = $("admIf"); if (!f.src) f.src = (location.hostname.endsWith("pizzagourmet.com.co") ? "/admin/" : "/pedir/admin/") + "?emb=1&sede=" + SEDE.id; $("admHoja").classList.add("on"); document.body.style.overflow = "hidden"; }
+function cerrarAdm() { $("admHoja").classList.remove("on"); document.body.style.overflow = ""; cargarCfg(); }
+try { if (admVisible()) $("admBtn").style.display = ""; } catch (e) {}
 function verTab(t) {
   if (typeof CAJA !== "undefined" && CAJA) return; TAB = t;
   $("t2m").classList.toggle("on", t === "menu"); $("t2p").classList.toggle("on", t === "prem");
