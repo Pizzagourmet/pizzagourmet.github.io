@@ -346,10 +346,12 @@ function bip(){try{var A=new(window.AudioContext||window.webkitAudioContext)();[
 /* 14 dic 2026 (Aníbal): de a un pedido a la vez, en cola; al terminar vuelve el listado */
 var cola=[],mostrando=false;function grande(L){if(!L||!L.length)return;L.forEach(function(x){cola.push(x)});if(!mostrando)sig()}
 function sig(){var x=cola.shift();if(!x){mostrando=false;g.className='';return}mostrando=true;uno([x])}
-function uno(L){var lg=document.querySelector('.top img'),pz=document.querySelector('.pz');
+function uno(L,quieto){var lg=document.querySelector('.top img'),pz=document.querySelector('.pz');
  g.className='on'+(L.length==2?' v2':L.length>2?' v3':' v1');
  g.innerHTML='<div class="hd1">'+(lg?'<img src="'+lg.src+'">':'')+'<i></i><div class="tt"><span>¡TU PEDIDO</span><b>ESTÁ LISTO!</b></div></div>'+(lg?'<img class="lg" src="'+lg.src+'">':'')+'<div class="t">¡'+(L.length>1?'Sus pedidos están listos':'Tu pedido está listo')+'!</div><div class="fl">'+L.map(function(x){return '<div class="c"><div class="pp">PEDIDO</div><div class="nw"><span class="ry ryl"></span><div class="n">'+esc(x[0])+'</div><span class="ry ryr"></span></div><div class="der">'+(x[1]?'<div class="nm"'+(String(x[1]).length>7?' style="font-size:'+Math.max(9,Math.round(19*7/String(x[1]).length*1.15))+'vh"':'')+'>'+esc(x[1])+'</div>':'')+'</div></div>'}).join('')+'</div><div class="bub">PASA A<br>RECOGER<span class="sub"></span></div>'+(pz?'<div class="gpz">'+pz.innerHTML+'</div>':'');
- bip();clearTimeout(tm);tm=setTimeout(sig,cola.length?10000:12000)}
+ if(quieto)return;bip();clearTimeout(tm);tm=setTimeout(sig,cola.length?10000:12000)}
+/* 14 dic 2026 (Aníbal): si queda UN SOLO pedido listo, se queda la pantalla con Pizzerito (sin sonar); con 2 o más vuelve el listado */
+setInterval(function(){try{if(mostrando)return;var L=(typeof lis!=='undefined'&&lis)||[];if(L.length===1){if(!g.className||g.dataset.k!==L[0][0]+'|'+L[0][2]){uno([L[0]],true);g.dataset.k=L[0][0]+'|'+L[0][2]}}else if(g.className){g.className='';g.dataset.k=''}}catch(e){}},1000);
 var ya={};var _p=pinta;pinta=function(nv){_p(nv);if(nv){var L=tanda.filter(function(x){return !ya[x[0]+'|'+x[2]]});L.forEach(function(x){ya[x[0]+'|'+x[2]]=1});grande(L)}};})();
 </script>
 <script>/* 14 dic 2026 (Aníbal): TV vertical: solo pedidos LISTOS en grande (3 a la vez, rotan), "en preparación" en una línea, banda abajo */
