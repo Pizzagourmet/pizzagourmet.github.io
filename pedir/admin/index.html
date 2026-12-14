@@ -130,7 +130,7 @@ async function cargar() {
   const c = ST.cfg || {};
   W = { festivos: c.festivos || D.festivos.slice(), sug: c.sug ? copia(c.sug) : copia(D.sug), sedes: {} };
   for (const s in SEDE_N) { const d = D.sedes[s], x = (c.sedes || {})[s] || {};
-    W.sedes[s] = { abre: x.abre != null ? x.abre : d.abre, cierra: x.cierra || copia(d.cierra), horarioTxt: x.horarioTxt || d.horarioTxt, pausa: x.pausa || null, aviso: x.aviso || "",
+    W.sedes[s] = { abre: x.abre != null ? x.abre : d.abre, cierra: x.cierra || copia(d.cierra), horarioTxt: x.horarioTxt || d.horarioTxt, pausa: x.pausa || null, waPausa: x.waPausa || null, aviso: x.aviso || "",
       servicios: x.servicios || { domicilio: true, recoger: true }, combosOff: x.combosOff || [], tamOff: x.tamOff || [], impulso: x.impulso || { bebida: true, repetir: true } }; }
   V = copia(ST.vivo); B = copia(ST.barrios); BCH = {}; VCH = {}; SUCIO = false;
   pintar();
@@ -151,28 +151,33 @@ function descartar() { if (confirm("¿Descartar los cambios sin guardar?")) carg
 function pintar() {
   const S = W.sedes[SEDE];
   $("#app").innerHTML = '<header><div class="hd"><img src="../icono-192.png" alt=""><b>Panel del menú web<small>Pizza Gourmet</small></b><button onclick="verMenu()">Ver menú ↗</button><button onclick="salir()">Salir</button></div>' +
-    '<nav class="sedes">' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
+    '<nav class="sedes">' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) || (W.sedes[s].waPausa && W.sedes[s].waPausa.hasta > Date.now()) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
     '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["impulso", "Impulso"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
     "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, impulso: vImpulso })[TAB](S) + "</main>" +
     '<div id="save" class="save' + (SUCIO ? " on" : "") + '"><div class="in"><span>Tiene cambios sin guardar</span><button class="btn w s" onclick="descartar()">Descartar</button><button class="btn y" onclick="guardar()">Guardar</button></div></div>';
 }
 function irSede(s) { SEDE = s; localStorage.setItem("pga_sede", s); pintar(); }
 function verMenu() { open("https://" + SEDE + ".pizzagourmet.com.co/", "_blank"); }
+const horaC = t => { const d = new Date(t - 5 * 3600e3), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " am" : " pm"); };
 const pausada = S => S.pausa && S.pausa.hasta > Date.now();
 const sw = (on, fn) => '<label class="sw"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="' + fn + '"><span></span></label>';
 
 /* ---------- Sede ---------- */
 function vSede(S) {
   const p = pausada(S), vivo = V[SEDE];
-  let h = '<div class="card"><h3>Estado del menú</h3>' +
+  let h = '<div class="card"><h3>🌐 Menú web</h3>' +
     '<div class="estado"><span class="dot" style="background:' + (p ? "var(--red)" : vivo ? "var(--grn)" : "#f59e0b") + '"></span><div><b>' + (p ? "Cerrado por un momento" : vivo ? "En vivo" : "En prueba") + "</b><small>" +
-    (p ? "Vuelve a recibir pedidos a las " + new Date(S.pausa.hasta).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }) + ". Se pueden dejar programados." : vivo ? "Los clientes pueden pedir." : "Solo los celulares de prueba pueden pedir; la comanda sale «PRUEBA – NO PREPARAR».") + "</small></div></div>" +
+    (p ? "Vuelve a recibir pedidos a las " + horaC(S.pausa.hasta) + ". Se pueden dejar programados." : vivo ? "Los clientes pueden pedir." : "Solo los celulares de prueba pueden pedir; la comanda sale «PRUEBA – NO PREPARAR».") + "</small></div></div>" +
     '<div class="row"><div class="tx"><b>Menú en vivo</b><small>Apagado = en prueba</small></div>' + sw(vivo, "cambiarVivo(this.checked)") + "</div>";
   if (ST.vivoGeneral) h += '<div class="nota">Está prendido el «en vivo» general para todas las sedes.</div>';
   h += p ? '<button class="btn" style="width:100%;margin-top:10px" onclick="quitarPausa()">▶️ Volver a abrir ya</button>' :
-    '<label class="f">Cerrar el menú ahora (por ejemplo, horno dañado o mucha demora)</label><div class="pausas">' +
+    '<label class="f">Cerrar solo el menú web ahora (por ejemplo, horno dañado o mucha demora)</label><div class="pausas">' +
     [[30, "30 minutos"], [60, "1 hora"], [120, "2 horas"], [0, "Resto del día"]].map(([m, n]) => '<button class="btn w" onclick="pausar(' + m + ')">⏸️ ' + n + "</button>").join("") + "</div>";
   h += "</div>";
+  const wp = S.waPausa && S.waPausa.hasta > Date.now();
+  h += '<div class="card"><h3>💬 Pedidos por WhatsApp (Pizzerito)</h3><p class="d">Aparte del menú web. Si los pausa, Pizzerito les dice a los clientes que por ahora solo se toman pedidos programados.</p>' +
+    '<div class="estado"><span class="dot" style="background:' + (wp ? "var(--red)" : "var(--grn)") + '"></span><div><b>' + (wp ? "Pausados" : "Recibiendo pedidos") + "</b><small>" + (wp ? "Hasta las " + horaC(S.waPausa.hasta) + ". Pizzerito solo toma pedidos programados." : "Pizzerito toma pedidos normal.") + "</small></div></div>" +
+    (wp ? '<button class="btn" style="width:100%" onclick="quitarPausa(\'waPausa\')">▶️ Volver a recibir pedidos ya</button>' : '<div class="pausas">' + [[30, "30 minutos"], [60, "1 hora"], [120, "2 horas"], [0, "Resto del día"]].map(([m, n]) => '<button class="btn w" onclick="pausar(' + m + ',\'waPausa\')">⏸️ ' + n + "</button>").join("") + "</div>") + "</div>";
   h += '<div class="card"><h3>Aviso arriba del menú</h3><p class="d">Sale en franja amarilla arriba del menú. Déjelo vacío para no mostrar nada.</p><textarea class="in" maxlength="200" placeholder="Ej: Hoy domicilios con demora de 60 minutos" oninput="W.sedes[SEDE].aviso=this.value;cambio()">' + esc(S.aviso) + "</textarea></div>";
   h += '<div class="card"><h3>Horario</h3><p class="d">El menú se abre y se cierra solo con este horario. Los domingos y los festivos usan la misma hora de cierre.</p>' +
     '<div class="hor"><span><b>Abre todos los días</b></span><input class="in" type="time" value="' + hhmm(S.abre) + '" onchange="W.sedes[SEDE].abre=dec(this.value);cambio()">' +
@@ -190,15 +195,15 @@ function cambiarVivo(on) {
   if (!confirm(on ? "¿Poner el menú de " + SEDE_N[SEDE] + " EN VIVO? Desde ya los clientes pueden pedir y los pedidos llegan a la caja de verdad." : "¿Pasar " + SEDE_N[SEDE] + " a PRUEBA? Los clientes ya no podrán pedir por el menú web.")) { pintar(); return; }
   V[SEDE] = on; VCH[SEDE] = 1; guardar(on ? "🟢 " + SEDE_N[SEDE] + " quedó en vivo" : "🧪 " + SEDE_N[SEDE] + " quedó en prueba");
 }
-function pausar(min) {
+function pausar(min, campo) { campo = campo || "pausa";
   const ahora = Date.now(); let hasta;
   if (min) hasta = ahora + min * 60000; else { const b = new Date(ahora - 5 * 3600e3), dow = W.festivos.includes(b.toISOString().slice(0, 10)) ? 0 : b.getUTCDay(), c = W.sedes[SEDE].cierra[dow];
     hasta = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 5) + c * 3600e3; if (hasta <= ahora) hasta = ahora + 3600e3; }
-  const msg = prompt("Mensaje para los clientes (opcional):", "Estamos con muchos pedidos. Puedes dejar tu pedido programado.");
+  const msg = prompt(campo === "waPausa" ? "Motivo que Pizzerito les dice a los clientes (opcional):" : "Mensaje para los clientes (opcional):", campo === "waPausa" ? "Estamos con muchos pedidos" : "Estamos con muchos pedidos. Puedes dejar tu pedido programado.");
   if (msg === null) return;
-  W.sedes[SEDE].pausa = { hasta, msg: msg.trim() }; guardar("⏸️ Menú de " + SEDE_N[SEDE] + " cerrado por un momento");
+  W.sedes[SEDE][campo] = { hasta, msg: msg.trim() }; guardar(campo === "waPausa" ? "⏸️ Pedidos por WhatsApp de " + SEDE_N[SEDE] + " pausados" : "⏸️ Menú de " + SEDE_N[SEDE] + " cerrado por un momento");
 }
-function quitarPausa() { W.sedes[SEDE].pausa = null; guardar("▶️ " + SEDE_N[SEDE] + " vuelve a recibir pedidos"); }
+function quitarPausa(campo) { campo = campo || "pausa"; W.sedes[SEDE][campo] = null; guardar(campo === "waPausa" ? "▶️ Pizzerito de " + SEDE_N[SEDE] + " vuelve a tomar pedidos" : "▶️ Menú de " + SEDE_N[SEDE] + " vuelve a recibir pedidos"); }
 function servicio(k, on) { const s = W.sedes[SEDE].servicios; s[k] = on; if (!s.domicilio && !s.recoger) { alert("Debe quedar al menos uno prendido."); s[k] = true; pintar(); return; } cambio(); }
 function quitarFest(f) { W.festivos = W.festivos.filter(x => x !== f); cambio(); pintar(); }
 function agregarFest() { const v = $("#nfest").value; if (!v) return; if (!W.festivos.includes(v)) W.festivos.push(v); cambio(); pintar(); }
