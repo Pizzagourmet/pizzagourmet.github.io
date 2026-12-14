@@ -672,20 +672,27 @@ function panelCompacto(titulo,cls,medio,lista,full){
   var ks=Object.keys(T).sort(function(a,b){var x=a==='Sin asignar'?1:0,y=b==='Sin asignar'?1:0;return x-y||a.localeCompare(b,'es',{numeric:true})});
   h+='<div class="pc"><i>POR<br>CAJA</i>'+(ks.length?ks.map(function(k){return '<span'+(k==='Sin asignar'?' class="sa"':'')+'>'+esc(k)+' '+cop(T[k].v)+' · '+T[k].n+' pago'+(T[k].n===1?'':'s')+'</span>'}).join(''):'<span class="mu">Sin pagos cruzados todavía</span>')+'</div>';
   if(!L.length)return h+'<div class="pe">Sin pagos</div></div>';
-  var cols=full?[['Hora',52,''],['Nombre',0,''],['WhatsApp',124,'c'],['Valor',84,'r'],['Orden',70,'c'],['H. orden',72,'c'],['Facturado',84,'r'],['Caja',46,'c'],['Cajero',82,''],['Estado',118,'c']]
-               :[['Hora',52,''],['Nombre',0,''],['WhatsApp',120,'c'],['Valor',76,'r'],['Orden',84,'c'],['Caja',46,'c'],['Estado',118,'c']];
+  var cols=full?[['Hora',52,''],['Nombre',0,''],['WhatsApp',124,'c'],['Valor',84,'r'],['Cliente',130,''],['Orden',70,'c'],['H. orden',72,'c'],['Facturado',84,'r'],['Caja',46,'c'],['Cajero',82,''],['Estado',118,'c']]
+               :[['Hora',52,''],['Nombre',0,''],['WhatsApp',120,'c'],['Valor',76,'r'],['Cliente',130,''],['Orden',84,'c'],['Caja',46,'c'],['Estado',118,'c']];
   h+='<table class="pgt"><tr>'+cols.map(function(c){return '<th class="'+c[2]+'"'+(c[1]?' style="width:'+c[1]+'px"':'')+'>'+c[0]+'</th>'}).join('')+'</tr>';
   L.forEach(function(p){
     var e=estadoChip(p), k=claveP(p), ab=S.ab===k, caja=cajaDe(p).replace(/^Caja\s*/i,'C');
     var nom=esc(p.nombre)+(p.rev?' <small>· soporte enviado, en revisión</small>':'')+(p.nota?' <small>· '+esc(p.nota)+'</small>':'');
     var wa=waTd(p);
-    var td=full?['<td>'+esc(p.hora)+'</td>','<td class="n" title="'+esc(p.nombre)+'">'+nom+'</td>',wa,'<td class="r">'+cop(p.valor)+'</td>','<td class="c o">'+esc(ordenCorta(p.orden))+'</td>','<td class="c">'+esc(p.horaOrden||'')+'</td>','<td class="r">'+(p.fact?cop(p.fact):'')+'</td>','<td class="c">'+esc(caja)+'</td>','<td title="'+esc(p.cajero||'')+'">'+esc(String(p.cajero||'').split(' ')[0])+'</td>']
-               :['<td>'+esc(p.hora)+'</td>','<td class="n" title="'+esc(p.nombre)+'">'+nom+'</td>',wa,'<td class="r">'+cop(p.valor)+'</td>','<td class="c o">'+esc(ordenCorta(p.orden))+'</td>','<td class="c">'+esc(caja)+'</td>'];
+    var td=full?['<td>'+esc(p.hora)+'</td>','<td class="n" title="'+esc(p.nombre)+'">'+nom+'</td>',wa,'<td class="r">'+cop(p.valor)+'</td>',cliTd(p),'<td class="c o">'+esc(ordenCorta(p.orden))+'</td>','<td class="c">'+esc(p.horaOrden||'')+'</td>','<td class="r">'+(p.fact?cop(p.fact):'')+'</td>','<td class="c">'+esc(caja)+'</td>','<td title="'+esc(p.cajero||'')+'">'+esc(String(p.cajero||'').split(' ')[0])+'</td>']
+               :['<td>'+esc(p.hora)+'</td>','<td class="n" title="'+esc(p.nombre)+'">'+nom+'</td>',wa,'<td class="r">'+cop(p.valor)+'</td>',cliTd(p),'<td class="c o">'+esc(ordenCorta(p.orden))+'</td>','<td class="c">'+esc(caja)+'</td>'];
     h+='<tr class="row pg-tr '+e[2]+(ab?' open':'')+'" data-k="'+esc(k)+'">'+td.join('')+'<td class="c"><span class="ech '+e[1]+'">'+e[0]+'</span></td></tr>';
     if(ab)h+='<tr class="pg-dt"><td colspan="'+cols.length+'">'+detalleP(p)+'</td></tr>';
   });
   return h+'</table></div>';
 }
+/* 13 dic 2026 (Aníbal): «Cliente» = a nombre de quién se facturó la orden en Odoo. En amarillo si no se parece a quien pagó (puede ser un familiar: revisar) */
+function normN(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(function(w){return w.length>=3})}
+function cliTd(p){var c=String(p.cliente||'');if(!c)return '<td></td>';
+ if(/consumidor/i.test(c))return '<td style="color:#999;font-size:12px">Consumidor final</td>';
+ var A=normN(p.nombre),B=normN(c),gen=/registrado|confirmado|soporte/i.test(p.nombre||'');
+ var igual=gen||!A.length||A.some(function(x){return B.some(function(y){return x.indexOf(y)===0||y.indexOf(x)===0})});
+ return '<td title="'+esc(c)+'" style="font-weight:600;'+(igual?'':'background:#fff3a8;color:#7a5a00')+'">'+esc(c)+'</td>'}
 /* 8 dic 2026 (Aníbal): teléfono de WhatsApp de quien mandó el comprobante, para encontrarlo si hay que buscarlo */
 function waTd(p){var d=String(p.wa||'').replace(/[^0-9]/g,'');if(d.length<10)return '<td class="c"></td>';var t=d.slice(-10);return '<td class="c" style="white-space:nowrap;overflow:visible;text-overflow:clip;font-weight:700;font-size:13px;letter-spacing:-.2px">'+t.slice(0,3)+' '+t.slice(3,6)+' '+t.slice(6)+'</td>'}
 function cuadraHTML(L,conW){
