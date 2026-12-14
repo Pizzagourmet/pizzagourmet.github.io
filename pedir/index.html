@@ -817,6 +817,7 @@ let CORTE = "", ULTIMO = "", PZLISTA = false, LLUVIA = false, YA_LISTA = false;
 function hashS(t) { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rnd(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
 const limpio = x => x.replace(/[^\wáéíóúñ ]/gi, "").trim();
+const nomIng = x => x === "Queso mozzarella 🧀" ? "Queso adicional 🧀" : x;   /* 14 dic 2026 (Aníbal): en las comandas el queso extra se lee «Queso adicional» */
 /* 12 dic 2026 (Aníbal): pizza con fotos reales (Kling), como los videos que mandó */
 const ING_DIR = location.hostname.endsWith("pizzagourmet.com.co") ? "/ing/" : "/pedir/ing/";
 const SPR = [["peperoni","peperoni",26],["salami","salami",29],["jamón","jamon",24],["chorizo","chorizo",22],["salchicha","salchicha",20],["carne","carne-molida",19],["boloñesa","bolonesa",21],["ropa","ropa-vieja",24],["pollo bbq","pollo-bbq",22],["pollo","pollo",22],["piña caram","pina-caramelizada",15],["piña","pina",15],["bocadillo","bocadillo",15],["maíz","maiz",18],["champi","champinones",21],["chicharr","chicharron",21],["pernil","pernil",24],["queso","queso",22],["tocineta caram","tocineta-caramelizada",24],["tocineta","tocineta",24]];
@@ -1028,7 +1029,7 @@ function ticketHtml() {
   for (const k of (S.mitad ? [0, 1] : [0])) {
     if (k) lin.push(["— MITAD —", "", "mt"]);
     lin.push(["Queso", "✓"]);
-    for (const [x, q] of Object.entries(S.m[k].ing)) lin.push([limpio(x) + (q > 1 ? " x" + q : ""), "✓"]);
+    for (const [x, q] of Object.entries(S.m[k].ing)) lin.push([limpio(nomIng(x)) + (q > 1 ? " x" + q : ""), "✓"]);
     for (const x of S.m[k].gratis) lin.push([limpio(x), "0"]);
   }
   for (const e of S.esp) lin.push([limpio(e), "✓"]);
@@ -1103,7 +1104,7 @@ function precioUnit(p, s) {
 function cant(d) { Q = Math.max(1, Math.min(20, Q + d)); pintarProd(); }
 function detalle(p, s) {
   if (!p.t) return s.sabor ? "Sabor: " + s.sabor : "";
-  const lin = m => ["Queso mozzarella 🧀", ...Object.entries(m.ing).map(([x, q]) => x + (q > 1 ? " x" + q : ""))].join(", ") + (m.gratis.length ? " · Sin costo: " + m.gratis.join(", ") : "");
+  const lin = m => ["Queso mozzarella 🧀", ...Object.entries(m.ing).map(([x, q]) => nomIng(x) + (q > 1 ? " x" + q : ""))].join(", ") + (m.gratis.length ? " · Sin costo: " + m.gratis.join(", ") : "");
   const a = s.mitad ? ["Mitad 1: " + lin(s.m[0]), "Mitad 2: " + lin(s.m[1])] : [lin(s.m[0])];
   if (s.sug) a.unshift("⭐ " + s.sug);
   a.push(s.borde + " · " + s.porc); if (s.esp.length) a.push("Especias: " + s.esp.join(", "));
@@ -1202,9 +1203,9 @@ function pintarCarrito() {
       if (S2.sug) L.push(["⭐ " + S2.sug, "", "mt"]);
       if (S2.borde) L.push([S2.borde, S2.borde === "Sin borde" ? "" : "✓"]);
       if (S2.porc) L.push([S2.porc, ""]);   /* 14 dic 2026 (Aníbal): primero el borde y de segundo las porciones */
-      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad) L.push(["— MITAD " + (mk + 1) + " —", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([x + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
+      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad) L.push(["— MITAD " + (mk + 1) + " —", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([nomIng(x) + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
       (S2.esp || []).forEach(x => L.push([x, "✓"]));
-      const ab3 = DET_AB.has(k), mas = L.length > 3, RES = (S2.mitad ? [0, 1] : [0]).map(mk => { const m = S2.m[mk], t = Object.keys(m.ing).concat((m.gratis || []).map(x => "🎁" + x)).join(", "); return [(S2.mitad ? "½ " : "") + (t || "Solo queso"), "", "rs"]; }); if (S2.borde && !/^(Sin|Con) borde$/i.test(S2.borde)) RES.unshift(["⭕ " + S2.borde, "+", "rs"]);   /* borde especial a la vista (cambia el precio) */
+      const ab3 = DET_AB.has(k), mas = L.length > 3, RES = (S2.mitad ? [0, 1] : [0]).map(mk => { const m = S2.m[mk], t = Object.keys(m.ing).map(nomIng).concat((m.gratis || []).map(x => "🎁" + x)).join(", "); return [(S2.mitad ? "½ " : "") + (t || "Solo queso"), "", "rs"]; }); if (S2.borde && !/^(Sin|Con) borde$/i.test(S2.borde)) RES.unshift(["⭕ " + S2.borde, "+", "rs"]);   /* borde especial a la vista (cambia el precio) */
       T = '<div class="ctk' + (mas && !ab3 ? " cer" : "") + '" onclick="tDet(' + k + ')"><div class="ctkh">PIZZA GOURMET</div>' + (mas && !ab3 ? RES : L).map(l => '<div class="' + (l[2] || "") + '"><span>' + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + (mas ? '<div class="ctkv">' + (ab3 ? "Cerrar ▴" : "Ver comanda completa ▾") + "</div>" : "") + "</div>"; }
     else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
     const f = !p.t && fotoDe(p);
