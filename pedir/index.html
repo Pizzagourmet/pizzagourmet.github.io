@@ -352,6 +352,8 @@ main{background:#fff}
 /* hojas (armar pizza y carrito): cabecera negra */
 .hoja .top{background:#111;color:#fff;border-bottom:4px solid #FFD200;border-radius:22px 22px 0 0;padding-bottom:12px;margin-bottom:6px}
 .hoja .x,#hProd .x{background:#2a2a2a;color:#fff}
+/* 14 dic 2026 (Aníbal): la ficha del pedido y la del armador ocupan toda la pantalla (ya no se ve el menú de atrás) */
+body:not(.caja) .hoja .box{height:100%;max-height:100%;border-radius:0;border-top:0}body:not(.caja) .hoja .top{border-radius:0;padding-top:calc(14px + env(safe-area-inset-top))}
 #hProd .box,#hCar .box{--bg:#fff;--card:#fff;--card2:#f4f4f2;--line:#e8e8e6;--txt:#111;--mut:#777;--yel:#111;--on:#fff;background:#fff;color:#111}
 #hProd .acc .ah em.ok,#hCar .acc .ah em.ok{color:#15803d}
 #hProd .acc.ab{border-color:#111;box-shadow:none}
