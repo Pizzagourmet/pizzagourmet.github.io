@@ -4,7 +4,7 @@
 (function () {
   const SEDE = (new URLSearchParams(location.search).get("sede") || "uraba").replace(/[^a-z]/g, "");
   const BASE = "https://domicilios.pizzagourmet.com.co/pedir/ruleta";
-  const COL = [["#FFD200", "#111"], ["#111", "#FFD200"], ["#E11D48", "#fff"], ["#fff", "#111"], ["#F97316", "#fff"], ["#16A34A", "#fff"], ["#2563EB", "#fff"], ["#9333EA", "#fff"], ["#0EA5E9", "#fff"]];
+  const COL = [["#FFD200", "#111"], ["#111", "#FFD200"], ["#E11D48", "#fff"]];   /* 14 dic 2026 (Aníbal): colores de la marca */
   let vistos = []; try { vistos = JSON.parse(localStorage.getItem("rul_tv_vistos") || "[]"); } catch (e) {}
   const fila = [], esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let ocupado = false, AC = null;
@@ -13,22 +13,31 @@
     "#rulTv.on{display:flex}#rulTv .izq{width:40vw;text-align:center}#rulTv h1{font-size:4.4vw;margin:0;font-weight:900}#rulTv h1 span{color:#FFD200}" +
     "#rulTv .nom{font-size:3.4vw;font-weight:800;margin:2vh 0 1vh}#rulTv .sub{font-size:1.8vw;color:#ccc}#rulTv .cnt{font-size:16vw;font-weight:900;color:#FFD200;line-height:1;margin-top:2vh;text-shadow:0 0 4vw rgba(255,210,0,.4)}" +
     "#rulTv .res{font-size:3.6vw;font-weight:900;color:#FFD200;margin-top:2vh}#rulTv .code{display:inline-block;margin-top:2vh;background:#FFD200;color:#111;border-radius:1vw;padding:1.2vh 2vw;font:900 2.4vw system-ui,Segoe UI,Roboto,sans-serif}" +
-    "#rulTv .rw{position:relative;width:min(44vw,80vh);height:min(44vw,80vh)}#rulTv canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 .8vw #FFD200,0 0 6vw rgba(255,210,0,.3)}" +
+    "#rulTv .rw{position:relative;width:min(44vw,80vh);height:min(44vw,80vh)}#rulTv canvas{width:100%;height:100%;border-radius:50%;will-change:transform;box-shadow:0 0 0 .8vw #FFD200,0 0 6vw rgba(255,210,0,.3)}" +
     "#rulTv .fl{position:absolute;left:50%;top:-2.2vh;transform:translateX(-50%);border-left:2vw solid transparent;border-right:2vw solid transparent;border-top:5vh solid #fff;z-index:2}" +
     "#rulTv .ce{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:#111;border:.6vw solid #FFD200;display:flex;align-items:center;justify-content:center;font-size:5vw}";
+  css.textContent += "#rulTv .logo{height:13vh;margin-bottom:1.5vh;filter:drop-shadow(0 .4vh 1vh rgba(0,0,0,.6))}#rulTv .pzr{position:absolute;left:43.5vw;bottom:-1vh;height:34vh;z-index:3;aspect-ratio:260/349;transform:translateY(60vh);transition:transform .7s cubic-bezier(.2,1.6,.4,1)}#rulTv .pzr img{position:absolute;inset:0;width:100%;height:100%}#rulTv.gana .pzr{transform:translateY(0)}#rulTv .pzr.salta{animation:pzSalta .5s ease-in-out infinite alternate}@keyframes pzSalta{to{margin-bottom:3vh}}#rulTv #rtConf{border-radius:0;box-shadow:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}";
   document.head.appendChild(css);
   const ov = document.createElement("div"); ov.id = "rulTv";
-  ov.innerHTML = '<div class="izq"><h1>La Pizza <span>Ruleta</span></h1><div class="nom" id="rtNom"></div><div class="sub" id="rtSub"></div><div class="cnt" id="rtCnt"></div><div id="rtRes"></div></div><div class="rw"><div class="fl"></div><canvas id="rtCv" width="900" height="900"></canvas><div class="ce">🍕</div></div>';
+  ov.innerHTML = '<canvas id="rtConf"></canvas><div class="pzr" id="rtPz"></div><div class="izq"><img class="logo" id="rtLogo" alt="Pizza Gourmet"><h1>La Pizza <span>Ruleta</span></h1><div class="nom" id="rtNom"></div><div class="sub" id="rtSub"></div><div class="cnt" id="rtCnt"></div><div id="rtRes"></div></div><div class="rw"><div class="fl"></div><canvas id="rtCv" width="900" height="900"></canvas><div class="ce">🍕</div></div>';
   document.body.appendChild(ov);
+  try { const lg = document.querySelector(".top img"); if (lg) document.getElementById("rtLogo").src = lg.src; else document.getElementById("rtLogo").remove(); } catch (e) {}
+  try { const pz = document.querySelector(".pz"); if (pz) document.getElementById("rtPz").innerHTML = pz.innerHTML; } catch (e) {}
+  /* confeti al ganar */
+  function confeti(ms) { const cv = document.getElementById("rtConf"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight; const C = ["#FFD200", "#fff", "#E11D48", "#111", "#F5B800"], ps = [];
+    for (let i = 0; i < 260; i++) ps.push({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .6, w: 6 + Math.random() * 10, h: 8 + Math.random() * 14, vy: 3 + Math.random() * 5, vx: -2 + Math.random() * 4, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: C[i % C.length] });
+    const t0 = performance.now(); const f = now => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > cv.height + 20 && now - t0 < ms) { p.y = -20; p.x = Math.random() * cv.width; } x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }
+      if (now - t0 < ms + 4000) requestAnimationFrame(f); else x.clearRect(0, 0, cv.width, cv.height); }; requestAnimationFrame(f); }
   const $ = id => document.getElementById(id);
   let P = [], ROT = 0;
   function dibujar() {
     const cv = $("rtCv"), x = cv.getContext("2d"), n = P.length, R = 450, a0 = 2 * Math.PI / n;
-    x.clearRect(0, 0, 900, 900); x.save(); x.translate(R, R); x.rotate(ROT);
+    x.clearRect(0, 0, 900, 900); x.save(); x.translate(R, R);
     for (let i = 0; i < n; i++) { const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill(); x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
       x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg; const t = P[i].corto; x.font = "900 " + (t.length > 12 ? 34 : 40) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 36, 0); x.restore(); }
     x.restore();
   }
+  const gira = () => { $("rtCv").style.transform = "rotate(" + ROT + "rad)"; };   /* 14 dic 2026: giro fluido (se rota la imagen, no se redibuja) */
   const ang = id => { const n = P.length, i = Math.max(0, P.findIndex(p => p.id === id)), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); };
   function son(f, d, v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(v || .15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
   const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -37,19 +46,19 @@
     try {
       const d = await (await fetch(BASE + "?t=" + ev.tok, { cache: "no-store" })).json();
       if (!d || !d.ok || d.res) return;   // ya giró (por ejemplo, se recargó el televisor)
-      P = d.premios; ROT = 0; dibujar();
+      P = d.premios; ROT = 0; dibujar(); gira();
       $("rtNom").textContent = ev.nombre ? "¡" + ev.nombre.split(" ")[0] + "!" : "¡Turno " + ev.n + "!";
       $("rtSub").textContent = "Por tu compra participas en la ruleta 🎉"; $("rtRes").innerHTML = ""; ov.classList.add("on");
       for (let k = 10; k >= 1; k--) { $("rtCnt").textContent = k; son(k <= 3 ? 1100 : 700, .15); await espera(1000); }
       $("rtCnt").textContent = ""; $("rtSub").textContent = "¡Girando!";
       const pr = fetch(BASE + "/girar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: ev.tok }) }).then(r => r.json());
-      const t0 = performance.now(); let fin = null, destino = null, ini = 0, ult = 0;
+      const t0 = performance.now(); let fin = null, destino = null, ini = 0, ult = 0, ult0 = 0, vel = 0;
       await new Promise(res => {
         const paso = now => {
           const k = (now - t0) / 1000;
-          if (!fin) { ROT += 0.35; dibujar(); requestAnimationFrame(paso); return; }
-          if (destino === null) { ini = ROT; const f = ang(fin.res.id); destino = ini + 5 * 2 * Math.PI + ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + (Math.random() - .5) * (2 * Math.PI / P.length) * .5; fin.t1 = now; }
-          const q = Math.min(1, (now - fin.t1) / 5200), e = 1 - Math.pow(1 - q, 4); ROT = ini + (destino - ini) * e; dibujar();
+          if (!fin) { const dt = Math.min(.05, (now - (ult0 || now)) / 1000); ult0 = now; vel = Math.min(21, vel + 30 * dt); ROT += vel * dt; gira(); requestAnimationFrame(paso); return; }
+          if (destino === null) { ini = ROT; const f = ang(fin.res.id); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / P.length) * .5; fin.t1 = now; }
+          const q = Math.min(1, (now - fin.t1) / 6000), e = 1 - Math.pow(1 - q, 3); ROT = ini + (destino - ini) * e; gira();
           const s = Math.floor(ROT / (2 * Math.PI / P.length)); if (s !== ult) { ult = s; son(900, .04, .08); }
           if (q < 1) requestAnimationFrame(paso); else res();
         };
@@ -59,10 +68,11 @@
       const r = fin.res, gano = r.id !== "nada";
       $("rtSub").textContent = gano ? "¡Felicitaciones! 🎉" : "¡Gracias por tu compra! 🍕";
       $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Para tu próxima compra · si no te llega, pídelo en la caja</div>' : '<div class="res">¡Pa la próxima! 🍀</div>';
+      if (gano) { ov.classList.add("gana"); document.getElementById("rtPz").classList.add("salta"); confeti(7000); }
       if (gano) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => son(f, .3, .12), i * 130));
       await espera(12000);
     } catch (e) { console.log("ruleta tv", e); }
-    finally { ov.classList.remove("on"); ocupado = false; }
+    finally { ov.classList.remove("on", "gana"); try { document.getElementById("rtPz").classList.remove("salta"); } catch (e) {} ocupado = false; }
   }
   async function revisar() {
     try {
