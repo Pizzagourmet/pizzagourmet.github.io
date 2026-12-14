@@ -1128,8 +1128,13 @@ function sIng(A, t) { for (let k = 0; k < 3; k++) { const f = rndS(620, 920); po
 function sQuita(A, t) { popA(A, t, 470, 320, 0.13); }
 function sAdd(A, t) { popA(A, t, 760, 560, 0.13); popA(A, t + 0.11, 1020, 760, 0.12); }   /* 14 dic 2026 (Aníbal): el fuego suena solo cuando la pizza entra al horno */
 function sOk(A, t) { [0, 0.15, 0.3].forEach((d, i) => popA(A, t + d, 700 + i * 150, 520 + i * 120, 0.11)); }
+function sCambio(A, t) {   /* 14 dic 2026 (Aníbal): «cambio guardado»: un swish corto y dos pops que suben */
+  const L = Math.floor(A.sampleRate * 0.16), b = A.createBuffer(1, L, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / L);
+  const n = A.createBufferSource(), bp = A.createBiquadFilter(), g = A.createGain(); n.buffer = b; bp.type = "bandpass"; bp.Q.value = 3; bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(3200, t + 0.16); g.gain.value = 0.09; n.connect(bp); bp.connect(g); g.connect(A.destination); n.start(t);
+  popA(A, t + 0.12, 620, 520, 0.12); popA(A, t + 0.22, 930, 780, 0.12);
+}
 function sHorno(A, t) { fuegoA(A, t, 3.4, 0.26); }
-const SND = { ing: () => { const A = acx(); if (A) sIng(A, A.currentTime); vib(12); }, quita: () => { const A = acx(); if (A) sQuita(A, A.currentTime); vib(8); }, add: () => { const A = acx(); if (A) sAdd(A, A.currentTime); vib([20, 30, 20]); }, ok: () => { const A = acx(); if (A) sOk(A, A.currentTime); vib([30, 50, 30, 50, 90]); }, horno: () => { const A = acx(); if (A) sHorno(A, A.currentTime); vib([60, 40, 60]); }, error: () => { tono([300, 220], 0.09, "square", 0.04); vib(50); }, queso: (dl) => shhh(dl || 0.35, 1.6) };
+const SND = { ing: () => { const A = acx(); if (A) sIng(A, A.currentTime); vib(12); }, quita: () => { const A = acx(); if (A) sQuita(A, A.currentTime); vib(8); }, add: () => { const A = acx(); if (A) sAdd(A, A.currentTime); vib([20, 30, 20]); }, ok: () => { const A = acx(); if (A) sOk(A, A.currentTime); vib([30, 50, 30, 50, 90]); }, horno: () => { const A = acx(); if (A) sHorno(A, A.currentTime); vib([60, 40, 60]); }, cambio: () => { const A = acx(); if (A) sCambio(A, A.currentTime); vib([15, 30, 15]); }, error: () => { tono([300, 220], 0.09, "square", 0.04); vib(50); }, queso: (dl) => shhh(dl || 0.35, 1.6) };
 /* 13 dic 2026 (Aníbal): «shhh» del queso rallado cayendo (ruido suave filtrado, sin archivos) */
 function shhh(dl, dur) { if (SND_OFF) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); const n = Math.floor(AC.sampleRate * (dur + 0.1)), bf = AC.createBuffer(1, n, AC.sampleRate), d = bf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const src = AC.createBufferSource(); src.buffer = bf; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.0; const g = AC.createGain(), a = AC.currentTime + dl; f.frequency.setValueAtTime(6000, a); f.frequency.exponentialRampToValueAtTime(700, a + dur); g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(0.22, a + dur * 0.2); g.gain.setValueAtTime(0.22, a + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, a + dur); src.connect(f); f.connect(g); g.connect(AC.destination); src.start(a); src.stop(a + dur + 0.05); } catch (e) {} }   /* 13 dic 2026 (Aníbal): sonido 4 «aire que cae» */
 function tIng(k, x) {
@@ -1173,7 +1178,7 @@ function agregar() {
   if (falta()) return;
   const it = { id: P.id, s: S, q: Q, u: precioUnit(P, S) };
   if (editando >= 0) carrito[editando] = it; else carrito.push(it);
-  guardar(); cerrar("hProd"); pintarBarra(); SND.add();
+  const ed = editando >= 0; guardar(); cerrar("hProd"); pintarBarra(); if (ed) SND.cambio(); else SND.add();   /* 14 dic 2026: al editar, sonido de «cambio» */
   if (CAJA && window.innerWidth >= 1000 && P && P.t) { const t = P.t; setTimeout(() => abrirArmador(t), 0); }   /* 13 dic 2026: en la caja sigue en la misma pantalla para la siguiente */
 }
 
