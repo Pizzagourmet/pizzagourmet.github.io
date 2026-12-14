@@ -1727,17 +1727,34 @@ async function enviar() {
   const pinta = () => { $("cPie").innerHTML = '<button class="btn envia" disabled><span class="ep">' + PASOS[Math.min(ip, PASOS.length - 1)] + '</span><span class="eb"><i style="width:' + Math.min(96, 18 + ip * 26) + '%"></i></span></button>'; hornoPaso(PASOS[Math.min(ip, PASOS.length - 1)], Math.min(96, 18 + ip * 26)); };
   hornoAbrir(); const T0 = Date.now();
   pinta(); const tPasos = setInterval(() => { ip++; pinta(); }, 1000);
-  let r = null; try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); r = await res.json(); } catch (x) { r = { error: "No hay conexión. Intenta otra vez." }; }
+  /* 14 dic 2026 (Aníbal): si el servidor no responde (caído o >25 s), el cliente puede mandar el pedido completo por WhatsApp */
+  let r = null; const ac = typeof AbortController !== "undefined" ? new AbortController() : null, tAb = ac ? setTimeout(() => ac.abort(), 25000) : 0;
+  try { const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined }); if (res.status >= 500) throw new Error("http " + res.status); r = await res.json(); } catch (x) { r = { error: "No pudimos enviar tu pedido por la página. Envíalo por WhatsApp y te lo tomamos de una 👇", caido: true }; }
+  clearTimeout(tAb);
   if (r && r.ok) await new Promise(ok => setTimeout(ok, Math.max(0, 3000 - (Date.now() - T0))));   /* que alcance a verse la pizza entrando al horno */
   clearInterval(tPasos);
   enviando = false;
-  if (!r || !r.ok) { hornoCerrar(); pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>"; $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
+  if (!r || !r.ok) { hornoCerrar(); pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>" + (r && r.caido ? '<a class="btn" style="text-decoration:none;margin-top:8px;background:#25D366;color:#fff" href="' + waRespaldo(body) + '" target="_blank">📲 Enviar mi pedido por WhatsApp</a><button class="btn sec" style="margin-top:8px" onclick="enviar()">🔄 Intentar otra vez por la página</button>' : ""); $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
   try { localStorage.setItem("pg_ultimo_" + SEDE.id, JSON.stringify(carrito)); } catch (x) {}
   carrito = []; REG = { para: "", msg: "", de: "" }; COD = { code: "", ok: false }; guardar(); pintarBarra(); pintarMenu();
   const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Acabo de hacer mi pedido en la web: " + r.code);
   $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">TU NÚMERO DE PEDIDO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">✅ ¡Pedido enviado!</h2><div class="pasos"><span class="on">Recibido</span><span>En cocina</span><span>' + (body.tipo === "domicilio" ? "En camino" : "Listo para recoger") + '</span></div><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> " + (r.programado ? "quedó <b>programado para " + esc(r.programado) + "</b>. Entra a la cocina antes de esa hora para que esté listo a tiempo." : "ya está en la caja de " + esc(SEDE.nombre) + ".") + (/Nequi|Bancolombia/.test(body.pago) ? "<br><br>💳 Cuando pagues, mándanos el <b>comprobante por WhatsApp</b> y te confirmamos el pago automáticamente ✅" : "") + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
   hornoPizzerito(r, body, wa);
   $("cPie").innerHTML = (r.seguir ? '<a class="btn sec" style="text-decoration:none;margin-bottom:8px" href="' + r.seguir + '" target="_blank">📍 Seguir mi pedido en vivo</a>' : "") + '<a class="btn" style="text-decoration:none" href="' + wa + '">💬 Recibir confirmación por WhatsApp</a>';
+}
+/* 14 dic 2026 (Aníbal): pedido completo escrito para WhatsApp cuando la página no lo pudo enviar (Pizzerito lo toma sin volver a preguntar) */
+function waRespaldo(b) {
+  const L = ["🧾 *PEDIDO WEB DE RESPALDO* (la página no lo pudo enviar)", "👤 " + b.nombre + " · 📱 " + b.celular];
+  if (b.tipo === "domicilio") L.push("🛵 Domicilio: " + [b.direccion, b.barrio, b.referencia].filter(Boolean).join(" · ")); else L.push("🏪 Para recoger en la sede");
+  if (b.programado_para) L.push("📅 Programado para " + b.programado_para);
+  L.push(""); for (const i of b.items) L.push("• " + i.cantidad + " × " + i.producto + (i.detalle ? " (" + i.detalle + ")" : "") + " — " + plata(i.precio_unitario * i.cantidad));
+  L.push("");
+  try { if (domi()) L.push("🛵 Domicilio: " + plata(domi())); if (descuento()) L.push("🎟️ Descuento: -" + plata(descuento())); L.push("💰 *Total: " + plata(subtotal() + domi() - descuento()) + "*"); } catch (e) {}
+  L.push("💳 Pago: " + b.pago + (b.paga_con ? " · paga con " + plata(b.paga_con) : ""));
+  if (b.cupon || b.codigo) L.push("🎟️ Código: " + (b.cupon || b.codigo));
+  if (b.dedicatoria) L.push("💌 Dedicatoria para " + b.dedicatoria.para + ": " + b.dedicatoria.mensaje + " — " + b.dedicatoria.de);
+  if (b.nota) L.push("📝 " + b.nota);
+  return "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent(L.join("\n"));
 }
 function cerrar(id) { $(id).classList.remove("on"); }
 /* 12 dic 2026 (Aníbal): al confirmar, la pizza entra a la boca del horno (rectangular, vertical), desaparece y sale Pizzerito */
@@ -1763,6 +1780,8 @@ function hornoPizzerito(r, body, wa) {
 $("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
 const LINK_C = !CAJA && /[?&]c=/.test(location.search); if (LINK_C) cargarDatosLink();
+/* 14 dic 2026 (Aníbal): el menú queda guardado en el celular del cliente; si GitHub o el internet fallan, igual abre con los últimos precios */
+if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }, 6000));
 if (CAJA) cjIniciar();
 else if (ELEGIR) pintarSedes();
 else if (!LINK_C && !/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
