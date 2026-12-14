@@ -1119,6 +1119,7 @@ function agregar() {
 /* ============ CARRITO ============ */
 let ped = { tipo: "domicilio", nombre: "", cel: "", dir: "", barrio: "", ref: "", pago: "Efectivo", pagaCon: "", nota: "", prog: "" };
 try { Object.assign(ped, JSON.parse(localStorage.getItem("pg_datos") || "{}")); } catch (e) {}
+ped.tipo = "domicilio";   /* 14 dic 2026 (Aníbal): siempre arranca en Domicilio (el que más se usa), sin importar el último pedido */
 const subtotal = () => carrito.reduce((a, i) => a + i.u * i.q, 0);
 const subPizzas = () => { const M = MENU.flatMap(c => c.items); return carrito.reduce((a, i) => { const x = M.find(p => p.id === i.id); return a + (x && x.t ? i.u * i.q : 0); }, 0); };   /* 13 dic 2026: el premio Pizza Junior solo descuenta pizzas */
 let BARRIOS = [], DOMI_BASE = SEDE.domicilio;
