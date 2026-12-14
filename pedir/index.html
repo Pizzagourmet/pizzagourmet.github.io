@@ -1254,7 +1254,7 @@ async function cargarDatosLink() {
     const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/datos?c=" + encodeURIComponent(c))).json();
     if (!r || !r.ok) return;
     if (r.nombre) ped.nombre = r.nombre; if (r.cel) ped.cel = String(r.cel);
-    if (r.dir) { ped.dir = r.dir; ped.tipo = "domicilio"; } if (r.barrio) ped.barrio = r.barrio; if (r.ref) ped.ref = r.ref;
+    if (r.dir) { ped.dir = r.dir; ped.tipo = "domicilio"; } if (r.barrio) ped.barrio = r.barrio; if (r.ref) ped.ref = r.ref = String(r.ref).split(/\s*·\s*/).filter(x => x && !/POR DEFINIR|PIN\s*\d|cobrado|revisar|\(cobrado/i.test(x)).join(" · ");   /* sin las notas internas de la caja */
     /* OlaClick casi nunca trae el barrio aparte: se busca en la referencia/dirección con la lista de barrios de la sede ("Jesús Mora · al lado de…") */
     if (!ped.barrio) { const nrm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), txt = nrm((r.ref || "") + " " + (r.dir || ""));
       for (let k = 0; k < 20 && !BARRIOS.length; k++) await new Promise(z => setTimeout(z, 500));
