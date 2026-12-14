@@ -759,7 +759,9 @@ function pintarMenu() {
   $("chips").innerHTML = V.map((c, i) => '<button class="chip' + (i === CAT ? " on" : "") + '" onclick="CAT=' + i + ';pintarMenu();window.scrollTo({top:0})">' + esc(c.cat) + "</button>").join("");
   setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
-  $("menu").innerHTML = (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  let uo = null; try { uo = JSON.parse(localStorage.getItem("pg_ultola_" + SEDE.id) || "null"); } catch (x) {}   /* 14 dic 2026 (Aníbal): último pedido de OlaClick, de primero */
+  const hUo = !ult.length && uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span><span style=\"display:block;margin-top:4px;font-size:12px;opacity:.75\">Ármalo igual abajo 👇</span></div>" : "";
+  $("menu").innerHTML = hUo + (ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
@@ -1244,6 +1246,20 @@ function pintarCarrito() {
   $("cBody").innerHTML = h; parejo();
   $("cPie").innerHTML = '<button class="btn" onclick="enviar()">' + (CAJA ? "🧾 Guardar e imprimir comanda · " : ab && !ped.prog ? "Confirmar pedido · " : "Programar pedido · ") + plata(subtotal() + domi() - descuento()) + "</button>";
 }
+/* 14 dic 2026 (Aníbal): link personal que manda Pizzerito por WhatsApp (?c=...): llena los datos del cliente y le muestra su último pedido de OlaClick. Sirve una sola vez; después este celular los recuerda. */
+async function cargarDatosLink() {
+  const c = new URLSearchParams(location.search).get("c"); if (!c) return;
+  try { const u = new URL(location.href); u.searchParams.delete("c"); history.replaceState(null, "", u.pathname + (u.search || "")); } catch (e) {}
+  try {
+    const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/datos?c=" + encodeURIComponent(c))).json();
+    if (!r || !r.ok) return;
+    if (r.nombre) ped.nombre = r.nombre; if (r.cel) ped.cel = String(r.cel);
+    if (r.dir) { ped.dir = r.dir; ped.tipo = "domicilio"; } if (r.barrio) ped.barrio = r.barrio; if (r.ref) ped.ref = r.ref;
+    try { localStorage.setItem("pg_datos", JSON.stringify(ped)); } catch (e) {}
+    if (r.ultimo) { try { localStorage.setItem("pg_ultola_" + SEDE.id, JSON.stringify(r.ultimo)); } catch (e) {} }
+    CLI_TEL = ""; verCliente(); pintarMenu();
+  } catch (e) {}
+}
 /* micro pizzas y Club del cliente (11 dic 2026) */
 let CLI = null, CLI_TEL = "";
 async function verCliente() {
@@ -1707,9 +1723,10 @@ function hornoPizzerito(r, body, wa) {
 
 $("sedeSel").innerHTML = Object.values(SEDES).map(x => '<option value="' + x.id + '"' + (x.id === SEDE.id ? " selected" : "") + ">📍 " + x.nombre.replace("Pizza Gourmet ", "") + "</option>").join(""); document.title = "Pide en " + SEDE.nombre;
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios();
+const LINK_C = !CAJA && /[?&]c=/.test(location.search); if (LINK_C) cargarDatosLink();
 if (CAJA) cjIniciar();
 else if (ELEGIR) pintarSedes();
-else if (!/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
+else if (!LINK_C && !/[?&]menu\b/.test(location.search)) setTimeout(() => { if (!$("hProd").classList.contains("on")) abrirArmador(); }, 250);   /* entra directo al armador */
 </script>
 </body>
 </html>
