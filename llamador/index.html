@@ -122,10 +122,11 @@ function reloj(){const d=new Date();document.getElementById('hora').textContent=
 // Pizza come-pizzitas por el borde
 (function(){
 const cv=document.getElementById('pista'),tv=cv.parentElement,ctx=cv.getContext('2d');
-let W,H,R,M,per,dots=[],pos=0,ultimo=0;
-function medir(){const r=tv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);R=W*0.016;M=W*0.024;per=2*((W-2*M)+(H-2*M));hacerDots()}
-function punto(d){d=((d%per)+per)%per;const w=W-2*M,h=H-2*M;
- if(d<w)return[M+d,M,0];d-=w;if(d<h)return[W-M,M+d,Math.PI/2];d-=h;if(d<w)return[W-M-d,H-M,Math.PI];d-=w;return[M,H-M-d,-Math.PI/2]}
+let W,H,R,M,T,per,dots=[],pos=0,ultimo=0;
+/* 14 dic 2026: la pista de pizzitas va sobre la raya amarilla del encabezado (no encima de 'Estado de tu pedido') */
+function medir(){const r=tv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);R=W*0.016;M=W*0.024;const tp=tv.querySelector('.top');T=tp?Math.max(M,tp.getBoundingClientRect().bottom-r.top-W*0.0025):M;per=2*((W-2*M)+(H-M-T));hacerDots()}
+function punto(d){d=((d%per)+per)%per;const w=W-2*M,h=H-M-T;
+ if(d<w)return[M+d,T,0];d-=w;if(d<h)return[W-M,T+d,Math.PI/2];d-=h;if(d<w)return[W-M-d,H-M,Math.PI];d-=w;return[M,H-M-d,-Math.PI/2]}
 function hacerDots(){dots=[];const paso=W*0.04;for(let d=paso;d<per;d+=paso)dots.push({d,on:true})}
 function pizzita(x,y,r){ctx.fillStyle='#BA7517';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#FAC775';ctx.beginPath();ctx.arc(x,y,r*.72,0,7);ctx.fill();ctx.fillStyle='#E24B4A';ctx.beginPath();ctx.arc(x+r*.25,y-r*.15,r*.22,0,7);ctx.fill()}
 function comelona(x,y,ang,boca){const a=boca*0.38*Math.PI;
