@@ -423,6 +423,10 @@ body:not(.caja) .hoja .box{height:100%;max-height:100%;border-radius:0;border-to
 #hCar .ia .acb{display:flex;flex-direction:column;gap:6px;flex:none}
 #hCar .ia .ib{width:36px;height:36px;border-radius:50%;background:#f2f2f0;border:0;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0}
 #hCar .ia .pl.lz{background:#f2f2f0}
+#hCar .ia .plw{display:flex;flex-direction:column;align-self:flex-start;flex:none;width:86px}
+#hCar .ia .plw.cb .pl{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#hCar .ia .plb{width:86px;border:0;border-radius:0 0 18px 18px;background:#FFD200;color:#111;padding:6px 2px 7px;cursor:pointer;text-align:center;line-height:1.2;font-family:inherit}
+#hCar .ia .plb b,#hCar .ia .plb span,#hCar .ia .plb i{display:block;white-space:nowrap;font-size:12px}#hCar .ia .plb b{font-weight:900}#hCar .ia .plb span{font-weight:800}#hCar .ia .plb i{font-style:normal;font-weight:700;opacity:.8}
 /* 13 dic 2026 (Aníbal): secciones del carrito de a dos; la que se abre va a lo ancho; Nota en barra */
 #cBody{display:flex;flex-wrap:wrap;column-gap:8px;align-content:flex-start}
 #cBody>*{width:100%}
@@ -1275,6 +1279,9 @@ function pintarCarrito() {
   if (!carrito.length) { $("cBody").innerHTML = '<div class="vacio">Tu pedido está vacío 🍕</div>'; $("cPie").innerHTML = '<button class="btn sec" onclick="cerrar(\'hCar\')">Ver el menú</button>'; return; }
   const ab = abierta();
   /* 12 dic 2026 (Aníbal, opción A): pedido compacto; el detalle se abre con «Ver detalle» */
+  /* 14 dic 2026 (Aníbal): la bebida sugerida va en un rectángulo amarillo encajado debajo de la foto de la primera pizza */
+  let SUGB = null, SUGK = -1; { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
+    if (piz.length && !beb && (CFG.impulso || {}).bebida !== false) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1; SUGB = prodPorId(grande ? "coca15" : "coca400"); if (SUGB) SUGK = carrito.findIndex(i => prodPorId(i.id)?.t); } }
   let h = carrito.map((i, k) => { const p = prodPorId(i.id), d = String(detalle(p, i.s) || ""), ls = d.split("\n").filter(Boolean), corto = ls.length > 1 ? ls[ls.length - 1] : d, ab2 = DET_AB.has(k);
     /* 13 dic 2026 (Aníbal, opción A): plato negro + etiquetas */
     /* 13 dic 2026 (Aníbal): que se entienda cómo va armada: una fila por mitad, los «sin costo» aparte y borde/porciones/especias en una línea */
@@ -1291,10 +1298,8 @@ function pintarCarrito() {
       T = '<div class="ctk' + (mas && !ab3 ? " cer" : "") + '" onclick="tDet(' + k + ')"><div class="ctkh">PIZZA GOURMET</div>' + (mas && !ab3 ? RES : L).map(l => '<div class="' + (l[2] || "") + '"><span>' + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + (mas ? '<div class="ctkv">' + (ab3 ? "Cerrar ▴" : "Ver comanda completa ▾") + "</div>" : "") + "</div>"; }
     else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
     const f = !p.t && fotoDe(p);
-    return '<div class="item ia"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
-  { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
-    if (piz.length && !beb && (CFG.impulso || {}).bebida !== false) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1, sug = prodPorId(grande ? "coca15" : "coca400");
-      if (sug) h += '<div class="sug"><div><b>🥤 ¿Le agregas una ' + esc(sug.nom) + '?</b><span>Perfecta para acompañar ' + (piz.length > 1 ? "tus pizzas" : "tu pizza") + " · " + plata(sug.pr) + '</span></div><button onclick="sugerir(\'' + sug.id + '\')">+ Agregar</button></div>'; } }
+    const conB = k === SUGK && SUGB, nb = SUGB ? (/1[.,]5/.test(SUGB.nom) ? "Coca 1,5 L" : "Coca-Cola") : "";
+    return '<div class="item ia"><div class="plw' + (conB ? " cb" : "") + '"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div>' + (conB ? '<button class="plb" onclick="sugerir(\'' + SUGB.id + '\')"><b>+ Agregar</b><span>🥤 ' + esc(nb) + '</span><i>' + plata(SUGB.pr) + '</i></button>' : "") + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
   if (CAJA) h += cjBloque(); else { const sv = CFG.servicios || {}, sD = sv.domicilio !== false, sR = sv.recoger !== false;   /* 14 dic 2026 (Aníbal): tipos de servicio desde el panel */
     if (!sD && ped.tipo === "domicilio") ped.tipo = "recoger"; if (!sR && ped.tipo === "recoger") ped.tipo = "domicilio";
     h += '<label class="f">¿Cómo lo quieres?</label><div class="seg">' + (sD ? '<button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button>' : "") + (sR ? '<button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button>' : "") + '</div>'; }
