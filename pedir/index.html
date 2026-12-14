@@ -566,8 +566,8 @@ body.caja .prueba{display:none}body.caja .sedesel{pointer-events:none}
   <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
   <button id="admBtn" class="admbtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button>
 </header>
-<div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
-<nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button></nav>
+<div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos que entran · todas las sedes</b><button onclick="cerrarPedAdm()">✕ Cerrar</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
+<nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button><button id="t2o" onclick="abrirPedAdm()" style="display:none">📋 Pedidos</button></nav>
 <div id="banner"></div>
 <nav class="chips" id="chips"></nav>
 <main id="menu"></main>
@@ -1412,7 +1412,10 @@ function admVisible() { if (typeof CAJA !== "undefined" && CAJA) return false; t
   return !!localStorage.getItem("pga_tok") || localStorage.getItem("pg_admbtn") === "1" || cel === "3215702819"; } catch (e) { return false; } }
 function abrirAdm() { const f = $("admIf"); if (!f.src) f.src = (location.hostname.endsWith("pizzagourmet.com.co") ? "/admin/" : "/pedir/admin/") + "?emb=1&sede=" + SEDE.id; $("admHoja").classList.add("on"); document.body.style.overflow = "hidden"; }
 function cerrarAdm() { $("admHoja").classList.remove("on"); document.body.style.overflow = ""; cargarCfg(); }
-try { if (admVisible()) $("admBtn").style.display = ""; } catch (e) {}
+/* 14 dic 2026 (Aníbal): pestaña «Pedidos» (panel de pedidos de todas las sedes), solo para él, como el ☰ */
+function abrirPedAdm() { const f = $("pedIf"); if (!f.src) f.src = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel"; $("pedHoja").classList.add("on"); document.body.style.overflow = "hidden"; }
+function cerrarPedAdm() { $("pedHoja").classList.remove("on"); document.body.style.overflow = ""; }
+try { if (admVisible()) { $("admBtn").style.display = ""; $("t2o").style.display = ""; } } catch (e) {}
 function verTab(t) {
   if (typeof CAJA !== "undefined" && CAJA) return; TAB = t;
   $("t2m").classList.toggle("on", t === "menu"); $("t2p").classList.toggle("on", t === "prem");
