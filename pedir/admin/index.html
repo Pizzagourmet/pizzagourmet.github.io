@@ -20,6 +20,7 @@ header{position:sticky;top:0;z-index:20;background:var(--k);color:#fff;border-bo
 .sedes{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
 .sedes button{flex:none;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;background:#222;color:#fff}
 .sedes button.on{background:var(--y);color:var(--k)}
+.varia{display:block;font-size:12px;color:#b45309;font-weight:600;margin-top:2px}
 .sedes button i{font-style:normal;font-size:10px;margin-left:6px;vertical-align:middle}
 .tabs{display:flex;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:10}
 .tabs .in{display:flex;max-width:760px;margin:0 auto;width:100%}
@@ -113,7 +114,8 @@ async function llamar(ruta, op = {}) {
 }
 
 /* ---------- entrar ---------- */
-if (QS.get("sede") && SEDE_N[QS.get("sede")]) { SEDE = QS.get("sede"); localStorage.setItem("pga_sede", SEDE); }
+if (QS.get("sede") && (SEDE_N[QS.get("sede")] || QS.get("sede") === "todas")) { SEDE = QS.get("sede"); localStorage.setItem("pga_sede", SEDE); }
+if (SEDE !== "todas" && !SEDE_N[SEDE]) SEDE = "turbo";
 if (EMB) document.documentElement.classList.add("emb");
 function pintarEntrar(msg) {
   $("#app").innerHTML = '<div class="login"><img src="../icono-192.png" alt=""><h1>Panel del menú web</h1><p>Pizza Gourmet · solo administración</p>' +
@@ -154,21 +156,42 @@ function descartar() { if (confirm("¿Descartar los cambios sin guardar?")) carg
 
 /* ---------- pantalla ---------- */
 function pintar() {
-  const S = W.sedes[SEDE];
+  const S = vistaS();
   $("#app").innerHTML = '<header><div class="hd"><img src="../icono-192.png" alt=""><b>Panel del menú web<small>Pizza Gourmet</small></b><button onclick="verMenu()">Ver menú ↗</button><button onclick="salir()">Salir</button></div>' +
-    '<nav class="sedes">' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) || (W.sedes[s].waPausa && W.sedes[s].waPausa.hasta > Date.now()) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
+    '<nav class="sedes"><button class="' + (TODAS() ? "on" : "") + '" onclick="irSede(\'todas\')">Todas<i>🏢</i></button>' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) || (W.sedes[s].waPausa && W.sedes[s].waPausa.hasta > Date.now()) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
     '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["impulso", "Impulso"], ["ruleta", "🎡 Ruleta"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
     "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, impulso: vImpulso, ruleta: vRuleta })[TAB](S) + "</main>" +
     '<div id="save" class="save' + (SUCIO ? " on" : "") + '"><div class="in"><span>Tiene cambios sin guardar</span><button class="btn w s" onclick="descartar()">Descartar</button><button class="btn y" onclick="guardar()">Guardar</button></div></div>';
 }
 function irSede(s) { SEDE = s; localStorage.setItem("pga_sede", s); pintar(); }
-function verMenu() { open("https://" + SEDE + ".pizzagourmet.com.co/", "_blank"); }
+function verMenu() { open("https://" + (TODAS() ? "pedir" : SEDE) + ".pizzagourmet.com.co/", "_blank"); }
 const horaC = t => { const d = new Date(t - 5 * 3600e3), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " am" : " pm"); };
 const pausada = S => S.pausa && S.pausa.hasta > Date.now();
+/* 15 dic 2026 (Aníbal): opción «Todas» = lo que se cambie se aplica a las 4 sedes */
+const TODAS = () => SEDE === "todas";
+const sel = () => TODAS() ? Object.keys(SEDE_N) : [SEDE];
+const NOM = () => TODAS() ? "las 4 sedes" : SEDE_N[SEDE];
+function cadaS(fn) { sel().forEach(s => fn(W.sedes[s], s)); cambio(); }
+function igualEn(f) { const v = Object.keys(SEDE_N).map(s => JSON.stringify(f(W.sedes[s]))); return v.every(x => x === v[0]); }
+const VARIA = '<span class="varia">⚠️ No es igual en todas las sedes: lo que escriba aquí queda igual en las 4.</span>';
+function vistaS() {
+  if (!TODAS()) return W.sedes[SEDE];
+  const A = Object.keys(SEDE_N).map(s => W.sedes[s]), b = copia(W.sedes.uraba);
+  b.tamOff = [...new Set(A.flatMap(x => x.tamOff))]; b.combosOff = [...new Set(A.flatMap(x => x.combosOff))];
+  b.servicios = { domicilio: A.every(x => x.servicios.domicilio), recoger: A.every(x => x.servicios.recoger) };
+  b.impulso = { bebida: A.every(x => x.impulso.bebida), repetir: A.every(x => x.impulso.repetir) };
+  return b;
+}
+const offEn = (k, id) => TODAS() ? Object.keys(SEDE_N).filter(s => W.sedes[s][k].includes(id)).map(s => SEDE_N[s]) : [];
 const sw = (on, fn) => '<label class="sw"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="' + fn + '"><span></span></label>';
 
 /* ---------- Sede ---------- */
+function lineasSedes(campo) {
+  return '<div style="margin:4px 0 8px">' + Object.keys(SEDE_N).map(s => { const X = W.sedes[s], p = campo === "waPausa" ? X.waPausa && X.waPausa.hasta > Date.now() : pausada(X);
+    return '<div class="row"><div class="tx"><b>' + SEDE_N[s] + "</b><small>" + (p ? "⏸️ " + (campo === "waPausa" ? "Pausados" : "Cerrado") + " hasta las " + horaC(X[campo].hasta) : campo === "waPausa" ? "✅ Recibiendo pedidos" : V[s] ? "🟢 En vivo" : "🧪 En prueba") + "</small></div></div>"; }).join("") + "</div>";
+}
 function vSede(S) {
+  if (TODAS()) return vSedeTodas(S);
   const p = pausada(S), vivo = V[SEDE];
   let h = '<div class="card"><h3>🌐 Menú web</h3>' +
     '<div class="estado"><span class="dot" style="background:' + (p ? "var(--red)" : vivo ? "var(--grn)" : "#f59e0b") + '"></span><div><b>' + (p ? "Cerrado por un momento" : vivo ? "En vivo" : "En prueba") + "</b><small>" +
@@ -191,35 +214,60 @@ function vSede(S) {
   h += '<div class="card"><h3>Tipos de servicio</h3>' +
     '<div class="row"><div class="tx"><b>🛵 Domicilio</b></div>' + sw(S.servicios.domicilio, "servicio('domicilio',this.checked)") + "</div>" +
     '<div class="row"><div class="tx"><b>🏃 Recoger en la sede</b></div>' + sw(S.servicios.recoger, "servicio('recoger',this.checked)") + "</div></div>";
+  h += festivosCard();
+  return h;
+}
+function vSedeTodas(S) {
+  const ks = Object.keys(SEDE_N), algunaP = ks.some(s => pausada(W.sedes[s])), algunaW = ks.some(s => W.sedes[s].waPausa && W.sedes[s].waPausa.hasta > Date.now()), todasV = ks.every(s => V[s]);
+  const pz = c => '<div class="pausas">' + [[30, "30 minutos"], [60, "1 hora"], [120, "2 horas"], [0, "Resto del día"]].map(([m, n]) => '<button class="btn w" onclick="pausar(' + m + (c ? ",'" + c + "'" : "") + ')">⏸️ ' + n + "</button>").join("") + "</div>";
+  let h = '<div class="nota">🏢 Está en <b>Todas</b>: lo que cambie aquí se aplica a las 4 sedes a la vez.</div>';
+  h += '<div class="card"><h3>🌐 Menú web · las 4 sedes</h3>' + lineasSedes("pausa") +
+    '<div class="row"><div class="tx"><b>Menú en vivo en las 4 sedes</b><small>Apagado = todas en prueba</small></div>' + sw(todasV, "cambiarVivo(this.checked)") + "</div>" +
+    (algunaP ? '<button class="btn" style="width:100%;margin-top:10px" onclick="quitarPausa()">▶️ Volver a abrir ya en las 4</button>' : "") +
+    '<label class="f">Cerrar el menú web en las 4 sedes ahora</label>' + pz("") + "</div>";
+  h += '<div class="card"><h3>💬 Pedidos por WhatsApp (Pizzerito) · las 4 sedes</h3>' + lineasSedes("waPausa") +
+    (algunaW ? '<button class="btn" style="width:100%" onclick="quitarPausa(\'waPausa\')">▶️ Volver a recibir pedidos en las 4</button>' : "") + '<label class="f">Pausar Pizzerito en las 4 sedes</label>' + pz("waPausa") + "</div>";
+  h += '<div class="card"><h3>Aviso arriba del menú · las 4 sedes</h3><p class="d">Sale en franja amarilla arriba del menú. Déjelo vacío para no mostrar nada.</p>' + (igualEn(x => x.aviso) ? "" : VARIA) +
+    '<textarea class="in" maxlength="200" placeholder="Ej: Feliz Navidad 🎄" oninput="var v=this.value;cadaS(function(X){X.aviso=v})">' + esc(S.aviso) + "</textarea></div>";
+  h += '<div class="card"><h3>Horario</h3><div class="nota" style="margin:0">El horario es distinto en cada sede. Para cambiarlo, escoja la sede arriba.</div></div>';
+  h += '<div class="card"><h3>Tipos de servicio · las 4 sedes</h3><p class="d">Prendido = prendido en las 4. Si lo apaga o lo prende aquí, queda igual en todas.</p>' +
+    '<div class="row"><div class="tx"><b>🛵 Domicilio</b>' + (igualEn(x => x.servicios.domicilio) ? "" : '<small>Hoy apagado en: ' + Object.keys(SEDE_N).filter(s => !W.sedes[s].servicios.domicilio).map(s => SEDE_N[s]).join(", ") + "</small>") + "</div>" + sw(S.servicios.domicilio, "servicio('domicilio',this.checked)") + "</div>" +
+    '<div class="row"><div class="tx"><b>🏃 Recoger en la sede</b>' + (igualEn(x => x.servicios.recoger) ? "" : '<small>Hoy apagado en: ' + Object.keys(SEDE_N).filter(s => !W.sedes[s].servicios.recoger).map(s => SEDE_N[s]).join(", ") + "</small>") + "</div>" + sw(S.servicios.recoger, "servicio('recoger',this.checked)") + "</div></div>";
+  h += festivosCard();
+  return h;
+}
+function festivosCard() {
+  let h = '';
   h += '<div class="card"><h3>Festivos</h3><p class="d">Valen para las 4 sedes. En festivo el menú cierra a la hora del domingo.</p><div class="chips">' +
     W.festivos.slice().sort().map(f => '<button onclick="quitarFest(\'' + f + '\')">' + fechaC(f) + " ✕</button>").join("") + '</div><div style="display:flex;gap:8px;margin-top:10px"><input class="in" type="date" id="nfest"><button class="btn s" onclick="agregarFest()">Agregar</button></div></div>';
   return h;
 }
 const fechaC = f => { const d = new Date(f + "T12:00:00"); return d.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); };
 function cambiarVivo(on) {
-  if (!confirm(on ? "¿Poner el menú de " + SEDE_N[SEDE] + " EN VIVO? Desde ya los clientes pueden pedir y los pedidos llegan a la caja de verdad." : "¿Pasar " + SEDE_N[SEDE] + " a PRUEBA? Los clientes ya no podrán pedir por el menú web.")) { pintar(); return; }
-  V[SEDE] = on; VCH[SEDE] = 1; guardar(on ? "🟢 " + SEDE_N[SEDE] + " quedó en vivo" : "🧪 " + SEDE_N[SEDE] + " quedó en prueba");
+  if (!confirm(on ? "¿Poner el menú de " + NOM() + " EN VIVO? Desde ya los clientes pueden pedir y los pedidos llegan a la caja de verdad." : "¿Pasar " + NOM() + " a PRUEBA? Los clientes ya no podrán pedir por el menú web.")) { pintar(); return; }
+  sel().forEach(s => { V[s] = on; VCH[s] = 1; }); guardar(on ? "🟢 " + NOM() + " en vivo" : "🧪 " + NOM() + " en prueba");
 }
 function pausar(min, campo) { campo = campo || "pausa";
   const ahora = Date.now(); let hasta;
-  if (min) hasta = ahora + min * 60000; else { const b = new Date(ahora - 5 * 3600e3), dow = W.festivos.includes(b.toISOString().slice(0, 10)) ? 0 : b.getUTCDay(), c = W.sedes[SEDE].cierra[dow];
-    hasta = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 5) + c * 3600e3; if (hasta <= ahora) hasta = ahora + 3600e3; }
+  const hastaDe = s => { if (min) return ahora + min * 60000; const b = new Date(ahora - 5 * 3600e3), dow = W.festivos.includes(b.toISOString().slice(0, 10)) ? 0 : b.getUTCDay(), c = W.sedes[s].cierra[dow];
+    let x = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 5) + c * 3600e3; if (x <= ahora) x = ahora + 3600e3; return x; };
   const msg = prompt(campo === "waPausa" ? "Motivo que Pizzerito les dice a los clientes (opcional):" : "Mensaje para los clientes (opcional):", campo === "waPausa" ? "Estamos con muchos pedidos" : "Estamos con muchos pedidos. Puedes dejar tu pedido programado.");
   if (msg === null) return;
-  W.sedes[SEDE][campo] = { hasta, msg: msg.trim() }; guardar(campo === "waPausa" ? "⏸️ Pedidos por WhatsApp de " + SEDE_N[SEDE] + " pausados" : "⏸️ Menú de " + SEDE_N[SEDE] + " cerrado por un momento");
+  sel().forEach(s => { W.sedes[s][campo] = { hasta: hastaDe(s), msg: msg.trim() }; }); guardar(campo === "waPausa" ? "⏸️ Pedidos por WhatsApp de " + NOM() + " pausados" : "⏸️ Menú de " + NOM() + " cerrado por un momento");
 }
-function quitarPausa(campo) { campo = campo || "pausa"; W.sedes[SEDE][campo] = null; guardar(campo === "waPausa" ? "▶️ Pizzerito de " + SEDE_N[SEDE] + " vuelve a tomar pedidos" : "▶️ Menú de " + SEDE_N[SEDE] + " vuelve a recibir pedidos"); }
-function servicio(k, on) { const s = W.sedes[SEDE].servicios; s[k] = on; if (!s.domicilio && !s.recoger) { alert("Debe quedar al menos uno prendido."); s[k] = true; pintar(); return; } cambio(); }
+function quitarPausa(campo) { campo = campo || "pausa"; sel().forEach(s => { W.sedes[s][campo] = null; }); guardar(campo === "waPausa" ? "▶️ Pizzerito de " + NOM() + " vuelve a tomar pedidos" : "▶️ Menú de " + NOM() + " vuelve a recibir pedidos"); }
+function servicio(k, on) { const ss = sel().map(x => W.sedes[x].servicios), antes = ss.map(s => s[k]); ss.forEach(s => s[k] = on);
+  if (ss.some(s => !s.domicilio && !s.recoger)) { alert("Debe quedar al menos uno prendido en cada sede."); ss.forEach((s, i) => s[k] = antes[i]); pintar(); return; } cambio(); if (TODAS()) pintar(); }
 function quitarFest(f) { W.festivos = W.festivos.filter(x => x !== f); cambio(); pintar(); }
 function agregarFest() { const v = $("#nfest").value; if (!v) return; if (!W.festivos.includes(v)) W.festivos.push(v); cambio(); pintar(); }
 
 /* ---------- Menú ---------- */
 function vMenu(S) {
   let h = '<div class="nota">💲 Los precios se cambian en Odoo: el menú los toma solo de ahí.</div>';
-  h += '<div class="card"><h3>Tamaños</h3><p class="d">Apague un tamaño para que no se pueda pedir en ' + SEDE_N[SEDE] + ".</p>" +
-    D.tam.map(x => '<div class="row"><div class="tx"><b>' + x.nom + "</b></div>" + sw(!S.tamOff.includes(x.t), "lista('tamOff','" + x.t + "',!this.checked)") + "</div>").join("") + "</div>";
-  h += '<div class="card"><h3>Combos</h3><p class="d">Solo en ' + SEDE_N[SEDE] + ".</p>" +
-    D.combos.map(x => '<div class="row"><div class="tx"><b>' + esc(x.nom) + "</b></div>" + sw(!S.combosOff.includes(x.id), "lista('combosOff','" + x.id + "',!this.checked)") + "</div>").join("") + "</div>";
+  h += '<div class="card"><h3>Tamaños</h3><p class="d">Apague un tamaño para que no se pueda pedir en ' + NOM() + ".</p>" +
+    D.tam.map(x => '<div class="row"><div class="tx"><b>' + x.nom + "</b>" + (offEn("tamOff", x.t).length && offEn("tamOff", x.t).length < 4 ? "<small>Apagado en: " + offEn("tamOff", x.t).join(", ") + "</small>" : "") + "</div>" + sw(!S.tamOff.includes(x.t), "lista('tamOff','" + x.t + "',!this.checked)") + "</div>").join("") + "</div>";
+  h += '<div class="card"><h3>Combos</h3><p class="d">' + (TODAS() ? "Se aplica a las 4 sedes." : "Solo en " + SEDE_N[SEDE] + ".") + "</p>" +
+    D.combos.map(x => '<div class="row"><div class="tx"><b>' + esc(x.nom) + "</b>" + (offEn("combosOff", x.id).length && offEn("combosOff", x.id).length < 4 ? "<small>Apagado en: " + offEn("combosOff", x.id).join(", ") + "</small>" : "") + "</div>" + sw(!S.combosOff.includes(x.id), "lista('combosOff','" + x.id + "',!this.checked)") + "</div>").join("") + "</div>";
   const ts = D.tam.filter(x => W.sug.some(g => g.t === x.t)).map(x => x.t); if (!ts.includes(SUG_T)) SUG_T = ts[0] || "mini";
   h += '<div class="card"><h3>Sugerencias de la carta</h3><p class="d">Valen para las 4 sedes. El cliente la toca y le sale la pizza armada.</p>' +
     '<div class="sub">' + D.tam.filter(x => ts.includes(x.t)).map(x => '<button class="' + (x.t === SUG_T ? "on" : "") + '" onclick="SUG_T=\'' + x.t + '\';pintar()">' + x.nom + " (" + W.sug.filter(g => g.t === x.t).length + ")</button>").join("") + "</div>" +
@@ -229,7 +277,7 @@ function vMenu(S) {
     '<button class="btn w" style="width:100%;margin-top:6px" onclick="editarSug(-1)">+ Nueva sugerencia</button></div>';
   return h;
 }
-function lista(k, id, off) { const a = W.sedes[SEDE][k], i = a.indexOf(id); if (off && i < 0) a.push(id); if (!off && i >= 0) a.splice(i, 1); cambio(); }
+function lista(k, id, off) { sel().forEach(s => { const a = W.sedes[s][k], i = a.indexOf(id); if (off && i < 0) a.push(id); if (!off && i >= 0) a.splice(i, 1); }); cambio(); if (TODAS()) pintar(); }
 function moverSug(i, d) { const a = W.sug; let j = i + d; while (j >= 0 && j < a.length && a[j].t !== a[i].t) j += d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; cambio(); pintar(); }
 let ES = null;
 function editarSug(i) {
@@ -256,6 +304,7 @@ function borrarSug() { if (!confirm("¿Borrar «" + ES.nom + "»?")) return; W.s
 /* ---------- Domicilios ---------- */
 let BQ = "";
 function vDomi() {
+  if (TODAS()) return '<div class="card"><h3>Barrios y valor del domicilio</h3><div class="nota">Los barrios y los valores son distintos en cada sede. Escoja la sede:</div><div class="chips">' + Object.keys(SEDE_N).map(s => '<button onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + " (" + (B[s] || []).length + ")</button>").join("") + "</div></div>";
   const l = B[SEDE] || [];
   let h = '<div class="card"><h3>Barrios y valor del domicilio · ' + SEDE_N[SEDE] + "</h3>" +
     (ST.barriosPanel[SEDE] ? '<p class="d">Esta lista manda en el menú web y en Pizzerito.</p>' : '<div class="nota">Hoy esta lista viene de OlaClick. Cuando la guarde aquí por primera vez, queda en el panel y desde ahí manda en el menú web y en Pizzerito (así ya no depende de OlaClick).</div>') +
@@ -274,9 +323,9 @@ function nuevoBarrio() { const n = prompt("Nombre del barrio"); if (!n || !n.tri
 
 /* ---------- Impulso ---------- */
 function vImpulso(S) {
-  return '<div class="card"><h3>Impulso de ventas · ' + SEDE_N[SEDE] + "</h3>" +
-    '<div class="row"><div class="tx"><b>🥤 Sugerir bebida en el carrito</b><small>Si el pedido no lleva bebida, le ofrece una Coca-Cola (400 ml o 1,5 L según el tamaño).</small></div>' + sw(S.impulso.bebida, "W.sedes[SEDE].impulso.bebida=this.checked;cambio()") + "</div>" +
-    '<div class="row"><div class="tx"><b>🔁 Repetir el último pedido</b><small>Muestra arriba del menú el último pedido del cliente con el botón para pedirlo igual.</small></div>' + sw(S.impulso.repetir, "W.sedes[SEDE].impulso.repetir=this.checked;cambio()") + "</div></div>";
+  return '<div class="card"><h3>Impulso de ventas · ' + NOM() + "</h3>" + (TODAS() ? '<p class="d">Prendido = prendido en las 4. Si lo cambia aquí, queda igual en todas.</p>' : "") +
+    '<div class="row"><div class="tx"><b>🥤 Sugerir bebida en el carrito</b><small>Si el pedido no lleva bebida, le ofrece una Coca-Cola (400 ml o 1,5 L según el tamaño).</small></div>' + sw(S.impulso.bebida, "var v=this.checked;cadaS(function(X){X.impulso.bebida=v})") + "</div>" +
+    '<div class="row"><div class="tx"><b>🔁 Repetir el último pedido</b><small>Muestra arriba del menú el último pedido del cliente con el botón para pedirlo igual.</small></div>' + sw(S.impulso.repetir, "var v=this.checked;cadaS(function(X){X.impulso.repetir=v})") + "</div></div>";
 }
 
 /* ---------- La Pizza Ruleta (14 dic 2026) ---------- */
