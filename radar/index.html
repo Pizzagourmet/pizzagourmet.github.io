@@ -832,6 +832,8 @@ function vistaAdminAncha(){
 try{S.ver=localStorage.getItem('pg_radar_ver')||''}catch(e){S.ver=''}
 if(S.ver)S.sede=S.ver;
 function sedeVer(){if(A.modo!=='admin'||!S.ver||!Array.isArray(S.data))return null;for(var i=0;i<S.data.length;i++)if(S.data[i].sede===S.ver)return S.data[i];return null}
+/* 14 dic 2026 (Aníbal, caso Diego Giraldo Ortíz): tras un recruce a mano se quita el aviso viejo «⚠️ pagó ±$X» del nombre */
+function limpiaRecruce(d){try{var L=Array.isArray(d)?d.reduce(function(a,s){return a.concat(s.pagos||[])},[]):(d&&d.pagos)||[];L.forEach(function(p){if(/Recruzado a mano|Cruce soltado a mano/.test(p.nota||''))p.nombre=String(p.nombre||'').replace(/\s*\u26a0\ufe0f?\s*pag[oó]\s*[-\u2212+]?\s*\$[\d.,]+/,'')})}catch(e){}}
 function comoSede(fn){var s=sedeVer();if(!s)return fn();var d=S.data,as=A.sede,an=A.nombre;S.data=s;A.sede=CLAVES[s.sede]||'';A.nombre=s.nombre;try{return fn()}finally{S.data=d;A.sede=as;A.nombre=an}}
 function verSede(k){S.ver=k;S.sede=k;S.q='';S.filtro='todos';try{localStorage.setItem('pg_radar_ver',k)}catch(e){}window.scrollTo(0,0);render()}
 function selectorSedes(){
@@ -916,7 +918,7 @@ function cargar(){
   var ok=function(d){S.cargando=0;
     var pr=Array.isArray(d)?Promise.all(d.map(function(s){return conWompi(CLAVES[s.sede],S.fecha,s.pagos).then(function(p){s.pagos=p})}))
                            :conWompi(A.sede,S.fecha,d.pagos).then(function(p){d.pagos=p});
-    pr.then(function(){S.data=d;S.err='';SAL.okT=Date.now();sonarNuevos(d);if(!Array.isArray(d))sonarTardes(d.pagos||[]);var ae=document.activeElement;if(!(ae&&ae.classList&&ae.classList.contains('notaIn')))render();cargarRegistro()});
+    pr.then(function(){limpiaRecruce(d);S.data=d;S.err='';SAL.okT=Date.now();sonarNuevos(d);if(!Array.isArray(d))sonarTardes(d.pagos||[]);var ae=document.activeElement;if(!(ae&&ae.classList&&ae.classList.contains('notaIn')))render();cargarRegistro()});
   };
   var fail=function(e){S.cargando=0;
     if(A.modo==='admin'&&/PIN/.test(e.message)){S.data=null;S.err=e.message;try{localStorage.removeItem('pg_radar_pin')}catch(x){}render();return}
