@@ -129,7 +129,12 @@ $("bCam").onclick = async () => {
   ciclo();
 };
 pasos();
-if (EMBED) { document.body.classList.add("embed"); setTimeout(() => $("bCam").onclick(), 400); }
+if (EMBED) { document.body.classList.add("embed"); setTimeout(() => $("bCam").onclick(), 400);
+  /* 15 dic 2026 (Aníbal): en la pantalla Entregas la cámara queda SIEMPRE prendida: si se apaga (tablet dormida, otra pestaña, se cayó) se vuelve a prender sola */
+  const vivaCam = () => { const ok = cam && cam.getTracks().some(t => t.readyState === "live"); if (!ok && document.visibilityState === "visible") { if (cam) pararCam(); $("bCam").onclick(); } };
+  document.addEventListener("visibilitychange", () => setTimeout(vivaCam, 600));
+  setInterval(vivaCam, 10000);
+  $("bCam").style.display = "none"; }
 setInterval(() => { if (document.activeElement !== $("cod") && !cam) $("cod").focus(); }, 3000);
 </script>
 </body>
