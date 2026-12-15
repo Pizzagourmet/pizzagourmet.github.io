@@ -643,6 +643,8 @@ const DOBLE = ["Pollo 🐥","Pollo BBQ 🐥","Chicharrón 🐷"];   // se pueden
 const GRATIS = ["Tomate 🍅","Cebolla 🧅","Madurito 🍌","Jalapeño 🌶","Pimentón","Aceitunas","Pico de gallo 🥗","Papa fosforito 🥔"];
 const BORDES = [["Sin borde",0],["Con borde",0],["Borde extra queso",1],["Borde queso y arequipe",1],["Borde queso y bocadillo",1]];
 const ESPECIAS = [["Sal de ajo",0],["Pimienta",0],["Orégano",0],["Lecherita 25 g",1500]];
+/* 14 dic 2026 (Aníbal): especias y mitad como salen en OlaClick: «***** SAL DE AJO *****», «***** MITAD *****» */
+const espOla = x => "***** " + String(x).replace(/\s*\d+\s*g$/i, "").toUpperCase() + " *****";
 const SABORES = { hit: ["Mango","Naranja piña","Mora","Frutas tropicales"], pos5: ["Uva","Manzana","Pepsi","Colombiana"], pos: ["Uva","Colombiana","Manzana"] };
 
 function pizzas(t, nombre, img, lista) {
@@ -1082,12 +1084,12 @@ function ticketHtml() {
   if (S.porc) lin.push([S.porc, ""]);   /* 14 dic 2026 (Aníbal): de segundo, las porciones */
   /* 12 dic 2026 (Aníbal): en mitad y mitad el ticket separa cada mitad: queso + ingredientes, «— MITAD —», queso + ingredientes */
   for (const k of (S.mitad ? [0, 1] : [0])) {
-    if (k) lin.push(["— MITAD —", "", "mt"]);
+    if (k) lin.push(["***** MITAD *****", "", "mt"]);
     lin.push(["Queso", "✓"]);
     for (const [x, q] of Object.entries(S.m[k].ing)) lin.push([limpio(nomIng(x)) + (q > 1 ? " x" + q : ""), "✓"]);
     for (const x of S.m[k].gratis) lin.push([limpio(x), "0"]);
   }
-  for (const e of S.esp) lin.push([limpio(e), "✓"]);
+  for (const e of S.esp) lin.push([espOla(e), "✓", "mt"]);
   const ult = lin.length ? lin[lin.length - 1][0] : "", nv = ult !== TK_ULT; TK_ULT = ult;
   return '<div class="tk"><b>PIZZA GOURMET</b><div class="tm">' + TAMN[P.t] + " " + (P.n >= 99 ? "Full" : P.n + " ing") + '</div><div class="li' + (lin.length > 7 ? " apr" : "") + '">' + lin.map((l, i, a) => '<div' + (l[2] ? ' class="' + l[2] + '"' : nv && i === a.length - 1 ? ' class="nv"' : "") + "><span>" + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + '</div>' + (CAJA && MESA ? cjTkExtra() : '<div class="tt"><small>TOTAL</small><span>' + plata(precioUnit(P, S)) + "</span></div>") + "</div>";
 }
@@ -1291,8 +1293,8 @@ function pintarCarrito() {
       if (S2.sug) L.push(["⭐ " + S2.sug, "", "mt"]);
       if (S2.borde) L.push([S2.borde, S2.borde === "Sin borde" ? "" : "✓"]);
       if (S2.porc) L.push([S2.porc, ""]);   /* 14 dic 2026 (Aníbal): primero el borde y de segundo las porciones */
-      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad) L.push(["— MITAD " + (mk + 1) + " —", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([nomIng(x) + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
-      (S2.esp || []).forEach(x => L.push([x, "✓"]));
+      (S2.mitad ? [0, 1] : [0]).forEach(mk => { const m = S2.m[mk]; if (S2.mitad && mk) L.push(["***** MITAD *****", "", "mt"]); L.push(["Queso", "✓"]); Object.entries(m.ing).forEach(([x, q]) => L.push([nomIng(x) + (q > 1 ? " x" + q : ""), "✓"])); (m.gratis || []).forEach(x => L.push([x, "🎁"])); });
+      (S2.esp || []).forEach(x => L.push([espOla(x), "✓", "mt"]));
       if (!CAJA) { const em = ({ micro: 1000, mini: 1000, junior: 1500, estandar: 1500, mediana: 2000, grande: 2000, familiar: 3000 }[p.t] || 0) * i.q; if (em) L.push(["Empaque", plata(em)]); }   /* 14 dic 2026 (Aníbal): el empaque se ve en la comanda */
       const ab3 = DET_AB.has(k), mas = L.length > 3, RES = (S2.mitad ? [0, 1] : [0]).map(mk => { const m = S2.m[mk], t = Object.keys(m.ing).map(nomIng).concat((m.gratis || []).map(x => "🎁" + x)).join(", "); return [(S2.mitad ? "½ " : "") + (t || "Solo queso"), "", "rs"]; }); if (S2.borde && !/^(Sin|Con) borde$/i.test(S2.borde)) RES.unshift(["⭕ " + S2.borde, "+", "rs"]);   /* borde especial a la vista (cambia el precio) */
       T = '<div class="ctk' + (mas && !ab3 ? " cer" : "") + '" onclick="tDet(' + k + ')"><div class="ctkh">PIZZA GOURMET</div>' + (mas && !ab3 ? RES : L).map(l => '<div class="' + (l[2] || "") + '"><span>' + esc(l[0]) + "</span><span>" + l[1] + "</span></div>").join("") + (mas ? '<div class="ctkv">' + (ab3 ? "Cerrar ▴" : "Ver comanda completa ▾") + "</div>" : "") + "</div>"; }
@@ -1668,7 +1670,8 @@ function cjTicketHtml() {
   if (!carrito.length) return h + '<div class="vac">Todavía no hay productos</div></div>';
   for (const i of carrito) { const p = prodPorId(i.id); if (!p) continue;
     if (p.t) { h += L("-" + String(TAMN[p.t] || p.t).toUpperCase() + " " + (p.n >= 99 ? "FULL" : p.n) + " INGREDIENTES", i.q, i.u, "", extraDe(i.s));
-      let k0 = 0; for (const g of ingsDe(i.s)) { if (g[0] !== k0) { k0 = g[0]; h += L("-----------MITAD-----------", i.q, 0, "mt"); } const nm = CJ_ING[cjKey(g[1])]; h += L((nm || "⚠️ " + g[1] + " (agregar a mano)") + (g[2] > 1 ? " x" + g[2] : ""), i.q, 0, nm ? "sub" : "sub w"); }
+      let k0 = 0; for (const g of ingsDe(i.s)) { if (g[0] !== k0) { k0 = g[0]; h += L("***** MITAD *****", i.q, 0, "mt"); } const nm = CJ_ING[cjKey(g[1])]; h += L((nm || "⚠️ " + g[1] + " (agregar a mano)") + (g[2] > 1 ? " x" + g[2] : ""), i.q, 0, nm ? "sub" : "sub w"); }
+      for (const e of (i.s.esp || [])) if (!/lecherita/i.test(e)) h += L(espOla(e), i.q, 0, "mt");
       if (p.combo) h += L("MINI COCA COLA (combo)", i.q, 2000, ""); }
     else h += L(CJ_BEB[p.id] || String(p.nom).toUpperCase() + (i.s && i.s.sabor ? " " + i.s.sabor.toUpperCase() : ""), i.q, i.u, ""); }
   if (MESA && MESA.tipo === "domicilio" && domi() > 0) h += L("-DOMICILIO ($ " + Math.round(domi()).toLocaleString("es-CO") + ")", 1, domi(), "");
