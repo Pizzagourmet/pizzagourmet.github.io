@@ -73,7 +73,7 @@
       });
       const r = fin.res, gano = r.id !== "nada";
       $("rtSub").textContent = gano ? "¡Felicitaciones! 🎉" : "¡Gracias por tu compra! 🍕";
-      $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Para tu próxima compra · si no te llega, pídelo en la caja</div>' : '<div class="res">¡Pa la próxima! 🍀</div>';
+      $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Cupón válido para tu próxima compra · 10 días · no aplica en este pedido</div>' : '<div class="res">¡Pa la próxima! 🍀</div>';
       if (gano) { ov.classList.add("gana"); document.getElementById("rtPz").classList.add("salta"); confeti(7000); }
       if (gano) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => son(f, .3, .12), i * 130));
       await espera(12000);
