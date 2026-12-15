@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Entregar pedido · Pizza Gourmet</title>
+<meta name="theme-color" content="#111111">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f4f5;color:#111}
+header{background:#111;color:#fff;padding:12px 16px;border-bottom:4px solid #f5c518;display:flex;align-items:center;gap:10px}
+header b{font-size:18px}header span{margin-left:auto;font-size:14px;color:#f5c518;font-weight:700}
+main{max-width:620px;margin:0 auto;padding:14px}
+.pasos{display:flex;gap:8px;margin-bottom:12px}.paso{flex:1;text-align:center;padding:8px;border-radius:10px;background:#e5e7eb;font-weight:800;font-size:14px;color:#555}
+.paso.on{background:#f5c518;color:#111}.paso.ok{background:#16a34a;color:#fff}
+.caja{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px}
+.lbl{font-size:13px;color:#555;font-weight:700;margin-bottom:6px}
+input{width:100%;font-size:20px;padding:12px;border:3px solid #111;border-radius:10px;outline:none}
+input:focus{border-color:#f5c518}
+.btns{display:flex;gap:8px;margin-top:10px}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:12px 14px;cursor:pointer}
+.neg{background:#111;color:#fff;flex:1}.gris{background:#e5e7eb;color:#111}.verde{background:#16a34a;color:#fff;flex:1;font-size:18px}
+.cli{font-size:24px;font-weight:900}.sub{color:#555;font-size:15px;margin-top:2px}
+.ped{border:3px solid #e5e7eb;border-radius:12px;padding:10px;margin-top:10px;cursor:pointer}
+.ped.sel{border-color:#f5c518;background:#fffbe6}.ped.ent{opacity:.5}.ped.ver{border-color:#16a34a;background:#ecfdf5}
+.ped .t{display:flex;justify-content:space-between;font-weight:900}
+.ped ul{margin:6px 0 0;padding-left:0;list-style:none}.ped li{padding:3px 0;font-size:16px}
+.ped li:before{content:"☐ ";font-weight:900}.ped.ver li:before{content:"✅ "}
+.res{border-radius:16px;padding:22px;text-align:center;font-size:26px;font-weight:900;margin-bottom:12px;color:#fff}
+.res.ok{background:#16a34a}.res.mal{background:#dc2626}.res.aviso{background:#f59e0b;color:#111}
+.res small{display:block;font-size:16px;font-weight:700;margin-top:6px}
+video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:cover}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<header><b>📦 Entregar pedido</b><span id="sede"></span></header>
+<main>
+  <div class="pasos"><div class="paso on" id="p1">1 · Cliente</div><div class="paso" id="p2">2 · Pizza</div><div class="paso" id="p3">3 · Entregado</div></div>
+  <div id="res"></div>
+  <div class="caja">
+    <div class="lbl" id="instr">Escanea la TARJETA DE MICRO PIZZAS del cliente (o el QR de su factura)</div>
+    <input id="cod" autocomplete="off" autofocus placeholder="Escanea o escribe el código">
+    <div class="btns"><button class="neg" id="bCam">📷 Usar la cámara</button><button class="gris" id="bReset">↺ Empezar de nuevo</button></div>
+    <video id="vid" class="oculto" playsinline muted></video>
+  </div>
+  <div id="ficha"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+/* 15 dic 2026 (Aníbal): ENTREGA VERIFICADA.
+   1) Se escanea la tarjeta de micro pizzas del cliente (o el QR de su factura) → sale su nombre y su pedido de hoy (checklist).
+   2) Se escanea el QR de la comanda que va con la pizza → ✅ si es de ese cliente / ❌ si no.
+   3) Con ✅ el pedido queda ENTREGADO (sale de la pantalla Entregas y del televisor). */
+const API = "https://domicilios.pizzagourmet.com.co/pos/entrega", K = "fdb4d737dae34dc5bf4cfc87";
+const SEDES = { uraba: "Nuestro Urabá", ortiz: "Ortíz", monteria: "Nuestro Montería", turbo: "Turbo" };
+const SEDE = new URLSearchParams(location.search).get("sede") || "uraba";
+document.getElementById("sede").textContent = SEDES[SEDE] || SEDE;
+let est = { paso: 1, data: null, sel: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function bip(ok) { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = ok ? 880 : 180; g.gain.value = .25; o.start(); o.stop(a.currentTime + (ok ? .15 : .6)); if (navigator.vibrate) navigator.vibrate(ok ? 80 : [200, 100, 200]); } catch (e) {} }
+function pasos() { ["p1", "p2", "p3"].forEach((p, i) => { $(p).className = "paso" + (est.paso > i + 1 ? " ok" : est.paso === i + 1 ? " on" : ""); });
+  $("instr").textContent = est.paso === 1 ? "Escanea la TARJETA DE MICRO PIZZAS del cliente (o el QR de su factura)" : est.paso === 2 ? "Ahora escanea el QR de la COMANDA que va con la pizza" : "Listo ✅"; }
+function aviso(tipo, txt, sub) { $("res").innerHTML = '<div class="res ' + tipo + '">' + esc(txt) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>"; }
+function refDe(q) { const m = String(q).match(/(\d{5}-\d{3}-\d{4,})/); return m ? m[1] : ""; }
+function pintar() {
+  const d = est.data; if (!d) { $("ficha").innerHTML = ""; return; }
+  let h = '<div class="caja"><div class="cli">' + esc(d.cliente) + "</div>" + (d.cel4 ? '<div class="sub">📱 Celular termina en <b>' + esc(d.cel4) + "</b> — pregúntale para confirmar</div>" : "");
+  for (const p of d.pedidos) h += '<div class="ped' + (p.id === est.sel ? " sel" : "") + (p.entregado ? " ent" : "") + (p.ver ? " ver" : "") + '" onclick="elegir(' + p.id + ')"><div class="t"><span>Pedido ' + esc(p.num) + (p.mesa ? " · mesa " + esc(p.mesa) : "") + "</span><span>" + esc(p.hora) + (p.entregado ? " · ya entregado" : "") + "</span></div><ul>" + p.productos.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>";
+  if (est.sel) { const p = d.pedidos.find(x => x.id === est.sel); if (p && p.ver && !p.entregado) h += '<div class="btns"><button class="verde" onclick="entregar(' + p.id + ')">✅ Entregar pedido ' + esc(p.num) + "</button></div>"; }
+  $("ficha").innerHTML = h + "</div>";
+}
+window.elegir = id => { est.sel = id; pintar(); };
+async function buscarCliente(q) {
+  aviso("aviso", "Buscando…");
+  try { const r = await (await fetch(API + "?k=" + K + "&sede=" + SEDE + "&q=" + encodeURIComponent(q))).json();
+    if (!r.ok) { bip(false); aviso("mal", "❌ " + (r.error || "No se encontró"), r.cliente || ""); return; }
+    const pend = r.pedidos.filter(p => !p.entregado);
+    est.data = r; est.sel = (r.pedidos.find(p => p.marcado) || pend[0] || r.pedidos[0]).id; est.paso = 2;
+    bip(true); aviso("aviso", "👤 " + r.cliente, pend.length ? (pend.length > 1 ? "Tiene " + pend.length + " pedidos hoy: escoge cuál vas a entregar" : "Ahora escanea la comanda de la pizza") : "Este cliente ya no tiene pedidos pendientes");
+    pasos(); pintar();
+  } catch (e) { bip(false); aviso("mal", "❌ Sin conexión", "Intenta otra vez"); }
+}
+function revisarPizza(q) {
+  const ref = refDe(q); if (!ref) { bip(false); aviso("mal", "❌ Ese código no es una comanda", "Escanea el QR de la comanda que va con la pizza"); return; }
+  const p = est.data.pedidos.find(x => x.ref === ref);
+  if (!p) { bip(false); aviso("mal", "❌ ESTA PIZZA NO ES DE " + String(est.data.cliente).toUpperCase(), "No la entregues: es de otro pedido"); return; }
+  p.ver = true; est.sel = p.id; bip(true);
+  if (p.entregado) { aviso("aviso", "Este pedido ya estaba entregado", "Pedido " + p.num); pintar(); return; }
+  aviso("ok", "✅ SÍ, ES SU PEDIDO", "Pedido " + p.num + " · " + est.data.cliente); pintar();
+  entregar(p.id);
+}
+window.entregar = async id => {
+  try { const r = await (await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: K, sede: SEDE, orden: id }) })).json();
+    if (!r.ok) { aviso("mal", "❌ No se pudo marcar entregado", r.error || ""); return; }
+    const p = est.data.pedidos.find(x => x.id === id); if (p) p.entregado = true; est.paso = 3; pasos(); pintar();
+    aviso("ok", "✅ ENTREGADO", (p ? "Pedido " + p.num + " · " : "") + est.data.cliente);
+    const quedan = est.data.pedidos.filter(x => !x.entregado).length;
+    setTimeout(() => { if (quedan) { est.paso = 2; pasos(); } else reset(true); }, 3500);
+  } catch (e) { aviso("mal", "❌ Sin conexión", "Intenta otra vez"); }
+};
+function leer(q) { q = String(q || "").trim(); if (!q) return; $("cod").value = "";
+  if (est.paso === 1 || est.paso === 3) { reset(true); buscarCliente(q); } else revisarPizza(q); }
+function reset(silencio) { est = { paso: 1, data: null, sel: null }; pasos(); pintar(); if (!silencio) $("res").innerHTML = ""; $("cod").focus(); }
+$("cod").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); leer($("cod").value); } });
+$("bReset").onclick = () => { $("res").innerHTML = ""; reset(); };
+/* cámara: BarcodeDetector si el navegador lo tiene; si no, jsQR */
+let cam = null, ultimo = "", ultT = 0;
+$("bCam").onclick = async () => {
+  if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; $("vid").classList.add("oculto"); $("bCam").textContent = "📷 Usar la cámara"; return; }
+  try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch (e) { aviso("mal", "❌ No se pudo abrir la cámara", "Revisa el permiso de cámara del navegador"); return; }
+  const v = $("vid"); v.srcObject = cam; v.classList.remove("oculto"); await v.play(); $("bCam").textContent = "✖ Cerrar cámara";
+  const det = ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["qr_code", "code_128", "ean_13"] }) : null;
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+  const ciclo = async () => { if (!cam) return;
+    try { let txt = "";
+      if (det) { const r = await det.detect(v); if (r[0]) txt = r[0].rawValue; }
+      else if (window.jsQR && v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const im = cx.getImageData(0, 0, cv.width, cv.height), q = jsQR(im.data, im.width, im.height); if (q) txt = q.data; }
+      if (txt && (txt !== ultimo || Date.now() - ultT > 4000)) { ultimo = txt; ultT = Date.now(); leer(txt); }
+    } catch (e) {}
+    setTimeout(ciclo, 250); };
+  ciclo();
+};
+pasos();
+setInterval(() => { if (document.activeElement !== $("cod") && !cam) $("cod").focus(); }, 3000);
+</script>
+</body>
+</html>
