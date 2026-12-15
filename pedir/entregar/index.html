@@ -30,6 +30,8 @@ button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:12px 14p
 .res small{display:block;font-size:16px;font-weight:700;margin-top:6px}
 video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:cover}
 .oculto{display:none}
+body.embed header{padding:8px 12px}body.embed main{padding:10px}body.embed .res{font-size:22px;padding:16px}
+video.frente{transform:scaleX(-1)}
 </style>
 </head>
 <body>
@@ -40,7 +42,7 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
   <div class="caja">
     <div class="lbl" id="instr">Escanea la TARJETA DE MICRO PIZZAS del cliente (o el QR de su factura)</div>
     <input id="cod" autocomplete="off" autofocus placeholder="Escanea o escribe el código">
-    <div class="btns"><button class="neg" id="bCam">📷 Usar la cámara</button><button class="gris" id="bReset">↺ Empezar de nuevo</button></div>
+    <div class="btns"><button class="neg" id="bCam">📷 Usar la cámara</button><button class="gris" id="bGiro" title="Cambiar cámara">🔄</button><button class="gris" id="bReset">↺ Empezar de nuevo</button></div>
     <video id="vid" class="oculto" playsinline muted></video>
   </div>
   <div id="ficha"></div>
@@ -53,7 +55,9 @@ video{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:
    3) Con ✅ el pedido queda ENTREGADO (sale de la pantalla Entregas y del televisor). */
 const API = "https://domicilios.pizzagourmet.com.co/pos/entrega", K = "fdb4d737dae34dc5bf4cfc87";
 const SEDES = { uraba: "Nuestro Urabá", ortiz: "Ortíz", monteria: "Nuestro Montería", turbo: "Turbo" };
-const SEDE = new URLSearchParams(location.search).get("sede") || "uraba";
+const QS = new URLSearchParams(location.search), SEDE = QS.get("sede") || "uraba", EMBED = QS.get("embed") === "1";
+/* 15 dic 2026 (Aníbal): dentro de la pantalla Entregas la cámara queda abierta siempre (la de adelante por defecto; 🔄 la cambia y se recuerda) */
+let LADO = (() => { try { return localStorage.getItem("pg_ent_cam") || (EMBED ? "user" : "environment"); } catch (e) { return EMBED ? "user" : "environment"; } })();
 document.getElementById("sede").textContent = SEDES[SEDE] || SEDE;
 let est = { paso: 1, data: null, sel: null };
 const $ = id => document.getElementById(id);
@@ -107,10 +111,12 @@ $("cod").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDe
 $("bReset").onclick = () => { $("res").innerHTML = ""; reset(); };
 /* cámara: BarcodeDetector si el navegador lo tiene; si no, jsQR */
 let cam = null, ultimo = "", ultT = 0;
+function pararCam() { if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; } $("vid").classList.add("oculto"); $("bCam").textContent = "📷 Usar la cámara"; }
+$("bGiro").onclick = async () => { LADO = LADO === "user" ? "environment" : "user"; try { localStorage.setItem("pg_ent_cam", LADO); } catch (e) {} if (cam) { pararCam(); $("bCam").onclick(); } };
 $("bCam").onclick = async () => {
-  if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; $("vid").classList.add("oculto"); $("bCam").textContent = "📷 Usar la cámara"; return; }
-  try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch (e) { aviso("mal", "❌ No se pudo abrir la cámara", "Revisa el permiso de cámara del navegador"); return; }
-  const v = $("vid"); v.srcObject = cam; v.classList.remove("oculto"); await v.play(); $("bCam").textContent = "✖ Cerrar cámara";
+  if (cam) { pararCam(); return; }
+  try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: LADO } }); } catch (e) { aviso("mal", "❌ No se pudo abrir la cámara", "Revisa el permiso de cámara del navegador"); return; }
+  const v = $("vid"); v.srcObject = cam; v.classList.remove("oculto"); v.classList.toggle("frente", LADO === "user"); await v.play(); $("bCam").textContent = "✖ Cerrar cámara";
   const det = ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["qr_code", "code_128", "ean_13"] }) : null;
   const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
   const ciclo = async () => { if (!cam) return;
@@ -123,6 +129,7 @@ $("bCam").onclick = async () => {
   ciclo();
 };
 pasos();
+if (EMBED) { document.body.classList.add("embed"); setTimeout(() => $("bCam").onclick(), 400); }
 setInterval(() => { if (document.activeElement !== $("cod") && !cam) $("cod").focus(); }, 3000);
 </script>
 </body>
