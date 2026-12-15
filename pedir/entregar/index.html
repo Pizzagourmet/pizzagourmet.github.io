@@ -94,6 +94,7 @@ window.entregar = async id => {
   try { const r = await (await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: K, sede: SEDE, orden: id }) })).json();
     if (!r.ok) { aviso("mal", "❌ No se pudo marcar entregado", r.error || ""); return; }
     const p = est.data.pedidos.find(x => x.id === id); if (p) p.entregado = true; est.paso = 3; pasos(); pintar();
+    try { if (window.parent !== window) window.parent.postMessage({ pgEntregado: id }, "*"); } catch (e) {}   /* dentro del panel Entregas: la ficha se quita de una */
     aviso("ok", "✅ ENTREGADO", (p ? "Pedido " + p.num + " · " : "") + est.data.cliente);
     const quedan = est.data.pedidos.filter(x => !x.entregado).length;
     setTimeout(() => { if (quedan) { est.paso = 2; pasos(); } else reset(true); }, 3500);
