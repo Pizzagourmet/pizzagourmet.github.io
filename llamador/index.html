@@ -366,7 +366,7 @@ var st=document.createElement('style');st.textContent="body.vert .tv{display:non
 var lg=document.querySelector('.top img'),pz=document.querySelector('.pz');
 var v=document.createElement('div');v.id='vl';v.innerHTML='<div class="hd">'+(lg?'<img src="'+lg.src+'">':'')+'<div class="t">ESTADO DE <span>PEDIDOS</span></div>'+(document.querySelector('.pz')?'<div class="hpz">'+document.querySelector('.pz').innerHTML+'</div>':'')+'</div><div class="zona" id="vlZ"></div><div class="bnd"><img src="flyer_monteria_banda3.jpg"></div>';document.body.appendChild(v);
 var pag=0,ult='';
-function dib(){var L=lis.slice(),Z=document.getElementById('vlZ');var np=Math.max(1,Math.ceil(L.length/3));if(pag>=np)pag=0;var G=L.slice(pag*3,pag*3+3);
+function dib(){var L=lis.slice(),Z=document.getElementById('vlZ');var np=Math.max(1,Math.ceil(L.length/3));if(pag>=np)pag=0;/* 14 dic 2026: páginas parejas (4 = 2+2, 7 = 3+2+2), nunca una sola tarjeta suelta */var bs=Math.floor(L.length/np),ex=L.length%np,i0=pag<ex?pag*(bs+1):ex*(bs+1)+(pag-ex)*bs;var G=L.slice(i0,i0+(pag<ex?bs+1:bs));
  var slots=Math.max(0,Math.floor((100-G.length*24.5)/13.2));var P=G.length?[]:prep.slice(0,slots),resto=G.length?0:prep.length-P.length;var PL=G.length?prep.map(function(x){return x[0]}):[];
  var k=G.map(function(x){return x[0]+'|'+x[2]}).join(',')+'/'+np+'/'+P.map(function(x){return x[0]+x[1]}).join(',')+'/'+resto+'/'+PL.join(',');
  if(k!==ult){ult=k;
