@@ -284,7 +284,8 @@ function pinta(nuevo){
  pintaCols();
  clearTimeout(timerH);timerH=setTimeout(()=>{clearInterval(window.rotH);const H=document.getElementById('hero');if(H.firstElementChild){H.firstElementChild.classList.add('recoge');setTimeout(()=>{H.innerHTML='';enHero=false;tanda=[];pintaCols();},650)}},RECOGER_MS);
 }
-function cargar(){fetch(API,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;
+/* 14 dic 2026 (Aníbal): sede cerrada = el TV pregunta solo cada minuto */let esperaC=0;
+function cargar(){if(Date.now()<esperaC)return;fetch(API,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;esperaC=j.cerrado?Date.now()+60000:0;
  prep=(j.prep||[]).map(x=>[x.n,x.nom||'',x.m||'']);
  lis=(j.listos||[]).slice().sort((a,b)=>b.t-a.t).map(x=>[x.n,x.nom||'',x.t,x.m||'']);
  const ids=new Set(lis.map(x=>x[0]+'|'+x[2]));
