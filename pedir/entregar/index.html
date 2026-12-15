@@ -64,14 +64,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function bip(ok) { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = ok ? 880 : 180; g.gain.value = .25; o.start(); o.stop(a.currentTime + (ok ? .15 : .6)); if (navigator.vibrate) navigator.vibrate(ok ? 80 : [200, 100, 200]); } catch (e) {} }
 function pasos() { ["p1", "p2", "p3"].forEach((p, i) => { $(p).className = "paso" + (est.paso > i + 1 ? " ok" : est.paso === i + 1 ? " on" : ""); });
-  $("instr").textContent = est.paso === 1 ? "Escanea la TARJETA DE MICRO PIZZAS del cliente (o el QR de su factura)" : est.paso === 2 ? "Ahora escanea el QR de la COMANDA que va con la pizza" : "Listo ✅"; }
+  $("instr").textContent = est.paso === 1 ? "Escanea la TARJETA DE MICRO PIZZAS o el QR de la FACTURA del cliente: queda entregado de una" : est.paso === 2 ? "Toca el pedido que vas a entregar (o escanea su comanda)" : "Listo ✅"; }
 function aviso(tipo, txt, sub) { $("res").innerHTML = '<div class="res ' + tipo + '">' + esc(txt) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>"; }
 function refDe(q) { const m = String(q).match(/(\d{5}-\d{3}-\d{4,})/); return m ? m[1] : ""; }
 function pintar() {
   const d = est.data; if (!d) { $("ficha").innerHTML = ""; return; }
   let h = '<div class="caja"><div class="cli">' + esc(d.cliente) + "</div>" + (d.cel4 ? '<div class="sub">📱 Celular termina en <b>' + esc(d.cel4) + "</b> — pregúntale para confirmar</div>" : "");
   for (const p of d.pedidos) h += '<div class="ped' + (p.id === est.sel ? " sel" : "") + (p.entregado ? " ent" : "") + (p.ver ? " ver" : "") + '" onclick="elegir(' + p.id + ')"><div class="t"><span>Pedido ' + esc(p.num) + (p.mesa ? " · mesa " + esc(p.mesa) : "") + "</span><span>" + esc(p.hora) + (p.entregado ? " · ya entregado" : "") + "</span></div><ul>" + p.productos.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>";
-  if (est.sel) { const p = d.pedidos.find(x => x.id === est.sel); if (p && p.ver && !p.entregado) h += '<div class="btns"><button class="verde" onclick="entregar(' + p.id + ')">✅ Entregar pedido ' + esc(p.num) + "</button></div>"; }
+  if (est.sel) { const p = d.pedidos.find(x => x.id === est.sel); if (p && !p.entregado) h += '<div class="btns"><button class="verde" onclick="entregar(' + p.id + ')">✅ Entregar pedido ' + esc(p.num) + "</button></div>"; }
   $("ficha").innerHTML = h + "</div>";
 }
 window.elegir = id => { est.sel = id; pintar(); };
@@ -81,7 +81,11 @@ async function buscarCliente(q) {
     if (!r.ok) { bip(false); aviso("mal", "❌ " + (r.error || "No se encontró"), r.cliente || ""); return; }
     const pend = r.pedidos.filter(p => !p.entregado);
     est.data = r; est.sel = (r.pedidos.find(p => p.marcado) || pend[0] || r.pedidos[0]).id; est.paso = 2;
-    bip(true); aviso("aviso", "👤 " + r.cliente, pend.length ? (pend.length > 1 ? "Tiene " + pend.length + " pedidos hoy: escoge cuál vas a entregar" : "Ahora escanea la comanda de la pizza") : "Este cliente ya no tiene pedidos pendientes");
+    bip(true);
+    /* 15 dic 2026 (Aníbal): UN SOLO ESCANEO. Si el QR es de la factura/comanda (un pedido) o el cliente tiene un solo pedido pendiente → queda ENTREGADO de una */
+    const uno = r.pedidos.find(p => p.marcado && !p.entregado) || (pend.length === 1 ? pend[0] : null);
+    if (uno) { est.sel = uno.id; pasos(); pintar(); aviso("aviso", "👤 " + r.cliente, "Entregando pedido " + uno.num + "…"); entregar(uno.id); return; }
+    aviso("aviso", "👤 " + r.cliente, pend.length ? "Tiene " + pend.length + " pedidos hoy: toca el que vas a entregar y luego «Entregar»" : "Este cliente ya no tiene pedidos pendientes");
     pasos(); pintar();
   } catch (e) { bip(false); aviso("mal", "❌ Sin conexión", "Intenta otra vez"); }
 }
@@ -101,7 +105,7 @@ window.entregar = async id => {
     try { if (window.parent !== window) window.parent.postMessage({ pgEntregado: id }, "*"); } catch (e) {}   /* dentro del panel Entregas: la ficha se quita de una */
     aviso("ok", "✅ ENTREGADO", (p ? "Pedido " + p.num + " · " : "") + est.data.cliente);
     const quedan = est.data.pedidos.filter(x => !x.entregado).length;
-    setTimeout(() => { if (quedan) { est.paso = 2; pasos(); } else reset(true); }, 3500);
+    setTimeout(() => { reset(true); }, 4000);
   } catch (e) { aviso("mal", "❌ Sin conexión", "Intenta otra vez"); }
 };
 function leer(q) { q = String(q || "").trim(); if (!q) return; $("cod").value = "";
