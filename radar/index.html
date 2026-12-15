@@ -322,7 +322,7 @@ function avisoSalud(L,clave){
   var x=saludDe(L,clave), malos=Object.keys(x.r).filter(function(k){return x.r[k]==='rojo'});
   return malos.length?'<div class="aviso-salud">⚠️ '+malos.map(function(k){return x.t[k]}).join('<br>⚠️ ')+'</div>':'';
 }
-setInterval(function(){var e=document.getElementById('salT');if(!e||!SAL.okT)return;var s=Math.round((Date.now()-SAL.okT)/1000);e.textContent=s>60?'🔴 Sin conexión hace '+(s>120?Math.round(s/60)+' min':s+' s'):'· en vivo';e.className=s>60?'mal':''},1000);
+setInterval(function(){var e=document.getElementById('salT');if(!e||!SAL.okT||(window.radarDormido&&radarDormido()))return;var s=Math.round((Date.now()-SAL.okT)/1000);e.textContent=s>60?'🔴 Sin conexión hace '+(s>120?Math.round(s/60)+' min':s+' s'):'· en vivo';e.className=s>60?'mal':''},1000);
 function avisoTarde(L){
   var t=L.filter(esTarde); if(!t.length)return '';
   return '<div class="aviso-tarde">⏰ '+(t.length===1?'1 pago lleva':t.length+' pagos llevan')+' más de 10 minutos sin factura: '+t.slice(0,3).map(function(p){return cop(p.valor)+' '+esc(String(p.nombre).split(' ')[0])}).join(', ')+'. Facture ya para que el radar lo cruce.</div>';
@@ -932,7 +932,9 @@ cargar();
 var _rz;window.addEventListener('resize',function(){clearTimeout(_rz);_rz=setTimeout(function(){if(S.data)render()},250)});
 // 21 nov 2026 (Aníbal): cada 2 s; no se pisa si la consulta anterior no ha terminado
 // 13 dic 2026 (Aníbal): minimizado o tapado por Odoo también se actualiza (cada 15 s), para que al abrirlo ya esté al día
-S.bgT=0;setInterval(function(){var vis=document.visibilityState==='visible';if(!vis&&Date.now()-S.bgT<15000)return;if((A.modo==='cajero'||S.pin)&&!(S.cargando&&Date.now()-S.cargando<20000)){if(!vis)S.bgT=Date.now();cargar()}},2000);
+/* 14 dic 2026 (Aníbal): radar apagado de 12 de la noche a 11 de la mañana: no consulta solo; carga al abrir o con ⟳. Cuando sea de día vuelve solo */
+function radarDormido(){var h=new Date(Date.now()-5*3600e3).getUTCHours();return h>=0&&h<11&&S.fecha===A.hoy}
+S.bgT=0;setInterval(function(){if(radarDormido()){var e=document.getElementById('salT');if(e){e.textContent='· 🌙 en pausa hasta las 11 am (recargue para ver)';e.className=''}return}var vis=document.visibilityState==='visible';if(!vis&&Date.now()-S.bgT<15000)return;if((A.modo==='cajero'||S.pin)&&!(S.cargando&&Date.now()-S.cargando<20000)){if(!vis)S.bgT=Date.now();cargar()}},2000);
 </script>
 <div id="instalar" style="display:none;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;background:#111;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;gap:10px;border-bottom:4px solid #ffc61a">
   <img src="icono-192.png" alt="" style="width:40px;height:40px;border-radius:10px">
