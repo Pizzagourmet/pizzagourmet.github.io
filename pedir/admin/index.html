@@ -30,6 +30,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 120px}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px #0000000d}
 .card h3{margin:0 0 4px;font-size:16px}
 .card p.d{margin:0 0 12px;color:var(--g);font-size:13px}
+.row .d,.card div.d{color:var(--g);font-size:13px}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0f0f0}
 .row:first-of-type{border-top:0}
 .row .tx{flex:1;min-width:0}
@@ -159,8 +160,8 @@ function pintar() {
   const S = vistaS();
   $("#app").innerHTML = '<header><div class="hd"><img src="../icono-192.png" alt=""><b>Panel del menú web<small>Pizza Gourmet</small></b><button onclick="verMenu()">Ver menú ↗</button><button onclick="salir()">Salir</button></div>' +
     '<nav class="sedes"><button class="' + (TODAS() ? "on" : "") + '" onclick="irSede(\'todas\')">Todas<i>🏢</i></button>' + Object.keys(SEDE_N).map(s => '<button class="' + (s === SEDE ? "on" : "") + '" onclick="irSede(\'' + s + '\')">' + SEDE_N[s] + '<i>' + (pausada(W.sedes[s]) || (W.sedes[s].waPausa && W.sedes[s].waPausa.hasta > Date.now()) ? "⏸️" : V[s] ? "🟢" : "🧪") + "</i></button>").join("") + "</nav></header>" +
-    '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["impulso", "Impulso"], ["ruleta", "🎡 Ruleta"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
-    "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, impulso: vImpulso, ruleta: vRuleta })[TAB](S) + "</main>" +
+    '<div class="tabs"><div class="in">' + [["sede", "Sede"], ["menu", "Menú"], ["domi", "Domicilios"], ["rid", "🛵 Domiciliarios"], ["impulso", "Impulso"], ["ruleta", "🎡 Ruleta"]].map(([k, n]) => '<button class="' + (k === TAB ? "on" : "") + '" onclick="TAB=\'' + k + '\';pintar();scrollTo(0,0)">' + n + "</button>").join("") + "</div></div>" +
+    "<main>" + ({ sede: vSede, menu: vMenu, domi: vDomi, rid: vRid, impulso: vImpulso, ruleta: vRuleta })[TAB](S) + "</main>" +
     '<div id="save" class="save' + (SUCIO ? " on" : "") + '"><div class="in"><span>Tiene cambios sin guardar</span><button class="btn w s" onclick="descartar()">Descartar</button><button class="btn y" onclick="guardar()">Guardar</button></div></div>';
 }
 function irSede(s) { SEDE = s; localStorage.setItem("pga_sede", s); pintar(); }
@@ -320,6 +321,40 @@ function pintarBarrios() {
 }
 function bc() { BCH[SEDE] = 1; cambio(); }
 function nuevoBarrio() { const n = prompt("Nombre del barrio"); if (!n || !n.trim()) return; const v = prompt("Valor del domicilio a " + n.trim(), String((B[SEDE][0] || {}).v || 5000)); if (v === null) return; B[SEDE].push({ n: n.trim(), v: +v.replace(/\D/g, "") || 0 }); B[SEDE].sort((a, b) => a.n.localeCompare(b.n, "es")); BQ = ""; bc(); pintar(); }
+
+/* ---------- 16 dic 2026 (Aníbal): DOMICILIARIOS — lista propia (ya no depende de OlaClick) ---------- */
+let RID = null, RID_CARGA = false, RID_LINK = "";
+async function ridCargar() { RID_CARGA = true; try { RID = (await llamar("domis")).sedes || {}; } catch (e) { if (e.message !== "sesión") toast("No se pudo cargar: " + e.message); } RID_CARGA = false; if (TAB === "rid") pintar(); }
+function vRid() {
+  if (!RID) { if (!RID_CARGA) setTimeout(ridCargar, 0); return '<div class="card"><div class="d">Cargando domiciliarios…</div></div>'; }
+  const ss = TODAS() ? Object.keys(SEDE_N) : [SEDE];
+  let h = '<div class="card"><h3>➕ Inscribir domiciliario</h3><p class="d">Queda en la lista de «Despachar» de la caja y le llega por WhatsApp el link de su Midomi.</p>' +
+    '<label class="f">Nombre</label><input class="in" id="rN" placeholder="Ej. Andrés Pérez">' +
+    '<label class="f">Celular</label><input class="in" id="rT" inputmode="numeric" placeholder="3001234567">' +
+    '<label class="f">Sedes donde trabaja</label><div class="chips" id="rS">' + Object.keys(SEDE_N).map(s => '<button data-s="' + s + '" class="' + (ss.includes(s) ? "on" : "") + '" onclick="this.classList.toggle(\'on\')">' + SEDE_N[s] + "</button>").join("") + "</div>" +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="rE"> Es empresa de domicilios (no usa Midomi; se marca sola)</label>' +
+    '<button class="btn y" style="width:100%;margin-top:12px" onclick="ridAgregar()">Inscribir</button>' +
+    (RID_LINK ? '<div class="nota" style="margin-top:10px">✅ Inscrito. Link de su Midomi: <b style="word-break:break-all">' + esc(RID_LINK) + "</b><br>Para la clave, que escriba <b>clave</b> al WhatsApp de la sede.</div>" : "") + "</div>";
+  for (const s of ss) {
+    const L = (RID[s] || []).slice().sort((a, b) => (b.act !== false) - (a.act !== false) || a.n.localeCompare(b.n));
+    h += '<div class="card"><h3>🛵 ' + SEDE_N[s] + " · " + L.filter(x => x.act !== false).length + " activos</h3>" +
+      (L.length ? L.map(x => '<div class="row" style="' + (x.act === false ? "opacity:.5" : "") + '"><div style="flex:1"><b>' + esc(x.n) + "</b>" + (x.ext ? ' <span class="d">· empresa</span>' : "") + '<div class="d">' + esc(x.t || "sin celular") + " · " + (x.ext ? "sin Midomi" : x.midomi ? "✅ tiene Midomi" : "⏳ aún no entra a Midomi") + (x.ola ? " · venía de OlaClick" : "") + "</div></div>" +
+        '<button class="btn w s" onclick="ridAcc(\'' + s + "','" + esc(x.t) + "','ext')\">" + (x.ext ? "Es persona" : "Es empresa") + "</button>" +
+        '<button class="btn ' + (x.act === false ? "y" : "r") + ' s" onclick="ridAcc(\'' + s + "','" + esc(x.t) + "','" + (x.act === false ? "activar" : "desactivar") + "')\">" + (x.act === false ? "Activar" : "Quitar") + "</button></div>").join("") : '<div class="d">Todavía no hay domiciliarios en esta sede.</div>') + "</div>";
+  }
+  return h;
+}
+async function ridAgregar() {
+  const n = ($("#rN").value || "").trim(), t = ($("#rT").value || "").replace(/\D/g, ""), sedes = [...document.querySelectorAll("#rS button.on")].map(b => b.dataset.s), ext = $("#rE").checked;
+  if (!n) return alert("Escriba el nombre"); if (!/^3\d{9}$/.test(t)) return alert("Escriba el celular de 10 dígitos"); if (!sedes.length) return alert("Escoja al menos una sede");
+  try { const j = await llamar("domis", { method: "POST", body: JSON.stringify({ accion: "agregar", n, t, sedes, ext }) }); RID_LINK = j.link || ""; toast("✅ " + n + " inscrito"); await ridCargar(); }
+  catch (e) { if (e.message !== "sesión") alert("No se pudo: " + e.message); }
+}
+async function ridAcc(s, t, accion) {
+  if (accion === "desactivar" && !confirm("¿Quitarlo de la lista de «Despachar» en " + SEDE_N[s] + "?")) return;
+  try { await llamar("domis", { method: "POST", body: JSON.stringify({ accion, t, sedes: [s] }) }); toast("✅ Listo"); await ridCargar(); }
+  catch (e) { if (e.message !== "sesión") alert("No se pudo: " + e.message); }
+}
 
 /* ---------- Impulso ---------- */
 function vImpulso(S) {
