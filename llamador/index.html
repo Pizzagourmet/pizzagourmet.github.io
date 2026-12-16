@@ -391,16 +391,16 @@ function ajustaNom(el,lineas,minPx){if(!el)return;el.style.fontSize='';var f=par
  while(sobra()&&f>minPx&&n<40){f*=0.93;el.style.fontSize=f+'px';n++}}
 </script>
 <script>/* 16 dic 2026 (Aníbal): Pac-Man (como el del juego) dando la vuelta al cuadro de pedidos y comiéndose porciones de pizza triangulares; la boca encaja con la punta de la porción */
-(function(){try{var st=document.createElement('style');st.textContent='#vl .zona{padding:5.2vh 6vh 4.8vh!important;position:relative}#pacZ{position:absolute;pointer-events:none;z-index:4}';document.head.appendChild(st)}catch(e){}
+(function(){try{var st=document.createElement('style');st.textContent='#vl .zona{padding:3.8vh 4.4vh 3.6vh!important;position:relative}#pacZ{position:absolute;pointer-events:none;z-index:4}';document.head.appendChild(st)}catch(e){}
 var pos=0,ult=0,dots=[],perAnt=0,HALF=0.2*Math.PI;
 function loop(t){try{var Z=document.getElementById('vlZ'),V=document.getElementById('vl');
  if(Z&&V&&Z.offsetWidth&&getComputedStyle(V).display!=='none'){var cv=document.getElementById('pacZ');if(!cv){cv=document.createElement('canvas');cv.id='pacZ';V.appendChild(cv)}
   var W=Z.offsetWidth,H=Z.offsetHeight,d=window.devicePixelRatio||1;cv.style.left=Z.offsetLeft+'px';cv.style.top=Z.offsetTop+'px';cv.style.width=W+'px';cv.style.height=H+'px';
   if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
-  var R=Math.min(W,H)*0.03,M=R*1.25,w=W-2*M,h=H-2*M,per=2*(w+h);
+  var R=Math.min(W,H)*0.021,M=R*1.25,w=W-2*M,h=H-2*M,per=2*(w+h);
   var P=function(q){q=((q%per)+per)%per;if(q<w)return[M+q,M,0];q-=w;if(q<h)return[W-M,M+q,Math.PI/2];q-=h;if(q<w)return[W-M-q,H-M,Math.PI];q-=w;return[M,H-M-q,-Math.PI/2]};
-  if(per!==perAnt){perAnt=per;dots=[];for(var q=R*3;q<per-R;q+=R*2.6)dots.push({q:q,on:true})}
+  if(per!==perAnt){perAnt=per;dots=[];for(var q=R*3;q<per-R;q+=R*2.8)dots.push({q:q,on:true})}
   var dt=Math.min(50,t-(ult||t));ult=t;pos+=W*0.00011*dt;if(pos>=per){pos-=per;dots.forEach(function(o){o.on=true})}
   dots.forEach(function(o){if(o.on&&o.q<pos+R*0.15&&o.q>pos-R*3)o.on=false;if(!o.on)return;var p=P(o.q),L=R*1.15,hw=L*Math.tan(HALF*0.92);
    c.save();c.translate(p[0],p[1]);c.rotate(p[2]);
