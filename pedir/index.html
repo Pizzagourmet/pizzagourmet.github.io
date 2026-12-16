@@ -567,6 +567,7 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
 .chips{flex-wrap:nowrap!important;overflow-x:auto!important;padding:7px 10px!important;gap:6px!important;background:#fff!important;border-bottom:1px solid #e4e4e4!important}
 .chips .chip{background:#f0f0f0!important;color:#222!important;border-color:#e6e6e6!important;padding:6px 11px!important;font-size:13px!important}
 .chips .chip.on{background:#111!important;color:#FFD200!important;border-color:#111!important}
+#pedHoja .admtop{padding:5px 12px!important;padding-top:calc(5px + env(safe-area-inset-top))!important;border-bottom:1px solid #2a2a2a!important}#pedHoja .admtop b{font-size:14px!important}#pedHoja .admtop button{padding:5px 10px!important;font-size:13px!important}
 </style>
 </head>
 <body>
@@ -576,7 +577,7 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
   <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
   <button id="admBtn" class="admbtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button>
 </header>
-<div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos que entran · todas las sedes</b><button onclick="cerrarPedAdm()">✕ Cerrar</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
+<div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos</b><button onclick="cerrarPedAdm()">← Volver al menú</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
 <nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button><button id="t2o" onclick="abrirPedAdm()" style="display:none">📋 Pedidos</button></nav>
 <div id="banner"></div>
 <nav class="chips" id="chips"></nav>
