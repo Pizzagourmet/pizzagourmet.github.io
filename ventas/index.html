@@ -379,8 +379,16 @@
   function compDefecto(){ var d = new Date(); d.setDate(d.getDate()-7); return d.getFullYear()+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate()); }
   function compDia(key){
     if (DIARIO && Array.isArray(DIARIO.dias)) { var x = DIARIO.dias.filter(function(y){ return y.fecha===key; })[0]; if (x) { var o = {}; HS_SEDES.forEach(function(n){ o[n] = Number((x.sedes||{})[n]) || 0; }); return o; } }
-    var h = diasHistorial().filter(function(y){ return y.key===key; })[0]; return h ? h.sedes : null;
+    var h = diasHistorial().filter(function(y){ return y.key===key; })[0]; if (h) return h.sedes;
+    /* días viejos (2019-2026): libros «Pizza Gourmet General» de Drive, servidos por el worker */
+    if (VHIST.hasOwnProperty(key)) return VHIST[key];
+    if (!VHIST_PIDE[key]) { VHIST_PIDE[key] = 1;
+      fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/ventas/historico?k='+encodeURIComponent(CLAVE)+'&f='+key, {cache:'no-store'})
+        .then(function(r){ return r.json(); }).then(function(x){ VHIST[key] = (x && x.sedes) || null; if (HOY && pestana==='hoy') pintarHoy(HOY); })
+        .catch(function(){ VHIST_PIDE[key] = 0; }); }
+    return null;
   }
+  var VHIST = {}, VHIST_PIDE = {};
   function compCambiar(v){ compF = v || null; try { if (compF) localStorage.setItem('pg_v_compf', compF); else localStorage.removeItem('pg_v_compf'); } catch (e) {} if (HOY) pintarHoy(HOY); }
   function compPrep(){
     var f = compF || compDefecto(), hoyD = new Date(), hk = hoyD.getFullYear()+'-'+dd(hoyD.getMonth()+1)+'-'+dd(hoyD.getDate());
@@ -389,7 +397,7 @@
     if (!C) { if (!DIARIO) cargarDiario(); if (!RES) cargarResumen(); }
     var barra = '<div style="display:flex;align-items:center;gap:8px;padding:2px 4px 10px;font-weight:700;font-size:13px">📊 Comparar con'
       + '<input type="date" value="'+f+'" max="'+hk+'" onchange="compCambiar(this.value)" style="margin-left:auto;font:inherit;padding:5px 8px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit"></div>'
-      + (C ? '' : '<div class="d" style="padding:0 4px 8px">'+(DIARIO?'No tengo la venta de ese día.':'Cargando la venta de ese día…')+'</div>');
+      + (C ? '' : '<div class="d" style="padding:0 4px 8px">'+((DIARIO && VHIST.hasOwnProperty(f))?'No tengo la venta de ese día.':'Cargando la venta de ese día…')+'</div>');
     return { C: C, et: corto2, barra: barra };
   }
   function compCol(CP, a, b){
