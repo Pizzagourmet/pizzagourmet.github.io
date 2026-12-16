@@ -421,6 +421,8 @@ body:not(.caja) .hoja .box{height:100%;max-height:100%;border-radius:0;border-to
 #hCar .ia .tag{background:#f2f2f0;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;color:#444}
 #hCar .ia .pr{font-weight:900;font-size:16px;color:#111}
 #hCar .ia .acb{display:flex;flex-direction:column;gap:6px;flex:none}
+#pDel{display:none;flex:0 0 auto;height:48px;padding:0 14px;border-radius:14px;border:2px solid #e53935;background:transparent;color:#e53935;font-weight:800;font-size:14px;cursor:pointer}
+#hCar .ia .ibq{width:auto;min-width:36px;height:auto;border-radius:12px;background:#fdecec;color:#c62828;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;padding:5px 7px;font-weight:800;cursor:pointer;line-height:1.1}#hCar .ia .ibq span{font-size:10.5px}
 #hCar .ia .ib{width:36px;height:36px;border-radius:50%;background:#f2f2f0;border:0;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0}
 #hCar .ia .pl.lz{background:#f2f2f0}
 #hCar .ia .plw{display:flex;flex-direction:column;align-self:flex-start;flex:none;width:86px}
@@ -590,7 +592,7 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
 <div class="hoja" id="hProd"><div class="box">
   <div class="top"><b id="pNom"></b><button class="x" onclick="cerrar('hProd')">✕</button></div>
   <div class="scroll" id="pBody"></div>
-  <div class="pie"><div class="qty"><button onclick="cant(-1)">−</button><span id="pQ">1</span><button onclick="cant(1)">+</button></div><button class="btn" id="pAdd" onclick="agregar()"></button></div>
+  <div class="pie"><button id="pDel" onclick="quitarEd()">🗑️ Quitar</button><div class="qty"><button onclick="cant(-1)">−</button><span id="pQ">1</span><button onclick="cant(1)">+</button></div><button class="btn" id="pAdd" onclick="agregar()"></button></div>
 </div></div>
 
 <div class="hoja" id="hCar"><div class="box">
@@ -1042,6 +1044,7 @@ function pintarProd() {
   const err = falta(); $("pQ").textContent = Q;
   $("pAdd").disabled = !!err;
   $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q);
+  { const pd = $("pDel"); if (pd) pd.style.display = editando >= 0 ? "" : "none"; }   /* 16 dic 2026 (Aníbal): al editar un producto se puede quitar del pedido con un toque */
   if (typeof CAJA !== "undefined" && CAJA && typeof cjPie === "function") cjPie();
 }
 /* el ingrediente sale volando desde el botón hasta la pizza (12 dic 2026) */
@@ -1314,7 +1317,7 @@ function pintarCarrito() {
     else if (i.s && i.s.sabor) T = '<div class="tg1">' + chips([i.s.sabor]) + "</div>";
     const f = !p.t && fotoDe(p);
     const conB = k === SUGK && SUGB, nb = SUGB ? (/1[.,]5/.test(SUGB.nom) ? "Coca 1,5 L" : "Coca-Cola") : "";
-    return '<div class="item ia"><div class="plw' + (conB ? " cb" : "") + '"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div>' + (conB ? '<button class="plb" onclick="sugerir(\'' + SUGB.id + '\')"><b>+ Agregar</b><span>🥤 ' + esc(nb) + '</span><i>' + plata(SUGB.pr) + '</i></button>' : "") + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ib" title="Quitar" onclick="quitar(' + k + ')">🗑️</button></div></div>'; }).join("");
+    return '<div class="item ia"><div class="plw' + (conB ? " cb" : "") + '"><div class="pl' + (p.t ? "" : " lz") + '"><span class="q">' + i.q + '</span>' + (p.t ? pizzaSVG(i.s, true, p) : (f ? '<img src="' + f + '" alt="">' : '<span class="em">🥤</span>')) + '</div>' + (conB ? '<button class="plb" onclick="sugerir(\'' + SUGB.id + '\')"><b>+ Agregar</b><span>🥤 ' + esc(nb) + '</span><i>' + plata(SUGB.pr) + '</i></button>' : "") + '</div><div class="tx"><b>' + esc(p.nom).replace(" ingredientes", " ing.") + '</b>' + (T ? '<div class="tags">' + T + "</div>" : "") + '<div class="pr">' + plata(i.u * i.q) + '</div></div><div class="acb"><button class="ib" title="Editar" onclick="cerrar(\'hCar\');abrirProd(\'' + p.id + "'," + k + ')">✏️</button><button class="ibq" title="Quitar del pedido" onclick="quitar(' + k + ')">🗑️<span>Quitar</span></button></div></div>'; }).join("");
   if (CAJA) h += cjBloque(); else { const sv = CFG.servicios || {}, sD = sv.domicilio !== false, sR = sv.recoger !== false;   /* 14 dic 2026 (Aníbal): tipos de servicio desde el panel */
     if (!sD && ped.tipo === "domicilio") ped.tipo = "recoger"; if (!sR && ped.tipo === "recoger") ped.tipo = "domicilio";
     h += '<label class="f">¿Cómo lo quieres?</label><div class="seg">' + (sD ? '<button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button>' : "") + (sR ? '<button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button>' : "") + '</div>'; }
@@ -1514,6 +1517,9 @@ function bloqueCliente() {
 }
 function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value' + (k === "cel" ? ';verCliente()' : "") + '">'; }
 function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarrito(); }
+/* 16 dic 2026 (Aníbal): quitar el producto que se está editando, sin desmarcar ingredientes */
+function quitarEd() { if (editando < 0) return; const k = editando; editando = -1; P = null; cerrar("hProd"); quitar(k); try { SND.quita(); } catch (x) {}
+  if (typeof CAJA !== "undefined" && CAJA) { if (typeof cjPedRender === "function") cjPedRender(); if (typeof cjPie === "function") cjPie(); } else if (carrito.length) abrirCarrito(); }
 function validar() {
   if (CAJA) { if (!MESA) return "Escoge la mesa en el plano."; if (ped.tipo === "domicilio" && String(ped.dir || "").trim().length < 5) return "Escribe la dirección del domicilio."; if (ped.tipo === "domicilio" && BARRIOS.length && !barrioSel()) return "Escoge el barrio del domicilio."; return ""; }
   if (ped.nombre.trim().length < 3) return "Escribe tu nombre.";
