@@ -353,15 +353,19 @@
                  MEDIOS.filter(function(m){ return (t[m[0]]||0)>0; }))
        + '</div>';
 
-    h += '<div class="card lista">';
+    var CP = compPrep();
+    h += '<div class="card lista">' + CP.barra;
     sedes.forEach(function(s){
       h += '<div class="it" onclick="detalle(\''+esc(s.sede)+'\')"><div class="av">'+inicial(s.sede)+'</div>'
          + '<div class="tx"><div class="meta">'+esc(corto(s.sede))+'</div><div class="ti">'+$(s.total)+'</div>'
-         + '<div class="d">'+(s.tickets||0)+' tickets · Prom. '+$(s.promedio)+'</div></div><div class="ch">›</div></div>';
+         + '<div class="d">'+(s.tickets||0)+' tickets · Prom. '+$(s.promedio)+'</div></div>'
+         + compCol(CP, Number(s.total)||0, CP.C ? Number(CP.C[corto(s.sede)])||0 : 0)
+         + '<div class="ch">›</div></div>';
     });
+    if (CP.C) { var tH = 0, tC = 0; sedes.forEach(function(s){ tH += Number(s.total)||0; tC += Number(CP.C[corto(s.sede)])||0; });
+      h += '<div class="it" style="cursor:default"><div class="av">Σ</div><div class="tx"><div class="meta">TOTAL</div><div class="ti">'+$(tH)+'</div>'
+         + '<div class="d">Hoy va hasta este momento; el otro día, completo.</div></div>' + compCol(CP, tH, tC) + '<div class="ch"></div></div>'; }
     h += '</div>';
-
-    h += compararHtml(sedes);
     h += '<button class="btn" id="btn" onclick="cargarHoy()">🔄 Actualizar</button>'
        + '<div class="pie">Consultado a las '+esc(d.consultado)
        + (d.actualizado ? '<br>Último cambio en la venta: '+esc(d.actualizado) : '')
@@ -378,27 +382,22 @@
     var h = diasHistorial().filter(function(y){ return y.key===key; })[0]; return h ? h.sedes : null;
   }
   function compCambiar(v){ compF = v || null; try { if (compF) localStorage.setItem('pg_v_compf', compF); else localStorage.removeItem('pg_v_compf'); } catch (e) {} if (HOY) pintarHoy(HOY); }
-  function compararHtml(sedes){
+  function compPrep(){
     var f = compF || compDefecto(), hoyD = new Date(), hk = hoyD.getFullYear()+'-'+dd(hoyD.getMonth()+1)+'-'+dd(hoyD.getDate());
-    var p = f.split('-'), fd = new Date(+p[0], +p[1]-1, +p[2]), ftx = HS_NDIA[(fd.getDay()+6)%7]+' '+dd(fd.getDate())+'/'+dd(fd.getMonth()+1)+'/'+fd.getFullYear();
-    var h = '<div class="card"><h3>📊 Comparar con</h3>'
-      + '<label style="display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-weight:700">'+esc(ftx)
-      + '<input type="date" value="'+f+'" max="'+hk+'" onchange="compCambiar(this.value)" style="margin-left:auto;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit"></label>';
+    var p = f.split('-'), fd = new Date(+p[0], +p[1]-1, +p[2]), corto2 = HS_NDIA[(fd.getDay()+6)%7].slice(0,3)+' '+dd(fd.getDate())+'/'+dd(fd.getMonth()+1);
     var C = compDia(f);
-    if (!C) { if (!DIARIO) cargarDiario(); if (!RES) cargarResumen(); return h + '<div class="d">'+(DIARIO?'No tengo la venta de ese día.':'Cargando la venta de ese día…')+'</div></div>'; }
-    var tH = 0, tC = 0;
-    h += '<div class="fila" style="font-size:12px;color:var(--suave);font-weight:700"><span>Sede</span><span>Hoy · '+esc(dd(fd.getDate())+'/'+dd(fd.getMonth()+1))+' · cambio</span></div>';
-    sedes.forEach(function(s){
-      var n = corto(s.sede), a = Number(s.total)||0, b = Number(C[n])||0; tH += a; tC += b;
-      var pc = b ? Math.round((a-b)/b*100) : null;
-      h += '<div class="fila"><span><b>'+esc(n)+'</b></span><b>'+$(a)+' <small style="color:var(--suave);font-weight:600">vs '+$(b)+'</small> '
-         + (pc===null?'':'<span class="pill '+(pc>=0?'p-bien':'p-mal')+'">'+(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'%</span>')+'</b></div>';
-    });
-    var pt = tC ? Math.round((tH-tC)/tC*100) : null;
-    h += '<div class="fila" style="border-bottom:0"><span><b>TOTAL</b></span><b>'+$(tH)+' <small style="color:var(--suave);font-weight:600">vs '+$(tC)+'</small> '
-       + (pt===null?'':'<span class="pill '+(pt>=0?'p-bien':'p-mal')+'">'+(pt>=0?'▲ ':'▼ ')+Math.abs(pt)+'%</span>')+'</b></div>'
-       + '<div class="d" style="margin-top:6px">Hoy va hasta este momento; el otro día es el día completo.</div></div>';
-    return h;
+    if (!C) { if (!DIARIO) cargarDiario(); if (!RES) cargarResumen(); }
+    var barra = '<div style="display:flex;align-items:center;gap:8px;padding:2px 4px 10px;font-weight:700;font-size:13px">📊 Comparar con'
+      + '<input type="date" value="'+f+'" max="'+hk+'" onchange="compCambiar(this.value)" style="margin-left:auto;font:inherit;padding:5px 8px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit"></div>'
+      + (C ? '' : '<div class="d" style="padding:0 4px 8px">'+(DIARIO?'No tengo la venta de ese día.':'Cargando la venta de ese día…')+'</div>');
+    return { C: C, et: corto2, barra: barra };
+  }
+  function compCol(CP, a, b){
+    if (!CP.C) return '';
+    var pc = b ? Math.round((a-b)/b*100) : null;
+    return '<div style="text-align:right;margin-left:auto;padding-left:8px;white-space:nowrap">'
+      + '<div class="meta">'+esc(CP.et)+'</div><div style="font-weight:800;font-size:15px">'+$(b)+'</div>'
+      + (pc===null?'':'<span class="pill '+(pc>=0?'p-bien':'p-mal')+'">'+(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'%</span>')+'</div>';
   }
   function cargarHoy(){
     if (cargandoHoy && Date.now() - cargandoHoyDesde < 45000) return;
