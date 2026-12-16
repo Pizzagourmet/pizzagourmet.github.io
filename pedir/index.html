@@ -1519,7 +1519,7 @@ var CAJA = /[?&]caja=1\b/.test(location.search);
 const CJ_API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/caja/", CJ_PAGOS = ["Efectivo", "Nequi", "Bancolombia", "Datáfono"];
 var CJ = { plano: null, usadas: {}, cola: [], subidos: [], on: false, prueba: false, caja: 0, piso: 0 }, MESA = null, CJ_CLAVE = "";
 try { CJ_CLAVE = localStorage.getItem("pg_caja_clave") || ""; CJ.caja = Number(localStorage.getItem("pg_caja_cfg_" + SEDE.id)) || 0; } catch (e) {}
-try { const ck = new URLSearchParams(location.search).get("ck"); if (ck && /^[a-z0-9]{20,48}$/.test(ck)) { CJ_CLAVE = ck; localStorage.setItem("pg_caja_clave", ck); } } catch (e) {}   /* 16 dic 2026: el panel con link propio de la sede le pasa su llave a la caja */
+try { const ck = new URLSearchParams(location.search).get("ck"); if (ck && ck.length >= 4 && ck.length <= 64) { CJ_CLAVE = ck; localStorage.setItem("pg_caja_clave", ck); } } catch (e) {}   /* 16 dic 2026: el panel con link propio de la sede le pasa su llave a la caja */
 function cjOv() { let o = $("cjOv"); if (!o) { o = document.createElement("div"); o.id = "cjOv"; o.className = "cjov"; document.body.appendChild(o); } return o; }
 async function cjFetch(ruta, body) {
   const res = await fetch(CJ_API + ruta + (body ? "" : "?sede=" + SEDE.id), { method: body ? "POST" : "GET", headers: Object.assign({ "x-clave": CJ_CLAVE }, body ? { "content-type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
