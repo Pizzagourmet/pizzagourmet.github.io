@@ -39,7 +39,7 @@ body{display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystem
     <button type="button" role="tab" data-t="gastos" aria-selected="false">Gastos</button>
     <button type="button" role="tab" data-t="pend" aria-selected="false">Pendientes</button>
   </div>
-  <button type="button" id="modo" title="Cambiar entre vista vertical y horizontal">📱 Vertical</button>
+  <button type="button" id="modo" title="Cambiar entre vista vertical y horizontal">🖥️ Ver horizontal</button>
 </div>
 <div class="marco">
   <iframe id="f-ventas" title="Ventas"></iframe>
@@ -80,7 +80,7 @@ body{display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystem
   var modo = 'v'; try { modo = localStorage.getItem('pg_fam_modo') || 'v'; } catch (e) {}
   var CSSH = '.wrap,main,.app{max-width:1500px!important}.card.lista{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:18px}.card.lista>div:first-child:not(.it){grid-column:1/-1}.hx-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}';
   function aplicar(fr){ try { var d = fr.contentDocument; if (!d || !d.head) return; var st = d.getElementById('pgModoH'); if (modo === 'h') { if (!st) { st = d.createElement('style'); st.id = 'pgModoH'; st.textContent = CSSH; d.head.appendChild(st); } } else if (st) st.remove(); } catch (e) {} }
-  function pintarModo(){ document.getElementById('modo').textContent = modo === 'h' ? '🖥️ Horizontal' : '📱 Vertical'; document.querySelectorAll('.marco iframe').forEach(aplicar); }
+  function pintarModo(){ document.getElementById('modo').textContent = modo === 'h' ? '📱 Ver vertical' : '🖥️ Ver horizontal';   /* 16 dic 2026 (Aníbal): el botón dice a qué vista cambia */ document.querySelectorAll('.marco iframe').forEach(aplicar); }
   document.querySelectorAll('.marco iframe').forEach(function(fr){ fr.addEventListener('load', function(){ aplicar(fr); }); });
   document.getElementById('modo').addEventListener('click', function(){ modo = modo === 'h' ? 'v' : 'h'; try { localStorage.setItem('pg_fam_modo', modo); } catch (e) {} pintarModo(); });
   pintarModo();
