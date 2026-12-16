@@ -642,12 +642,19 @@ function grafica(s){
 
 /* ---------- pantallas ---------- */
 var diaVer = null;
+/* 16 dic 2026 (Aníbal): en HOY, comparar los cierres con otro día (por defecto, el mismo día de la semana anterior) */
+var cmpDia = null; try { cmpDia = localStorage.getItem('pg_c_cmp') || null; } catch (e) {}
+function cmpCambiar(v){ cmpDia = v || null; try { if (cmpDia) localStorage.setItem('pg_c_cmp', cmpDia); else localStorage.removeItem('pg_c_cmp'); } catch (e) {} pintar(); }
+function cmpMenos7(f){ var d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() - 7); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function cmpTxt(a, b, et){ if (!b) return '<span class="hx-cmp" style="display:block;font-size:12px;opacity:.75;margin-top:2px">' + esc(et) + ': sin cierre</span>'; var pc = Math.round((a - b) / b * 100), up = pc >= 0;
+  return '<span class="hx-cmp" style="display:block;font-size:12.5px;margin-top:2px;opacity:.9">' + esc(et) + ': <b>' + $m(b) + '</b> <b style="color:' + (up ? '#4ade80' : '#f87171') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(pc) + '%</b></span>'; }
 function primeraFecha(){ var m = ''; (DATOS||[]).forEach(function(x){ x.todos.forEach(function(c){ if (c.fecha && (!m || c.fecha < m)) m = c.fecha; }); }); return m; }
 function pHoy(){
   setHeader('HOY', false, true);
   var hoyOp = diaOperativo().fecha, minF = primeraFecha();
   if (diaVer && (diaVer >= hoyOp || (minF && diaVer < minF))) diaVer = diaVer >= hoyOp ? null : minF;
   var op = diaVer ? {fecha:diaVer, anoche:true, elegido:true} : diaOperativo(), total = 0, alertas = [], tarjetas = '', llegaron = 0;
+  var cF = cmpDia || cmpMenos7(op.fecha), cD = new Date(cF + 'T12:00:00'), cEt = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][cD.getDay()] + ' ' + cF.slice(8,10) + '/' + cF.slice(5,7), cTot = 0;
   DATOS.forEach(function(s){
     var cs = s.todos.filter(function(c){ return c.fecha === op.fecha; });
     var venta = cs.reduce(function(a,c){ return a + c.total; }, 0); total += venta;
@@ -661,7 +668,8 @@ function pHoy(){
       });
       var ord = cs.reduce(function(a,c){ return a + c.ordenes; }, 0);
       var ult = cs.reduce(function(a,c){ return minHora(c.hora) > minHora(a) ? c.hora : a; }, '');
-      monto = '<span class="hx-monto">' + $m(venta) + '</span>';
+      var cV = s.todos.filter(function(c){ return c.fecha === cF; }).reduce(function(a,c){ return a + c.total; }, 0); cTot += cV;
+      monto = '<span class="hx-monto">' + $m(venta) + '</span>' + cmpTxt(venta, cV, cEt);
       pie1 = HX.carro + '<span><b>' + n0(ord) + '</b>órdenes</span>';
       pie2 = HX.reloj + '<span><b>' + (ult ? esc(ult) : '—') + '</b>última orden</span>';
     } else {
@@ -683,7 +691,10 @@ function pHoy(){
     '<button type="button" data-a="dia" data-d="1" aria-label="Día siguiente"' + (op.fecha >= hoyOp ? ' disabled' : '') + '>›</button></div>';
   if (diaVer) h += '<button type="button" class="volverHoy" data-a="diaHoy">Volver a hoy</button>';
   h += '<div class="hoy-sub">' + (op.elegido ? 'Cierres del ' : op.anoche ? 'Cierres de anoche · ' : 'Cierres de hoy · ') + esc(fechaCorta(op.fecha)) + ' · ' + llegaron + ' de 4 sedes</div>';
+  h += '<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;margin:4px 0 6px">📊 Comparar con <input type="date" value="' + cF + '" max="' + hoyOp + '" onchange="cmpCambiar(this.value)" style="font:inherit;padding:4px 8px;border-radius:10px;border:1px solid #444;background:transparent;color:inherit"></div>';
   h += '<div class="pill fija">' + $m(total) + '</div>';
+  if (llegaron) { var cTotAll = 0; DATOS.forEach(function(s){ cTotAll += s.todos.filter(function(c){ return c.fecha === cF; }).reduce(function(a,c){ return a + c.total; }, 0); });
+    h += '<div style="text-align:center;margin:-2px 0 8px">' + cmpTxt(total, cTotAll, 'Total ' + cEt).replace('display:block', 'display:inline-block') + '</div>'; }
   if (alertas.length){
     var o = {bad:0, warn:1};
     alertas.sort(function(a,b){ return o[a.k] - o[b.k]; });
