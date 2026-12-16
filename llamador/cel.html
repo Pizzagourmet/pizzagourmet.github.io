@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TV Estado de pedidos · celular</title>
+<style>
+html,body{margin:0;height:100%;background:#111;overflow:hidden}
+#f{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+</style></head>
+<body>
+<iframe id="f" title="TV"></iframe>
+<script>
+/* 16 dic 2026 (Aníbal): ver en el celular el TV vertical tal cual se ve en la sede */
+{const q=new URLSearchParams(location.search),sede=(q.get('sede')||'monteria').replace(/[^a-z]/g,'');
+const f=document.getElementById('f');f.src='index.html?sede='+sede+'&giro=izq';
+function ajusta(){const W=innerWidth,H=innerHeight,s=Math.min(W/1080,H/1920),ox=(W-1080*s)/2,oy=(H-1920*s)/2;
+ f.style.transform='translate('+(ox+1080*s)+'px,'+oy+'px) rotate(90deg) scale('+s+')'}
+addEventListener('resize',ajusta);ajusta();}
+</script>
+</body></html>
