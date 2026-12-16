@@ -1679,11 +1679,16 @@ function cjTicketHtml() {
   const L = (nom, q, u, cls, extra) => { const t = q * u; tot += t; return '<div class="ln' + (cls ? " " + cls : "") + '"><span>' + (cls === "sub" || cls === "mt" || cls === "sub w" ? esc(nom) : "<b>" + esc(nom) + "</b><small>" + q.toLocaleString("es-CO", { minimumFractionDigits: 2 }) + " Unidades x " + cjP(u) + "</small>") + (extra ? "<em>" + esc(extra) + "</em>" : "") + "</span><" + (cls ? "span" : "b") + ">" + cjP(t) + "</" + (cls ? "span" : "b") + "></div>"; };
   if (!carrito.length) return h + '<div class="vac">Todavía no hay productos</div></div>';
   for (const i of carrito) { const p = prodPorId(i.id); if (!p) continue;
-    if (p.t) { h += L("-" + String(TAMN[p.t] || p.t).toUpperCase() + " " + (p.n >= 99 ? "FULL" : p.n) + " INGREDIENTES", i.q, i.u, "", extraDe(i.s));
-      let k0 = 0; for (const g of ingsDe(i.s)) { if (g[0] !== k0) { k0 = g[0]; h += L("***** MITAD *****", i.q, 0, "mt"); } const nm = CJ_ING[cjKey(g[1])]; h += L((nm || "⚠️ " + g[1] + " (agregar a mano)") + (g[2] > 1 ? " x" + g[2] : ""), i.q, 0, nm ? "sub" : "sub w"); }
+    if (p.t) { /* 16 dic 2026 (Aníbal): igual que la orden de Odoo y OlaClick: borde pagado, lecherita y «Queso adicional» en línea propia */
+      const bP = (BORDES.find(b => b[0] === i.s.borde) || [0, 0])[1] ? (TAM[p.t].borde || 0) : 0, lP = (i.s.esp || []).some(e => /lecherita/i.test(e)) ? 1500 : 0;
+      h += L("-" + String(TAMN[p.t] || p.t).toUpperCase() + " " + (p.n >= 99 ? "FULL" : p.n) + " INGREDIENTES", i.q, i.u - bP - lP, "", extraDe(i.s));
+      let k0 = 0; const vq = {}; for (const g of ingsDe(i.s)) { if (g[0] !== k0) { k0 = g[0]; h += L("***** MITAD *****", i.q, 0, "mt"); } let nm = CJ_ING[cjKey(g[1])]; if (cjKey(g[1]) === "queso mozzarella") { if (vq[g[0]]) nm = "Queso adicional"; vq[g[0]] = 1; } h += L((nm || "⚠️ " + g[1] + " (agregar a mano)") + (g[2] > 1 ? " x" + g[2] : ""), i.q, 0, nm ? "sub" : "sub w"); }
       for (const e of (i.s.esp || [])) if (!/lecherita/i.test(e)) h += L(espOla(e), i.q, 0, "sub");
+      if (bP) h += L("-BORDE " + String(TAMN[p.t] || p.t).toUpperCase() + " (" + String(i.s.borde).toUpperCase() + ")", i.q, bP, "");
+      if (lP) h += L("***** ESPECIES ***** (Lecherita)", i.q, lP, "");
       if (p.combo) h += L("MINI COCA COLA (combo)", i.q, 2000, ""); }
     else h += L(CJ_BEB[p.id] || String(p.nom).toUpperCase() + (i.s && i.s.sabor ? " " + i.s.sabor.toUpperCase() : ""), i.q, i.u, ""); }
+  if (MESA && MESA.tipo !== "mesa") for (const i of carrito) { const p = prodPorId(i.id); if (p && p.t && EMP_T[p.t]) h += L("-EMPAQUE " + String(TAMN[p.t] || p.t).toUpperCase(), i.q, EMP_T[p.t], ""); }   /* 16 dic 2026: empaque por tamaño, como OlaClick */
   if (MESA && MESA.tipo === "domicilio" && domi() > 0) h += L("-DOMICILIO ($ " + Math.round(domi()).toLocaleString("es-CO") + ")", 1, domi(), "");
   return h + '<div class="tt"><span>Total</span><span>' + cjP(tot) + "</span></div></div>";
 }
