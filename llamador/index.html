@@ -331,7 +331,7 @@ try{var NS={uraba:'Nuestro Urabá',ortiz:'Ortíz',monteria:'Nuestro Montería',t
 
 /* 14 dic 2026: turnero dividido (por ahora solo Montería) */
 try{/* 14 dic 2026 (Aníbal): TV en VERTICAL — el navegador del TV sigue horizontal, así que la página se gira. der = girado a la derecha, izq = a la izquierda */
- var GIRO={monteria:'der'},gq=new URLSearchParams(location.search).get('giro');var gv=gq||GIRO[SEDE];if(gv==='der'||gv==='izq'){document.body.classList.add('vert','vert-'+gv)}}catch(e){}
+ var GIRO={monteria:'izq'}/* 16 dic 2026: TV volteado */,gq=new URLSearchParams(location.search).get('giro');var gv=gq||GIRO[SEDE];if(gv==='der'||gv==='izq'){document.body.classList.add('vert','vert-'+gv)}}catch(e){}
 try{var FLY={monteria:document.body.classList.contains('vert')?'flyer_monteria_banda3.jpg':'flyer_monteria.jpg'};if(FLY[SEDE]){document.body.classList.add('split');var tv=document.querySelector('.tv'),tp=tv.querySelector('.top'),d=document.createElement('div');d.id='mp';d.innerHTML='<img src="'+FLY[SEDE]+'" alt="Tarjeta Micro Pizzas">';tv.appendChild(d);
  var lt=document.querySelector('.lis .tit');lt.after(document.getElementById('hero'));
  var ajusta=function(){d.style.top='0px'};ajusta();addEventListener('resize',ajusta);setTimeout(function(){dispatchEvent(new Event('resize'))},300);
