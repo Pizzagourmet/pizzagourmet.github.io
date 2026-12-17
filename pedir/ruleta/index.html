@@ -62,11 +62,13 @@ function dibujar() {
     const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill();
     x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
     x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg;
-    const t = D.premios[i].corto; x.font = "900 " + (t.length > 12 ? 30 : 36) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 34, 0);
+    const t = (EMO[D.premios[i].id] ? EMO[D.premios[i].id] + " " : "") + D.premios[i].corto; x.font = "900 " + (t.length > 15 ? 26 : t.length > 12 ? 30 : 36) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 34, 0);
     x.beginPath(); x.arc(R - 16, 0, 7, 0, 2 * Math.PI); x.fillStyle = "rgba(255,255,255,.85)"; x.fill(); x.restore();
   }
   x.restore();
 }
+/* 17 dic 2026 (Aníbal): emojis en la ruleta (solo el dibujo; el nombre del premio no cambia) */
+const EMO = { nada: "🍀", beb400: "🥤", helado: "🍦", micro: "🍕", combo: "🍕🥤", beb15: "🥤", d10: "💵", d15: "💵", mini: "🍕", junior: "🍕" };
 function anguloDe(id) { const n = D.premios.length, i = D.premios.findIndex(p => p.id === id), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); }
 function tic() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = 900; g.gain.setValueAtTime(.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .05); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .06); } catch (e) {} }
 function fanfarria() { try { const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, k) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + k * .12); g.gain.exponentialRampToValueAtTime(.1, t + k * .12 + .02); g.gain.exponentialRampToValueAtTime(.001, t + k * .12 + .3); o.connect(g).connect(AC.destination); o.start(t + k * .12); o.stop(t + k * .12 + .32); }); } catch (e) {} }
@@ -94,7 +96,7 @@ async function girar() {
 function mostrar(nuevo) {
   const s = D.res, gano = s.id !== "nada";
   $("res").innerHTML = gano
-    ? '<div class="e">🎉</div><h2>¡Ganaste ' + esc(s.corto) + "!</h2><p>" + esc(s.nom) + "</p>" +
+    ? '<div class="e">' + (EMO[s.id] || '🎉') + '</div><h2>¡Ganaste ' + esc(s.corto) + "!</h2><p>" + esc(s.nom) + "</p>" +
       (s.code ? '<div class="code" onclick="copiar()" title="Copiar">' + esc(s.code) + '</div><div class="mini">Toca el código para copiarlo</div><p>Válido para tu <b>próxima compra</b> en esta sede hasta el <b>' + esc(s.vence.split("-").reverse().join("/")) + "</b>. Muéstralo en la caja o escríbelo en «¿Tienes un cupón o código?» del menú web. También te lo mandamos por WhatsApp 📲</p>"
         : "<p>" + esc(D.aviso || "Estamos generando tu código. Abre de nuevo este link en un momento.") + "</p>")
     : '<div class="e">🍀</div><h2>¡Pa la próxima!</h2><p>Esta vez no cayó premio, pero gracias por tu pedido. En tu próxima compra de $40.000 o más vuelves a girar 🍕</p>';

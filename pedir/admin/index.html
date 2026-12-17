@@ -140,6 +140,7 @@ async function cargar() {
     W.sedes[s] = { abre: x.abre != null ? x.abre : d.abre, cierra: x.cierra || copia(d.cierra), horarioTxt: x.horarioTxt || d.horarioTxt, pausa: x.pausa || null, waPausa: x.waPausa || null, aviso: x.aviso || "",
       servicios: x.servicios || { domicilio: true, recoger: true }, combosOff: x.combosOff || [], tamOff: x.tamOff || [], impulso: x.impulso || { bebida: true, repetir: true } }; }
   W.ruleta = c.ruleta ? copia(c.ruleta) : copia(ST.ruletaDef || { on: false, sedes: [], min: 40000, dias: [], vence: 30, premios: [] });
+  /* 17 dic 2026: premios nuevos (ej. combo Micro + gaseosa mini) aparecen en 0 para ponerles probabilidad */ ((ST.ruletaDef && ST.ruletaDef.premios) || []).forEach(d => { if (!W.ruleta.premios.some(p => p.id === d.id)) W.ruleta.premios.push({ ...copia(d), p: 0, tope: 0 }); });
   V = copia(ST.vivo); B = copia(ST.barrios); BCH = {}; VCH = {}; SUCIO = false;
   pintar();
 }
