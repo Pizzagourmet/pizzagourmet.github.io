@@ -42,7 +42,7 @@ html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMac
 .sede{display:flex;gap:10px;margin-top:9px;background:linear-gradient(180deg,#0e0e0e,#050505);border:1.5px solid #FFD200;border-radius:16px;padding:10px;box-shadow:0 0 12px rgba(255,210,0,.12);animation:sube .55s both}
 .sede:nth-child(2){animation-delay:.07s}.sede:nth-child(3){animation-delay:.14s}.sede:nth-child(4){animation-delay:.21s}
 @keyframes sube{from{opacity:0;transform:translateY(20px)}}
-.ic{flex:none;align-self:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(180deg,#ffe066,#f5b800);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 3px 0 #a37c00}
+.ic{flex:none;align-self:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(180deg,#ffe066,#f5b800);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 0 #a37c00}
 .cu{flex:1;min-width:0;border-left:2px solid #FFD200;padding-left:9px}
 .t{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .sn{font-size:18px;font-weight:900}
@@ -85,9 +85,9 @@ html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMac
 var WA_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M12 3.6a8.4 8.4 0 0 0-7.2 12.7L3.7 20.4l4.2-1.1A8.4 8.4 0 1 0 12 3.6zm4.3 11.6c-.2.5-1 1-1.5 1.1-.7.1-1.3.1-2.8-.6a10 10 0 0 1-3.8-3.4 4.4 4.4 0 0 1-.9-2.3 2.5 2.5 0 0 1 .8-1.9.8.8 0 0 1 .6-.3h.4c.2 0 .4 0 .5.4l.7 1.6c.1.1.1.2 0 .4-.4.8-.9.8-.6 1.2a5.7 5.7 0 0 0 2.8 2.4c.2.1.3.1.4-.1l.7-.8c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3 0 .1 0 .5-.2 1z" fill="#17b955"/></svg>';
 var SEDES = [
   { id: "uraba", n: "Nuestro Urabá", ciudad: "Apartadó", ic: "🍕", wa: "573134897100", hr: "Todos los días de 12 m a 9 pm", h: function (d) { return [12, 21]; } },
-  { id: "ortiz", n: "Ortíz", ciudad: "Apartadó", ic: "🔥", wa: "573226692181", hr: "Lun a vie de 5 a 10 pm · Sáb y dom hasta 10:30 pm", h: function (d) { return [17, (d === 0 || d === 6) ? 22.5 : 22]; } },
-  { id: "turbo", n: "Turbo", ciudad: "Turbo", ic: "🌴", wa: "573228692857", hr: "Lun a vie de 5 a 10 pm · Sáb y dom hasta 11 pm", h: function (d) { return [17, (d === 0 || d === 6) ? 23 : 22]; } },
-  { id: "monteria", n: "Nuestro Montería", ciudad: "Montería", ic: "⭐", wa: "573147273717", hr: "Todos los días 12 m a 9 pm · Vie y sáb 9:30 pm", h: function (d) { return [12, (d === 5 || d === 6) ? 21.5 : 21]; } }
+  { id: "ortiz", n: "Ortíz", ciudad: "Apartadó", ic: "🍕", wa: "573226692181", hr: "Lun a vie de 5 a 10 pm · Sáb y dom hasta 10:30 pm", h: function (d) { return [17, (d === 0 || d === 6) ? 22.5 : 22]; } },
+  { id: "turbo", n: "Turbo", ciudad: "Turbo", ic: "🍕", wa: "573228692857", hr: "Lun a vie de 5 a 10 pm · Sáb y dom hasta 11 pm", h: function (d) { return [17, (d === 0 || d === 6) ? 23 : 22]; } },
+  { id: "monteria", n: "Nuestro Montería", ciudad: "Montería", ic: "🍕", wa: "573147273717", hr: "Todos los días 12 m a 9 pm · Vie y sáb 9:30 pm", h: function (d) { return [12, (d === 5 || d === 6) ? 21.5 : 21]; } }
 ];
 function abierto(s) { var u = new Date(Date.now() - 5 * 3600e3), d = u.getUTCDay(), h = u.getUTCHours() + u.getUTCMinutes() / 60, hh = s.h(d); return h >= hh[0] && h < hh[1]; }
 function pintar() {
