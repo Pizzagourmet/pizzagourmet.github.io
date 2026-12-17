@@ -1915,6 +1915,13 @@ async function enviar() {
   if (enviando) return;
   const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
   if (CAJA) return cjEnviar();   /* 13 dic 2026: modo caja (contingencia) */
+  /* 16 dic 2026 (Aníbal, caso Rosita): si el cliente suele pedir en otra ciudad (por su celular) o su ubicación está en otra ciudad, se le pregunta antes de enviar */
+  if (!ped._sedeOk) { let otra = "", nom = "";
+    try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/sedecel?sede=" + SEDE.id + "&cel=" + encodeURIComponent(String(ped.cel || "").replace(/\D/g, "")))).json(); if (r && r.otra && SEDES[r.otra]) { otra = r.otra; nom = r.nom; } } catch (x) {}
+    if (!otra && CERCA && CIUDAD[SEDE.id] && CIUDAD[SEDE.id][1] !== CERCA) { const k = ["turbo", "monteria", "uraba"].find(z => SEDES[z] && CIUDAD[z][1] === CERCA); if (k) { otra = k; nom = { turbo: "Turbo", monteria: "Nuestro Montería", uraba: "Apartadó" }[k]; } }
+    if (otra) { const ciu = CIUDAD[SEDE.id][0].charAt(0) + CIUDAD[SEDE.id][0].slice(1).toLowerCase();
+      if (!confirm("⚠️ ¿Seguro que tu pedido es en " + SEDE.nombre.replace("Pizza Gourmet ", "") + " (" + ciu + ")?\n\nNormalmente pides en " + nom + ".\n\nAceptar = sí, pedir aquí\nCancelar = cambiar a " + nom)) { try { localStorage.setItem("pg_carrito_" + otra, JSON.stringify(carrito)); } catch (x) {} cambiarSede(otra); return; }
+      ped._sedeOk = true; } }
   try { localStorage.setItem("pg_datos", JSON.stringify({ nombre: ped.nombre, cel: ped.cel, dir: ped.dir, barrio: ped.barrio, barrioOtro: ped.barrioOtro, ref: ped.ref, pago: ped.pago, tipo: ped.tipo, lat: ped.lat, lng: ped.lng, dirMapa: ped.dirMapa })); } catch (x) {}
   const prog = ped.prog ? horasProg().find(x => x[0] === ped.prog) : null;
   const items = carrito.map(i => { const p = prodPorId(i.id), det = detalle(p, i.s).split("\n").filter(Boolean).join(" · ") + (p.combo ? " · + Coca-Cola mini (combo)" : "");
