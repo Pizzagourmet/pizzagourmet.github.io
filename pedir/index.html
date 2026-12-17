@@ -379,6 +379,15 @@ body:not(.caja) .hoja .box{height:100%;max-height:100%;border-radius:0;border-to
 .pz .tams button{border-color:#ddd;background:#fff;color:#333}
 .pz .tams button.on{background:#FFD200;color:#111;border-color:#111}
 .pz .ns button{border-color:#ccc;color:#444}.pz .ns button.on{background:#111;color:#FFD200}
+/* 16 dic 2026 (Aníbal): sin lámpara; tamaños en cuadrícula de 4 x 2 (Micro/Mini, Junior/Estándar, Mediana/Grande, Familiar/Turbo Familiar) y los ingredientes a todo lo ancho */
+.pz .pzw:before,.pz .pzw:after{display:none!important}
+.pz .tams{display:grid!important;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto;grid-auto-flow:column;gap:5px;overflow:visible!important;padding:2px 10px 6px!important}
+.pz .tams button{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px!important;padding:4px 2px!important;font-size:13px!important;line-height:1.1;white-space:nowrap;min-width:0}
+.pz .tams button small{display:block!important;margin:1px 0 0!important;font-size:10.5px!important}
+.pz .tams button.pronto{position:relative;background:#fafafa!important;border:1.5px dashed #ccc!important;color:#999!important;cursor:default}
+.pz .tams button.pronto b{position:absolute;top:-7px;right:-3px;background:#E11D48;color:#fff;font-size:8.5px;padding:1px 4px;border-radius:7px;letter-spacing:.2px}
+.pz .ns{width:100%;box-sizing:border-box;padding:0 10px 4px!important;gap:5px!important}
+.pz .ns button{flex:1;min-width:0;padding:5px 0!important;font-size:12.5px!important}
 .pz .tk{box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .pz .listo{background:#111;color:#FFD200}
 /* carrito */
@@ -1115,7 +1124,7 @@ function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Mat
 function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38)); }   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
 function selTam() {   /* 14 dic 2026 (Aníbal): también al editar un pedido se puede cambiar el tamaño y los ingredientes */
   const ts = ORD_T.filter(t => pizzasDe(t).length);
-  return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + "</div>" +
+  return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + (ts.length === 7 && !CAJA ? '<button class="pronto" disabled><b>PRONTO</b>Turbo Fam.<small>80 cm</small></button>' : "") + "</div>" +   /* 16 dic 2026 (Aníbal): la Turbo Familiar llega pronto */
     '<div class="ns">' + pizzasDe(P.t).map(p => '<button class="' + (p.id === P.id ? "on" : "") + '" onclick="cambiarTam(\'' + P.t + "\'," + p.n + ')">' + (p.n >= 99 ? "Full" : p.n + " ing.") + "</button>").join("") + "</div>";
 }
 function cambiarTam(t, n) {
