@@ -383,6 +383,25 @@ function dib(){var L=lis.slice(),Z=document.getElementById('vlZ');var np=Math.ma
   try{Z.querySelectorAll('.c.ls .nm').forEach(function(e){ajustaNom(e,2,14)})}catch(e){}}}
 setInterval(dib,1000);var bi=0;setInterval(function(){var C=document.querySelectorAll('#vlZ .c.ls');if(!C.length)return;C.forEach(function(e){e.classList.remove('brilla')});var e=C[bi%C.length];void e.offsetWidth;e.classList.add('brilla');bi++},2200);   /* titila de a uno, en orden */setInterval(function(){pag++;ult=''},6000);dib();})();
 </script>
+<script>/* 16 dic 2026 (Aníbal): el TV dice en voz alta el pedido listo: «¡Pedido 8, Isac Arteaga! Tu pizza está lista» (dos veces). La voz es del navegador del TV (gratis); si no tiene voz, suena un timbre. El navegador solo deja sonar después de tocar «Activar voz» una vez */
+(function(){
+ var act=false,ctx=null,dicho={};
+ try{act=localStorage.getItem('pg_tv_voz')==='1'}catch(e){}
+ var b=document.createElement('button');b.id='btnVoz';b.textContent='🔊 Activar voz';
+ b.style.cssText='position:fixed;right:1.5vw;bottom:1.5vw;z-index:99999;font:800 2vw Arial;padding:1vw 2vw;border-radius:2vw;border:.3vw solid #111;background:#F5B800;color:#111;cursor:pointer';
+ function quita(){b.style.display='none'}
+ b.onclick=function(){act=true;try{localStorage.setItem('pg_tv_voz','1')}catch(e){}try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}hablar('Voz activada');quita()};
+ document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);try{b.focus()}catch(e){}});
+ if(document.body){document.body.appendChild(b);try{b.focus()}catch(e){}}
+ /* si ya estaba activada, el primer toque o tecla del control la vuelve a prender (los TV piden un toque cada vez que abren) */
+ function primero(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}act=true;quita();document.removeEventListener('keydown',primero);document.removeEventListener('click',primero)}
+ document.addEventListener('keydown',primero);document.addEventListener('click',primero);
+ function timbre(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();[0,.35].forEach(function(d,i){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=i?660:880;g.gain.setValueAtTime(.4,ctx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d+.5);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.5)})}catch(e){}}
+ function vozEs(){try{var v=speechSynthesis.getVoices()||[];return v.find(function(x){return /^es[-_](CO|MX|US|419)/i.test(x.lang)})||v.find(function(x){return /^es/i.test(x.lang)})||null}catch(e){return null}}
+ function hablar(t){if(!('speechSynthesis' in window)){timbre();return false}try{var u=new SpeechSynthesisUtterance(t);u.lang='es-CO';var v=vozEs();if(v)u.voice=v;u.rate=.95;u.volume=1;speechSynthesis.speak(u);return true}catch(e){timbre();return false}}
+ window.pgVoz=function(L){if(!act)return;(L||[]).forEach(function(x){var k=x[0]+'|'+x[2];if(dicho[k])return;dicho[k]=1;var nom=String(x[1]||'').trim(),t='¡Pedido '+x[0]+(nom?', '+nom:'')+'! Tu pizza está lista';timbre();setTimeout(function(){if(hablar(t))hablar(t)},900)})};
+ if(typeof pinta==='function'){var _pv=pinta;pinta=function(nv){_pv(nv);if(nv)try{window.pgVoz(tanda)}catch(e){}}}
+})();</script>
 <script src="ruleta-tv.js"></script><!-- 14 dic 2026 (Aníbal): La Pizza Ruleta en el televisor (archivo aparte) -->
 <script>
 /* 14 dic 2026 (Aníbal): el nombre siempre completo; si no cabe, la letra se achica */
