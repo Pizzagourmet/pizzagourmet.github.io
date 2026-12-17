@@ -25,6 +25,9 @@ body{display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystem
 .switch button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;padding:8px 0;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .switch button[aria-selected="true"]{background:var(--yel);color:#000}
 #modo{flex:none;margin-left:8px;border:1px solid #2e2e2e;background:#161616;color:var(--yel);border-radius:999px;padding:0 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.switch{min-width:0}
+/* 16 dic 2026 (Aníbal): en el celular no sale el botón vertical/horizontal (descuadraba la pantalla) */
+@media (max-width:760px){#modo{display:none}}
 .marco{flex:1 1 auto;position:relative;padding-bottom:env(safe-area-inset-bottom,0px)}
 .marco iframe{position:absolute;top:0;left:0;width:100%;height:calc(100% - env(safe-area-inset-bottom,0px));border:0;background:var(--bg)}
 .marco iframe[hidden]{display:none}
@@ -79,7 +82,7 @@ body{display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystem
   /* 16 dic 2026 (Aníbal): botón para ver cada página en VERTICAL (columna angosta, como celular) u HORIZONTAL (a lo ancho de la pantalla) */
   var modo = 'v'; try { modo = localStorage.getItem('pg_fam_modo') || 'v'; } catch (e) {}
   var CSSH = '.wrap,main,.app{max-width:1500px!important}.card.lista{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:18px}.card.lista>div:first-child:not(.it){grid-column:1/-1}.hx-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}';
-  function aplicar(fr){ try { var d = fr.contentDocument; if (!d || !d.head) return; var st = d.getElementById('pgModoH'); if (modo === 'h') { if (!st) { st = d.createElement('style'); st.id = 'pgModoH'; st.textContent = CSSH; d.head.appendChild(st); } } else if (st) st.remove(); } catch (e) {} }
+  function aplicar(fr){ try { var d = fr.contentDocument; if (!d || !d.head) return; var st = d.getElementById('pgModoH'); if (modo === 'h' && window.innerWidth > 760) { if (!st) { st = d.createElement('style'); st.id = 'pgModoH'; st.textContent = CSSH; d.head.appendChild(st); } } else if (st) st.remove(); } catch (e) {} }
   function pintarModo(){ document.getElementById('modo').textContent = modo === 'h' ? '📱 Ver vertical' : '🖥️ Ver horizontal';   /* 16 dic 2026 (Aníbal): el botón dice a qué vista cambia */ document.querySelectorAll('.marco iframe').forEach(aplicar); }
   document.querySelectorAll('.marco iframe').forEach(function(fr){ fr.addEventListener('load', function(){ aplicar(fr); }); });
   document.getElementById('modo').addEventListener('click', function(){ modo = modo === 'h' ? 'v' : 'h'; try { localStorage.setItem('pg_fam_modo', modo); } catch (e) {} pintarModo(); });
