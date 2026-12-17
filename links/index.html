@@ -13,47 +13,47 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
-.w{position:relative;max-width:480px;margin:0 auto;padding:22px 18px 40px}
+.w{position:relative;max-width:480px;margin:0 auto;padding:14px 14px 22px}
 /* rebanadas flotando de fondo */
 .lluvia{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.lluvia i{position:absolute;top:-40px;font-style:normal;opacity:.13;animation:cae linear infinite}
+.lluvia i{position:absolute;top:-40px;font-style:normal;opacity:.22;animation:cae linear infinite}
 @keyframes cae{to{transform:translateY(115vh) rotate(360deg)}}
 .c{position:relative;z-index:1}
-.logo{width:170px;display:block;margin:0 auto}
+.logo{width:120px;display:block;margin:0 auto}
 /* héroe con Pizzerito */
-.hero{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-top:6px;height:230px}
-.brillo{position:absolute;left:50%;bottom:6px;width:300px;height:300px;transform:translateX(-62%);background:radial-gradient(circle,rgba(255,210,0,.38) 0%,rgba(255,210,0,.10) 42%,transparent 68%);border-radius:50%;animation:late 3s ease-in-out infinite}
-@keyframes late{50%{opacity:.6;transform:translateX(-62%) scale(.92)}}
-.pz{position:relative;height:220px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7));animation:salta 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.hero{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:14px;height:140px}
+.brillo{position:absolute;left:50%;bottom:6px;width:190px;height:190px;transform:translateX(-70%);background:radial-gradient(circle,rgba(255,210,0,.38) 0%,rgba(255,210,0,.10) 42%,transparent 68%);border-radius:50%;animation:late 3s ease-in-out infinite}
+@keyframes late{50%{opacity:.6;transform:translateX(-70%) scale(.92)}}
+.pzw{position:relative;animation:salta 2.6s ease-in-out infinite;transform-origin:50% 100%}.gorro{position:absolute;width:74px;left:16px;top:-26px;transform:rotate(-14deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}.pz{display:block;height:128px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))}
 @keyframes salta{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
-.globo{position:relative;align-self:center;margin-bottom:40px;background:#FFD200;color:#000;font-weight:900;font-size:15.5px;line-height:1.25;padding:12px 14px;border-radius:18px 18px 18px 4px;max-width:175px;box-shadow:0 6px 0 #b89500;animation:aparece .7s .3s both cubic-bezier(.3,1.6,.5,1)}
-.globo small{display:block;font-weight:700;font-size:12.5px;margin-top:3px;color:#3a3000}
+.globo{position:relative;align-self:center;margin-bottom:24px;background:#FFD200;color:#000;font-weight:900;font-size:14px;line-height:1.2;padding:9px 12px;border-radius:18px 18px 18px 4px;max-width:175px;box-shadow:0 6px 0 #b89500;animation:aparece .7s .3s both cubic-bezier(.3,1.6,.5,1)}
+.globo small{display:block;font-weight:700;font-size:12px;margin-top:3px;color:#3a3000}
 @keyframes aparece{from{opacity:0;transform:scale(.4) translateY(20px)}}
-.lema{text-align:center;margin:14px 0 2px;font-weight:900;font-size:22px;letter-spacing:.2px}
+.luces{display:flex;justify-content:space-between;margin:4px 6px 0;height:14px;border-top:2px solid #2d4a1f;border-radius:50%/0 0 100% 100%}.luces span{width:9px;height:13px;border-radius:50% 50% 45% 45%;margin-top:-2px;animation:titila 1.2s infinite alternate}@keyframes titila{to{opacity:.25}}.lema{text-align:center;margin:6px 0 0;font-weight:900;font-size:18px;letter-spacing:.2px}
 .lema b{color:#FFD200}
-.sub{text-align:center;color:#a8a8a8;font-size:13.5px}
+.sub{display:none}
 /* sedes */
-.sede{position:relative;margin-top:16px;background:linear-gradient(160deg,#171717,#0b0b0b);border:1px solid #2a2a2a;border-radius:22px;padding:15px 15px 14px;overflow:hidden;animation:sube .6s both}
+.sede{position:relative;margin-top:10px;background:linear-gradient(160deg,#171717,#0b0b0b);border:1px solid #2a2a2a;border-radius:18px;padding:11px 12px 12px;overflow:hidden;animation:sube .6s both}
 .sede:nth-child(2){animation-delay:.08s}.sede:nth-child(3){animation-delay:.16s}.sede:nth-child(4){animation-delay:.24s}
 @keyframes sube{from{opacity:0;transform:translateY(24px)}}
 .sede:before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,210,0,.16),transparent 70%)}
-.sh{display:flex;align-items:center;gap:12px}
-.ic{flex:none;width:46px;height:46px;border-radius:14px;background:#FFD200;color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 #b89500}
-.sn{font-size:19px;font-weight:900;line-height:1.1}
-.sc{color:#9e9e9e;font-size:12.5px;margin-top:3px}
-.est{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#1d1d1d;color:#bdbdbd}
+.sh{display:flex;align-items:center;gap:10px}
+.ic{flex:none;width:38px;height:38px;border-radius:12px;background:#FFD200;color:#000;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 0 #b89500}
+.sn{font-size:17px;font-weight:900;line-height:1.1}
+.sc{color:#9e9e9e;font-size:12px;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.est{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#1d1d1d;color:#bdbdbd}
 .est.ab{background:rgba(37,211,102,.12);color:#3ee07f}
 .est .pt{width:8px;height:8px;border-radius:50%;background:#777}
 .est.ab .pt{background:#25D366;box-shadow:0 0 0 0 rgba(37,211,102,.7);animation:pulso 1.6s infinite}
 @keyframes pulso{70%{box-shadow:0 0 0 8px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
 .hr{color:#8a8a8a;font-size:12px;margin-top:6px}
-.bs{display:flex;gap:8px;margin-top:12px}
-.b{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:900;font-size:15px;border-radius:999px;padding:13px 8px;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.bs{display:flex;gap:8px;margin-top:10px}
+.b{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:900;font-size:15px;border-radius:999px;padding:12px 8px;-webkit-tap-highlight-color:transparent;transition:transform .1s}
 .b:active{transform:scale(.96)}
 .p{background:#FFD200;color:#000;box-shadow:0 4px 0 #b89500}
 .wa{flex:.8;background:#25D366;color:#04210f;box-shadow:0 4px 0 #168a42}
 .wa svg{width:18px;height:18px}
-.pie{text-align:center;margin-top:28px}
+.pie{text-align:center;margin-top:14px}
 .pie .j{color:#FFD200;font-weight:800;font-size:13px}
 .pie .f{color:#666;font-size:11.5px;margin-top:6px}
 </style>
@@ -65,11 +65,11 @@ html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMac
 
   <div class="hero">
     <div class="brillo"></div>
-    <img class="pz" src="../pedir/pizzerito.webp" alt="Pizzerito">
-    <div class="globo">¡Hola! Soy Pizzerito 👋<small>¿De qué sede me pides hoy?</small></div>
+    <div class="pzw"><img class="pz" src="../pedir/pizzerito.webp" alt="Pizzerito"><svg class="gorro" viewBox="0 0 120 90"><path d="M8 70 C30 20 70 0 104 22 C92 30 86 44 84 60 Z" fill="#D7141F"/><path d="M104 22 C92 30 86 44 84 60" fill="none" stroke="#9e0c14" stroke-width="3"/><rect x="0" y="60" width="96" height="22" rx="11" fill="#fff"/><circle cx="106" cy="26" r="12" fill="#fff"/></svg></div>
+    <div class="globo">¡Feliz Navidad! 🎄<small>Soy Pizzerito, ¿de qué sede me pides hoy?</small></div>
   </div>
 
-  <div class="lema">Pizza, <b>juegos</b> y familia 🍕</div>
+  <div class="luces" id="luces"></div><div class="lema">Pizza, <b>juegos</b> y familia 🎄</div>
   <div class="sub">Pide en línea o escríbenos por WhatsApp</div>
 
   <div id="sedes"></div>
@@ -97,22 +97,22 @@ function horaTx(x) { var h = Math.floor(x), m = Math.round((x - h) * 60), ap = h
 function ahoraBogota() { var u = new Date(Date.now() - 5 * 3600e3); return { d: u.getUTCDay(), h: u.getUTCHours() + u.getUTCMinutes() / 60 }; }
 function estado(s) {
   var a = ahoraBogota(), hh = s.h(a.d);
-  if (a.h >= hh[0] && a.h < hh[1]) return { ab: true, tx: "Abierto ahora · hasta las " + horaTx(hh[1]) };
-  if (a.h < hh[0]) return { ab: false, tx: "Abre hoy a las " + horaTx(hh[0]) + " · ya puedes programar" };
-  return { ab: false, tx: "Abre mañana a las " + horaTx(s.h((a.d + 1) % 7)[0]) + " · ya puedes programar" };
+  if (a.h >= hh[0] && a.h < hh[1]) return { ab: true, tx: "Abierto · hasta las " + horaTx(hh[1]) };
+  if (a.h < hh[0]) return { ab: false, tx: "Abre a las " + horaTx(hh[0]) };
+  return { ab: false, tx: "Abre mañana a las " + horaTx(s.h((a.d + 1) % 7)[0]) };
 }
 function pintar() {
   document.getElementById("sedes").innerHTML = SEDES.map(function (s) {
     var e = estado(s);
-    return '<div class="sede"><div class="sh"><div class="ic">' + s.ic + '</div><div><div class="sn">' + s.n + '</div><div class="sc">📍 ' + s.ciudad + '</div></div></div>' +
-      '<div class="est' + (e.ab ? " ab" : "") + '"><span class="pt"></span>' + e.tx + '</div><div class="hr">🕔 ' + s.hr + '</div>' +
+    return '<div class="sede"><div class="sh"><div class="ic">' + s.ic + '</div><div><div class="sn">' + s.n + '</div><div class="sc">📍 ' + s.ciudad + '<span class="est' + (e.ab ? " ab" : "") + '"><span class="pt"></span>' + e.tx + '</span></div></div></div>' +
       '<div class="bs"><a class="b p" href="https://pizzagourmet.github.io/pedir/?sede=' + s.id + '">🛵 Pedir en línea</a>' +
       '<a class="b wa" href="https://wa.me/' + s.wa + '">' + WA_SVG + ' WhatsApp</a></div></div>';
   }).join("");
 }
 pintar(); setInterval(pintar, 60000);
+(function () { var L = document.getElementById("luces"), c = ["#ff3b3b", "#FFD200", "#2ecc71", "#3ba4ff"], h = ""; for (var i = 0; i < 16; i++) h += '<span style="background:' + c[i % 4] + ';box-shadow:0 0 8px ' + c[i % 4] + ';animation-delay:' + (i % 3) * .4 + 's"></span>'; L.innerHTML = h; })();
 /* lluvia suave de pizzas */
-(function () { var L = document.getElementById("lluvia"), em = ["🍕", "🍕", "🧀", "🍄", "🎲"]; for (var i = 0; i < 14; i++) { var e = document.createElement("i"); e.textContent = em[i % em.length]; e.style.left = Math.random() * 100 + "%"; e.style.fontSize = (16 + Math.random() * 18) + "px"; e.style.animationDuration = (9 + Math.random() * 10) + "s"; e.style.animationDelay = (-Math.random() * 18) + "s"; L.appendChild(e); } })();
+(function () { var L = document.getElementById("lluvia"), em = ["❄️", "❄️", "🍕", "❄️", "🎄", "⭐", "❄️", "🎁"]; for (var i = 0; i < 14; i++) { var e = document.createElement("i"); e.textContent = em[i % em.length]; e.style.left = Math.random() * 100 + "%"; e.style.fontSize = (16 + Math.random() * 18) + "px"; e.style.animationDuration = (9 + Math.random() * 10) + "s"; e.style.animationDelay = (-Math.random() * 18) + "s"; L.appendChild(e); } })();
 </script>
 </body>
 </html>
