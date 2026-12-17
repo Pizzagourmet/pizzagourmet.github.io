@@ -3,71 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pizza Gourmet · Pide aquí</title>
+<title>Pizza Gourmet · Pide aquí 🍕</title>
 <meta name="description" content="Pide tu pizza en línea o por WhatsApp en las 4 sedes de Pizza Gourmet.">
-<meta property="og:title" content="Pizza Gourmet · Pide aquí">
-<meta property="og:description" content="Escoge tu sede y pide en línea o por WhatsApp 🍕">
+<meta property="og:title" content="Pizza Gourmet · Pide aquí 🍕">
+<meta property="og:description" content="Escoge tu sede y pide en línea o por WhatsApp">
 <meta property="og:image" content="https://pizzagourmet.github.io/pedir/logo.png">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../pedir/icono-192.png">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.w{max-width:480px;margin:0 auto;padding:28px 18px 40px}
-.top{text-align:center}
-.logo{width:190px;max-width:60%;display:block;margin:0 auto 10px}
-.lema{color:#FFD200;font-weight:800;font-size:15px;letter-spacing:.3px}
-.sub{color:#bdbdbd;font-size:13.5px;margin-top:4px}
-.sede{margin-top:18px;background:#111;border:1px solid #262626;border-radius:18px;padding:14px}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.sn{font-size:18px;font-weight:900}
-.sc{color:#9e9e9e;font-size:12.5px;white-space:nowrap}
-.hr{color:#9e9e9e;font-size:12.5px;margin:3px 0 10px}
-.b{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;font-size:15.5px;border-radius:999px;padding:13px 10px;margin-top:8px;-webkit-tap-highlight-color:transparent}
-.b:active{transform:scale(.98)}
-.p{background:#FFD200;color:#000}
-.wa{background:#000;color:#fff;border:1.5px solid #25D366}
-.wa span{color:#25D366}
-.pie{text-align:center;color:#757575;font-size:12px;margin-top:26px}
+html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+.w{position:relative;max-width:480px;margin:0 auto;padding:22px 18px 40px}
+/* rebanadas flotando de fondo */
+.lluvia{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.lluvia i{position:absolute;top:-40px;font-style:normal;opacity:.13;animation:cae linear infinite}
+@keyframes cae{to{transform:translateY(115vh) rotate(360deg)}}
+.c{position:relative;z-index:1}
+.logo{width:170px;display:block;margin:0 auto}
+/* héroe con Pizzerito */
+.hero{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-top:6px;height:230px}
+.brillo{position:absolute;left:50%;bottom:6px;width:300px;height:300px;transform:translateX(-62%);background:radial-gradient(circle,rgba(255,210,0,.38) 0%,rgba(255,210,0,.10) 42%,transparent 68%);border-radius:50%;animation:late 3s ease-in-out infinite}
+@keyframes late{50%{opacity:.6;transform:translateX(-62%) scale(.92)}}
+.pz{position:relative;height:220px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7));animation:salta 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes salta{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.globo{position:relative;align-self:center;margin-bottom:40px;background:#FFD200;color:#000;font-weight:900;font-size:15.5px;line-height:1.25;padding:12px 14px;border-radius:18px 18px 18px 4px;max-width:175px;box-shadow:0 6px 0 #b89500;animation:aparece .7s .3s both cubic-bezier(.3,1.6,.5,1)}
+.globo small{display:block;font-weight:700;font-size:12.5px;margin-top:3px;color:#3a3000}
+@keyframes aparece{from{opacity:0;transform:scale(.4) translateY(20px)}}
+.lema{text-align:center;margin:14px 0 2px;font-weight:900;font-size:22px;letter-spacing:.2px}
+.lema b{color:#FFD200}
+.sub{text-align:center;color:#a8a8a8;font-size:13.5px}
+/* sedes */
+.sede{position:relative;margin-top:16px;background:linear-gradient(160deg,#171717,#0b0b0b);border:1px solid #2a2a2a;border-radius:22px;padding:15px 15px 14px;overflow:hidden;animation:sube .6s both}
+.sede:nth-child(2){animation-delay:.08s}.sede:nth-child(3){animation-delay:.16s}.sede:nth-child(4){animation-delay:.24s}
+@keyframes sube{from{opacity:0;transform:translateY(24px)}}
+.sede:before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,210,0,.16),transparent 70%)}
+.sh{display:flex;align-items:center;gap:12px}
+.ic{flex:none;width:46px;height:46px;border-radius:14px;background:#FFD200;color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 #b89500}
+.sn{font-size:19px;font-weight:900;line-height:1.1}
+.sc{color:#9e9e9e;font-size:12.5px;margin-top:3px}
+.est{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#1d1d1d;color:#bdbdbd}
+.est.ab{background:rgba(37,211,102,.12);color:#3ee07f}
+.est .pt{width:8px;height:8px;border-radius:50%;background:#777}
+.est.ab .pt{background:#25D366;box-shadow:0 0 0 0 rgba(37,211,102,.7);animation:pulso 1.6s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 8px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.hr{color:#8a8a8a;font-size:12px;margin-top:6px}
+.bs{display:flex;gap:8px;margin-top:12px}
+.b{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:900;font-size:15px;border-radius:999px;padding:13px 8px;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.b:active{transform:scale(.96)}
+.p{background:#FFD200;color:#000;box-shadow:0 4px 0 #b89500}
+.wa{flex:.8;background:#25D366;color:#04210f;box-shadow:0 4px 0 #168a42}
+.wa svg{width:18px;height:18px}
+.pie{text-align:center;margin-top:28px}
+.pie .j{color:#FFD200;font-weight:800;font-size:13px}
+.pie .f{color:#666;font-size:11.5px;margin-top:6px}
 </style>
 </head>
 <body>
-<div class="w">
-  <div class="top">
-    <img class="logo" src="../pedir/logo.png" alt="Pizza Gourmet">
-    <div class="lema">🍕 Pizza, juegos y familia</div>
-    <div class="sub">Escoge tu sede y pide en línea o por WhatsApp</div>
+<div class="lluvia" id="lluvia"></div>
+<div class="w c">
+  <img class="logo" src="../pedir/logo.png" alt="Pizza Gourmet">
+
+  <div class="hero">
+    <div class="brillo"></div>
+    <img class="pz" src="../pedir/pizzerito.webp" alt="Pizzerito">
+    <div class="globo">¡Hola! Soy Pizzerito 👋<small>¿De qué sede me pides hoy?</small></div>
   </div>
 
-  <div class="sede">
-    <div class="sh"><div class="sn">Nuestro Urabá</div><div class="sc">📍 Apartadó</div></div>
-    <div class="hr">🕛 Todos los días de 12 m a 9 pm</div>
-    <a class="b p" href="https://pizzagourmet.github.io/pedir/?sede=uraba">🛵 Pedir en línea</a>
-    <a class="b wa" href="https://wa.me/573134897100"><span>💬</span> Escribir por WhatsApp</a>
-  </div>
+  <div class="lema">Pizza, <b>juegos</b> y familia 🍕</div>
+  <div class="sub">Pide en línea o escríbenos por WhatsApp</div>
 
-  <div class="sede">
-    <div class="sh"><div class="sn">Ortíz</div><div class="sc">📍 Apartadó</div></div>
-    <div class="hr">🕔 Lunes a viernes 5 a 10 pm · sáb. y dom. hasta 10:30 pm</div>
-    <a class="b p" href="https://pizzagourmet.github.io/pedir/?sede=ortiz">🛵 Pedir en línea</a>
-    <a class="b wa" href="https://wa.me/573226692181"><span>💬</span> Escribir por WhatsApp</a>
-  </div>
+  <div id="sedes"></div>
 
-  <div class="sede">
-    <div class="sh"><div class="sn">Turbo</div><div class="sc">📍 Turbo</div></div>
-    <div class="hr">🕔 Lunes a viernes 5 a 10 pm · sáb. y dom. hasta 11 pm</div>
-    <a class="b p" href="https://pizzagourmet.github.io/pedir/?sede=turbo">🛵 Pedir en línea</a>
-    <a class="b wa" href="https://wa.me/573228692857"><span>💬</span> Escribir por WhatsApp</a>
+  <div class="pie">
+    <div class="j">🎲 Stop · Parqués · Escalera · Subsoccer</div>
+    <div class="f">Pizza Gourmet · Domicilios y para recoger</div>
   </div>
-
-  <div class="sede">
-    <div class="sh"><div class="sn">Nuestro Montería</div><div class="sc">📍 Montería</div></div>
-    <div class="hr">🕛 12 m a 9 pm · vie. y sáb. hasta 9:30 pm</div>
-    <a class="b p" href="https://pizzagourmet.github.io/pedir/?sede=monteria">🛵 Pedir en línea</a>
-    <a class="b wa" href="https://wa.me/573147273717"><span>💬</span> Escribir por WhatsApp</a>
-  </div>
-
-  <div class="pie">Pizza Gourmet · Domicilios y para recoger</div>
 </div>
+
+<script>
+var WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+/* horario por día de la semana (0 = domingo): [abre, cierra] en horas */
+var SEDES = [
+  { id: "uraba", n: "Nuestro Urabá", ciudad: "Apartadó", ic: "🍕", wa: "573134897100", hr: "Todos los días · 12 m a 9 pm",
+    h: function (d) { return [12, 21]; } },
+  { id: "ortiz", n: "Ortíz", ciudad: "Apartadó", ic: "🔥", wa: "573226692181", hr: "Lun a vie 5 a 10 pm · sáb y dom hasta 10:30 pm",
+    h: function (d) { return [17, (d === 0 || d === 6) ? 22.5 : 22]; } },
+  { id: "turbo", n: "Turbo", ciudad: "Turbo", ic: "🌴", wa: "573228692857", hr: "Lun a vie 5 a 10 pm · sáb y dom hasta 11 pm",
+    h: function (d) { return [17, (d === 0 || d === 6) ? 23 : 22]; } },
+  { id: "monteria", n: "Nuestro Montería", ciudad: "Montería", ic: "⭐", wa: "573147273717", hr: "Todos los días 12 m a 9 pm · vie y sáb hasta 9:30 pm",
+    h: function (d) { return [12, (d === 5 || d === 6) ? 21.5 : 21]; } }
+];
+function horaTx(x) { var h = Math.floor(x), m = Math.round((x - h) * 60), ap = h >= 12 ? "pm" : "am", h12 = h % 12 || 12; if (h === 12 && m === 0) return "12 m"; return h12 + (m ? ":" + String(m).padStart(2, "0") : "") + " " + ap; }
+function ahoraBogota() { var u = new Date(Date.now() - 5 * 3600e3); return { d: u.getUTCDay(), h: u.getUTCHours() + u.getUTCMinutes() / 60 }; }
+function estado(s) {
+  var a = ahoraBogota(), hh = s.h(a.d);
+  if (a.h >= hh[0] && a.h < hh[1]) return { ab: true, tx: "Abierto ahora · hasta las " + horaTx(hh[1]) };
+  if (a.h < hh[0]) return { ab: false, tx: "Abre hoy a las " + horaTx(hh[0]) + " · ya puedes programar" };
+  return { ab: false, tx: "Abre mañana a las " + horaTx(s.h((a.d + 1) % 7)[0]) + " · ya puedes programar" };
+}
+function pintar() {
+  document.getElementById("sedes").innerHTML = SEDES.map(function (s) {
+    var e = estado(s);
+    return '<div class="sede"><div class="sh"><div class="ic">' + s.ic + '</div><div><div class="sn">' + s.n + '</div><div class="sc">📍 ' + s.ciudad + '</div></div></div>' +
+      '<div class="est' + (e.ab ? " ab" : "") + '"><span class="pt"></span>' + e.tx + '</div><div class="hr">🕔 ' + s.hr + '</div>' +
+      '<div class="bs"><a class="b p" href="https://pizzagourmet.github.io/pedir/?sede=' + s.id + '">🛵 Pedir en línea</a>' +
+      '<a class="b wa" href="https://wa.me/' + s.wa + '">' + WA_SVG + ' WhatsApp</a></div></div>';
+  }).join("");
+}
+pintar(); setInterval(pintar, 60000);
+/* lluvia suave de pizzas */
+(function () { var L = document.getElementById("lluvia"), em = ["🍕", "🍕", "🧀", "🍄", "🎲"]; for (var i = 0; i < 14; i++) { var e = document.createElement("i"); e.textContent = em[i % em.length]; e.style.left = Math.random() * 100 + "%"; e.style.fontSize = (16 + Math.random() * 18) + "px"; e.style.animationDuration = (9 + Math.random() * 10) + "s"; e.style.animationDelay = (-Math.random() * 18) + "s"; L.appendChild(e); } })();
+</script>
 </body>
 </html>
