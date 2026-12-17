@@ -84,6 +84,7 @@ h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
 .ops.g.g3 .op{flex-direction:row;justify-content:flex-start;text-align:left;min-height:46px;padding:5px 8px 5px 6px;gap:8px;font-size:13px}
 .ops.g.g3 .op .ic{width:34px;height:34px;flex:none}
 .ops.g.g3 .op.full{justify-content:center}
+.op .icq{display:inline-flex;align-items:center;justify-content:center;font-size:27px;line-height:1;flex:none}.ops.g.g3 .op .icq{width:34px;height:34px}
 @media (max-width:389px){.ops.g.g3 .op{font-size:12px;gap:6px}.ops.g.g3 .op .ic{width:30px;height:30px}}
 .grp .gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .grp .gt b{font-size:15px}
@@ -918,7 +919,8 @@ const nomIng = x => x === "Queso mozzarella 🧀" ? "Queso adicional 🧀" : x; 
 const ING_DIR = location.hostname.endsWith("pizzagourmet.com.co") ? "/ing/" : "/pedir/ing/";
 const SPR = [["peperoni","peperoni",26],["salami","salami",29],["jamón","jamon",24],["chorizo","chorizo",22],["salchicha","salchicha",20],["carne","carne-molida",19],["boloñesa","bolonesa",21],["ropa","ropa-vieja",24],["pollo bbq","pollo-bbq",22],["pollo","pollo",22],["piña caram","pina-caramelizada",15],["piña","pina",15],["bocadillo","bocadillo",15],["maíz","maiz",18],["champi","champinones",21],["chicharr","chicharron",21],["pernil","pernil",24],["queso","queso",22],["tocineta caram","tocineta-caramelizada",24],["tocineta","tocineta",24]];
 function sprDe(nom) { const n = limpio(nom).toLowerCase(); return SPR.find(([k]) => n.startsWith(k)) || null; }
-function icono(nom) { const sp = sprDe(nom); return sp ? '<img class="ic" src="' + ING_DIR + sp[1] + '-0.webp" alt="" loading="lazy">' : ""; }
+function icono(nom) { if (/queso/i.test(nom)) return '<span class="ic icq">🧀</span>';   /* 16 dic 2026 (Aníbal): el queso con su triángulo, que se vea */
+  const sp = sprDe(nom); return sp ? '<img class="ic" src="' + ING_DIR + sp[1] + '-0.webp" alt="" loading="lazy">' : ""; }
 function pieza(nom, x, y, r) {
   const a = Math.round(r() * 360), t = "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + a + ")";
   const sp = sprDe(nom);
