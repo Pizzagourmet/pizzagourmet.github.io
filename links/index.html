@@ -36,6 +36,10 @@ html,body{margin:0;background:#000;overflow-x:hidden}
   <div class="pz"><img src="pz.webp" alt="Pizzerito"></div>
 </div>
 <script>
+/* 16 dic 2026 (Aníbal): métricas (visitas y clics por botón) para el tablero */
+var EV_URL = "https://pizzerito.soyanibaldiaz.workers.dev/links/ev?e=";
+function ev(e) { try { if (navigator.sendBeacon && navigator.sendBeacon(EV_URL + e)) return; } catch (x) {} try { fetch(EV_URL + e, { method: "POST", mode: "no-cors", keepalive: true }); } catch (x) {} }
+(function () { ev("visita"); if (/Instagram/i.test(navigator.userAgent)) ev("visita_ig"); try { var d = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); if (localStorage.getItem("pg_links_dia") !== d) { localStorage.setItem("pg_links_dia", d); ev("unico"); } } catch (x) {} })();
 (function () {
   var LZ = document.getElementById("lz");
   /* botones: izquierda, arriba, ancho y alto en % de la imagen */
@@ -45,7 +49,7 @@ html,body{margin:0;background:#000;overflow-x:hidden}
     [[19.4, 37.1, "https://pizzagourmet.github.io/pedir/?sede=" + s[0], "Pedir en línea"], [58.4, 35.0, "https://wa.me/" + s[1], "Pedir por WhatsApp"]].forEach(function (b, j) {
       var a = document.createElement("a"); a.className = "btn"; a.href = b[2]; a.setAttribute("aria-label", b[3] + " " + s[0]);
       a.style.left = b[0] + "%"; a.style.top = FILAS[i] + "%"; a.style.width = b[1] + "%"; a.style.height = H + "%";
-      a.style.setProperty("--d", (i * 0.35 + j * 0.15).toFixed(2) + "s"); LZ.appendChild(a);
+      a.style.setProperty("--d", (i * 0.35 + j * 0.15).toFixed(2) + "s"); a.addEventListener("click", function () { ev((j ? "wa_" : "pedir_") + s[0]); }); LZ.appendChild(a);
     });
   });
   /* focos de las ramas de arriba */
