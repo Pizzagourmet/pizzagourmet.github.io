@@ -79,6 +79,12 @@ h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
 .ops.g.g3 .op.full{flex-direction:row;min-height:40px;font-size:13px}
 .ops.g.g3 .op .q{position:absolute;top:3px;right:4px}
 .ops.g.g3 .op{position:relative}
+/* 16 dic 2026 (Aníbal): ingredientes con la foto al lado del nombre, en 2 columnas (más compacto) */
+.ops.g.g3{grid-template-columns:repeat(2,1fr)}
+.ops.g.g3 .op{flex-direction:row;justify-content:flex-start;text-align:left;min-height:46px;padding:5px 8px 5px 6px;gap:8px;font-size:13px}
+.ops.g.g3 .op .ic{width:34px;height:34px;flex:none}
+.ops.g.g3 .op.full{justify-content:center}
+@media (max-width:389px){.ops.g.g3 .op{font-size:12px;gap:6px}.ops.g.g3 .op .ic{width:30px;height:30px}}
 .grp .gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .grp .gt b{font-size:15px}
 .tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#efefef;color:var(--mut);white-space:nowrap}
