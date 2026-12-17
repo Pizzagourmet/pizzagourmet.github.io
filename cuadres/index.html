@@ -691,7 +691,7 @@ function pHoy(){
     '<button type="button" data-a="dia" data-d="1" aria-label="Día siguiente"' + (op.fecha >= hoyOp ? ' disabled' : '') + '>›</button></div>';
   if (diaVer) h += '<button type="button" class="volverHoy" data-a="diaHoy">Volver a hoy</button>';
   h += '<div class="hoy-sub">' + (op.elegido ? 'Cierres del ' : op.anoche ? 'Cierres de anoche · ' : 'Cierres de hoy · ') + esc(fechaCorta(op.fecha)) + ' · ' + llegaron + ' de 4 sedes</div>';
-  h += '<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;margin:4px 0 6px">📊 Comparar con <input type="date" value="' + cF + '" max="' + hoyOp + '" onchange="cmpCambiar(this.value)" style="font:inherit;padding:4px 8px;border-radius:10px;border:1px solid #444;background:transparent;color:inherit"></div>';
+  h += '<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;margin:4px 0 6px">📊 Comparar con <input type="date" id="cmpInp" value="' + cF + '" max="' + hoyOp + '" style="font:inherit;padding:4px 8px;border-radius:10px;border:1px solid #444;background:transparent;color:inherit"></div>';
   h += '<div class="pill fija">' + $m(total) + '</div>';
   if (llegaron) { var cTotAll = 0; DATOS.forEach(function(s){ cTotAll += s.todos.filter(function(c){ return c.fecha === cF; }).reduce(function(a,c){ return a + c.total; }, 0); });
     h += '<div style="text-align:center;margin:-2px 0 8px">' + cmpTxt(total, cTotAll, 'Total ' + cEt).replace('display:block', 'display:inline-block') + '</div>'; }
@@ -1081,6 +1081,7 @@ function refrescarYa(){
   leerUnaVez(function(err){ cargandoRef = false; if (DATOS) pintar(); toast(err ? 'No se pudo actualizar: ' + (err.message || 'revisa la conexión') : '✓ Actualizado ' + horaYa(), !!err); });
 }
 document.addEventListener('change', function(ev){
+  if (ev.target && ev.target.id === 'cmpInp'){ cmpCambiar(ev.target.value); return; }
   if (ev.target && ev.target.id === 'diaInp' && ev.target.value){ diaVer = ev.target.value >= diaOperativo().fecha ? null : ev.target.value; pintar(); }
 });
 document.addEventListener('click', function(ev){
