@@ -372,6 +372,9 @@ function pGastos(){
 }
 function gSubir(){
   if (!G.archivos.length){ G.msg = {k:'bad', t:'Toma la foto o escoge el archivo del gasto.'}; pintar(); return; }
+  /* 17 dic 2026 (Aníbal): los DOMICILIOS no se suben por aquí: solo con la liquidación impresa de Midomi, por Pizzerito IAsistente, que la compara con Midomi */
+  if ((G.clase === 'gasto' || G.clase === 'gastonequi') && /domicil|domici|domi\b|domis\b|repartid|liquidaci|mensajer/i.test(G.nota || '') && !/compra/i.test(G.nota || '')){
+    G.msg = {k:'bad', t:'🛵 Los domicilios NO se suben aquí. Imprime la liquidación de cada domiciliario desde Midomi Caja y mándale la foto a Pizzerito IAsistente por WhatsApp: él la compara con Midomi y la sube. A los domiciliarios solo se les paga lo que sale en Midomi. (Si son compras que hizo el domiciliario para la sede, escribe «COMPRAS: …» en la nota.)'}; pintar(); return; }
   if (G.clase !== 'cierre' && !G.negroOk){
     Promise.all(G.preps).then(function(ps){
       var neg = []; ps.forEach(function(p, i){ if (p && p.negro) neg.push(i); });
