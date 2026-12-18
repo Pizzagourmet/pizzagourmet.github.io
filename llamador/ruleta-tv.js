@@ -46,7 +46,10 @@
   const gira = () => { $("rtCv").style.transform = "rotate(" + ROT + "rad)"; };   /* 14 dic 2026: giro fluido (se rota la imagen, no se redibuja) */
   const ang = id => { const n = P.length, i = Math.max(0, P.findIndex(p => p.id === id)), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); };
   function son(f, d, v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(v || .15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
-  const espera = ms => new Promise(r => setTimeout(r, ms));
+  /* 18 dic 2026 (Aníbal, Montería: el conteo se quedó en 9): la espera ya no depende solo de setTimeout (el TV a veces lo congela); también revisa con el reloj y con cada cuadro */
+  const espera = ms => new Promise(r => { const fin = performance.now() + ms; let hecho = false; const ok = () => { if (!hecho) { hecho = true; clearInterval(iv); r(); } };
+    setTimeout(ok, ms); const iv = setInterval(() => { if (performance.now() >= fin) ok(); }, 250);
+    const chk = () => { if (hecho) return; if (performance.now() >= fin) ok(); else requestAnimationFrame(chk); }; requestAnimationFrame(chk); });
   async function jugar(ev) {
     ocupado = true;
     try {

@@ -420,7 +420,7 @@ function ajustaNom(el,lineas,minPx){if(!el)return;el.style.fontSize='';var f=par
 <script>/* 16 dic 2026 (Aníbal): Pac-Man (como el del juego) dando la vuelta al cuadro de pedidos y comiéndose porciones de pizza triangulares; la boca encaja con la punta de la porción */
 (function(){try{var st=document.createElement('style');st.textContent='#vl .zona{padding:3.8vh 4.4vh 3.6vh!important;position:relative}#pacZ{position:absolute;pointer-events:none;z-index:4}';document.head.appendChild(st)}catch(e){}
 var pos=0,ult=0,dots=[],perAnt=0,HALF=0.2*Math.PI;
-function loop(t){try{var Z=document.getElementById('vlZ'),V=document.getElementById('vl');
+function loop(t){try{var RT=document.getElementById('rulTv');if(RT&&RT.classList.contains('on')){requestAnimationFrame(loop);return}/* 18 dic 2026: con la ruleta en pantalla el Pac-Man se pausa (el TV no da para los dos) */var Z=document.getElementById('vlZ'),V=document.getElementById('vl');
  if(Z&&V&&Z.offsetWidth&&getComputedStyle(V).display!=='none'){var cv=document.getElementById('pacZ');if(!cv){cv=document.createElement('canvas');cv.id='pacZ';V.appendChild(cv)}
   var W=Z.offsetWidth,H=Z.offsetHeight,d=window.devicePixelRatio||1;cv.style.left=Z.offsetLeft+'px';cv.style.top=Z.offsetTop+'px';cv.style.width=W+'px';cv.style.height=H+'px';
   if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
