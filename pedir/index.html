@@ -1476,7 +1476,7 @@ function cerrarAdm() { $("admHoja").classList.remove("on"); document.body.style.
 /* 14 dic 2026 (Aníbal): pestaña «Pedidos» (panel de pedidos de todas las sedes), solo para él, como el ☰ */
 function abrirPedAdm() { const f = $("pedIf"); if (!f.src) f.src = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel"; $("pedHoja").classList.add("on"); document.body.style.overflow = "hidden"; }
 function cerrarPedAdm() { $("pedHoja").classList.remove("on"); document.body.style.overflow = ""; }
-try { if (admVisible()) { $("admBtn").style.display = ""; $("t2o").style.display = ""; $("tabs2").insertBefore($("t2o"), $("t2m")); } } catch (e) {}   /* 14 dic 2026 (Aníbal): para él el orden es Pedidos · Menú · Mis premios (clientes: Menú · Mis premios) */
+try { if (admVisible()) { $("admBtn").style.display = ""; } } catch (e) {}   /* 18 dic 2026 (Aníbal): la pestaña «Pedidos» ya NO sale en el menú de los clientes (ni en su celular); los pedidos se ven solo en la app de caja de cada sede y en la de las 4 sedes (/caja/) */   /* 14 dic 2026 (Aníbal): para él el orden es Pedidos · Menú · Mis premios (clientes: Menú · Mis premios) */
 function verTab(t) {
   if (typeof CAJA !== "undefined" && CAJA) return; TAB = t;
   $("t2m").classList.toggle("on", t === "menu"); $("t2p").classList.toggle("on", t === "prem");
