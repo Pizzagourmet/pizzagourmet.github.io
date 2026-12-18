@@ -149,7 +149,8 @@ body.vert #gr.v1 .c{border:none;border-radius:4vh 4vh 0 0;box-shadow:none;backgr
 body.vert #gr.v1 .pp{display:block;background:#111;color:#fff;font-size:9vh;font-weight:900;font-style:italic;letter-spacing:.3vh;border-radius:10vh;padding:.6vw 10vh;border:.7vh solid #F5B800;box-shadow:0 0 0 .5vh #111}
 body.vert #gr.v1 .nw{display:flex;align-items:center;justify-content:center;gap:2vh}
 body.vert #gr.v1 .ry{display:block;width:14vh;height:14vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23fff' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='70' y1='20' x2='92' y2='5'/%3E%3Cline x1='62' y1='50' x2='95' y2='50'/%3E%3Cline x1='70' y1='80' x2='92' y2='95'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}body.vert #gr.v1 .ryl{transform:scaleX(-1)}
-body.vert #gr.v1 .n{font-size:36vw;color:#111;-webkit-text-stroke:1.6vh #fff;paint-order:stroke fill;line-height:.9;animation:grNum 1.2s ease-in-out infinite}
+/* 18 dic 2026 (Aníbal, TV Samsung de Nuestro Urabá: los números salían con rayas raras por dentro): el borde blanco del número ya no es un trazo encima de la letra sino una sombra alrededor */
+body.vert #gr.v1 .n{font-size:36vw;color:#111;text-shadow:0.90vh 0.00vh 0 #fff,0.86vh 0.28vh 0 #fff,0.73vh 0.53vh 0 #fff,0.53vh 0.73vh 0 #fff,0.28vh 0.86vh 0 #fff,0.00vh 0.90vh 0 #fff,-0.28vh 0.86vh 0 #fff,-0.53vh 0.73vh 0 #fff,-0.73vh 0.53vh 0 #fff,-0.86vh 0.28vh 0 #fff,-0.90vh 0.00vh 0 #fff,-0.86vh -0.28vh 0 #fff,-0.73vh -0.53vh 0 #fff,-0.53vh -0.73vh 0 #fff,-0.28vh -0.86vh 0 #fff,-0.00vh -0.90vh 0 #fff,0.28vh -0.86vh 0 #fff,0.53vh -0.73vh 0 #fff,0.73vh -0.53vh 0 #fff,0.86vh -0.28vh 0 #fff;line-height:.9;animation:grNum 1.2s ease-in-out infinite}
 @keyframes grNum{50%{transform:scale(1.08);filter:drop-shadow(0 0 4vh #fff)}}
 body.vert #gr.v1 .der{align-items:center}
 body.vert #gr.v1 .nm{font-size:19vh;max-width:96vh;color:#111;-webkit-text-stroke:.6vh #fff;paint-order:stroke fill}
@@ -390,11 +391,12 @@ setInterval(dib,1000);var bi=0;setInterval(function(){var C=document.querySelect
  var b=document.createElement('button');b.id='btnVoz';b.textContent='🔊 Activar voz';
  b.style.cssText='position:fixed;right:1.5vw;bottom:5vw;z-index:99999;font:800 2vw Arial;padding:1vw 2vw;border-radius:2vw;border:.3vw solid #111;background:#F5B800;color:#111;cursor:pointer';
  function quita(){b.style.display='none'}
- b.onclick=function(){act=true;try{localStorage.setItem('pg_tv_voz','1')}catch(e){}try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}hablar('Voz activada');quita()};
+ function pgFull(){try{var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen||d.mozRequestFullScreen;if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){var r=f.call(d);if(r&&r.catch)r.catch(function(){})}}catch(e){}}   /* 18 dic 2026 (Aníbal): al tocar «Activar voz» (o cualquier tecla del control) el TV pasa a pantalla completa, sin la barra del navegador */
+ b.onclick=function(){pgFull();act=true;try{localStorage.setItem('pg_tv_voz','1')}catch(e){}try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}hablar('Voz activada');quita()};
  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);try{b.focus()}catch(e){}});
  if(document.body){document.body.appendChild(b);try{b.focus()}catch(e){}}
  /* si ya estaba activada, el primer toque o tecla del control la vuelve a prender (los TV piden un toque cada vez que abren) */
- function primero(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}act=true;quita();document.removeEventListener('keydown',primero);document.removeEventListener('click',primero)}
+ function primero(){pgFull();try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}act=true;quita();document.removeEventListener('keydown',primero);document.removeEventListener('click',primero)}
  document.addEventListener('keydown',primero);document.addEventListener('click',primero);
  function timbre(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();[0,.35].forEach(function(d,i){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=i?660:880;g.gain.setValueAtTime(.4,ctx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d+.5);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.5)})}catch(e){}}
  function vozEs(){try{var v=speechSynthesis.getVoices()||[],el='';try{el=localStorage.getItem('pg_tv_voz_nom')||''}catch(e){}var e2=el&&v.find(function(x){return x.name===el});return e2||v.find(function(x){return /^es[-_](CO|MX|US|419)/i.test(x.lang)})||v.find(function(x){return /^es/i.test(x.lang)})||null}catch(e){return null}}
