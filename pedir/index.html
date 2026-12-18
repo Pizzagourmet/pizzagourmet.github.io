@@ -1474,9 +1474,10 @@ function admVisible() { if (typeof CAJA !== "undefined" && CAJA) return false; t
 function abrirAdm() { const f = $("admIf"); if (!f.src) f.src = (location.hostname.endsWith("pizzagourmet.com.co") ? "/admin/" : "/pedir/admin/") + "?emb=1&sede=" + SEDE.id; $("admHoja").classList.add("on"); document.body.style.overflow = "hidden"; }
 function cerrarAdm() { $("admHoja").classList.remove("on"); document.body.style.overflow = ""; cargarCfg(); }
 /* 14 dic 2026 (Aníbal): pestaña «Pedidos» (panel de pedidos de todas las sedes), solo para él, como el ☰ */
+function pedTabCaja() { try { return Math.max(screen.width, screen.height) >= 1000 && !/Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent); } catch (e) { return false; } }
 function abrirPedAdm() { const f = $("pedIf"); if (!f.src) f.src = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel"; $("pedHoja").classList.add("on"); document.body.style.overflow = "hidden"; }
 function cerrarPedAdm() { $("pedHoja").classList.remove("on"); document.body.style.overflow = ""; }
-try { if (admVisible()) { $("admBtn").style.display = ""; } } catch (e) {}   /* 18 dic 2026 (Aníbal): la pestaña «Pedidos» ya NO sale en el menú de los clientes (ni en su celular); los pedidos se ven solo en la app de caja de cada sede y en la de las 4 sedes (/caja/) */   /* 14 dic 2026 (Aníbal): para él el orden es Pedidos · Menú · Mis premios (clientes: Menú · Mis premios) */
+try { if (admVisible()) { $("admBtn").style.display = ""; if (pedTabCaja()) { $("t2o").style.display = ""; $("tabs2").insertBefore($("t2o"), $("t2m")); } } } catch (e) {}   /* 18 dic 2026, 5:45 pm (Aníbal): las cajas tenían instalado este link y usaban la pestaña «Pedidos»: vuelve a salir SOLO en computadores donde ya salía (los mismos de antes: admVisible); nunca a clientes ni en celulares */   /* 18 dic 2026 (Aníbal): la pestaña «Pedidos» ya NO sale en el menú de los clientes (ni en su celular); los pedidos se ven solo en la app de caja de cada sede y en la de las 4 sedes (/caja/) */   /* 14 dic 2026 (Aníbal): para él el orden es Pedidos · Menú · Mis premios (clientes: Menú · Mis premios) */
 function verTab(t) {
   if (typeof CAJA !== "undefined" && CAJA) return; TAB = t;
   $("t2m").classList.toggle("on", t === "menu"); $("t2p").classList.toggle("on", t === "prem");
