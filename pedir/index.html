@@ -662,7 +662,8 @@ const SEDES = {
       "Bancolombia": [["Llave Bre-B", "0091731426"], ["Bancolombia ahorros", "09131701575"], ["A nombre de", "Ana Díaz Márquez"]],
       "Tarjeta (link Wompi)": "Paga con tarjeta aquí: https://checkout.wompi.co/l/VPOS_dW0o5A 💳" } }
 };
-const SEDE_HOST = (location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/) || [])[1] || "";
+/* 17 dic 2026 (Aníbal): también nuestrouraba. y nuestromonteria. */
+const SEDE_HOST = (location.hostname.match(/^(?:nuestro)?(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/) || [])[1] || "";
 /* 12 dic 2026 (Aníbal): la dirección general (pedir.pizzagourmet.com.co / app instalada) primero muestra las 4 sedes; luego recuerda la escogida */
 let ELEGIR = false;
 const SEDE = (() => { let k = SEDE_HOST || new URLSearchParams(location.search).get("sede"); if (!SEDES[k]) { try { k = localStorage.getItem("pg_sede"); } catch (e) {} } if (!SEDES[k]) { k = "turbo"; ELEGIR = true; return SEDES[k]; } try { localStorage.setItem("pg_sede", k); localStorage.setItem("pg_ultsede", k); } catch (e) {} return SEDES[k]; })();
