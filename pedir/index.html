@@ -1506,7 +1506,7 @@ function pintarPremios() {
   const tel = telPed(), sede = SEDE.nombre.replace(/^Pizza Gourmet /, "");
   if (!/^3\d{9}$/.test(tel)) { box.innerHTML = '<div class="mpc"><div class="mph"><b>Tus Micro Pizzas</b><small>' + esc(sede) + '</small></div><div class="mpt" style="margin-top:8px">Escribe tu celular para ver cuántas Micro Pizzas llevas y tus premios 🎁</div><div class="mpin"><input id="premCel" type="tel" inputmode="numeric" placeholder="300 123 4567"><button onclick="premCel()">Ver</button></div></div>'; return; }
   let h = '<div class="mpc"><div class="mph"><b>Tus Micro Pizzas</b><small>' + esc(sede) + "</small></div>";
-  if (!CLI) h += '<div class="mpn" style="margin-top:10px">Cargando tus Micro Pizzas…</div>';
+  if (!CLI) h += CLI_ERR ? '<div class="mpn" style="margin-top:10px">No pudimos cargar tus Micro Pizzas ahora. <a href="#" onclick="reintentarCli();return false" style="font-weight:800;color:#111">Reintentar</a></div>' : '<div class="mpn" style="margin-top:10px">Cargando tus Micro Pizzas…</div>';
   else {
     const m = CLI.micro || {}, meta = m.meta || 10, pts = Math.min(m.puntos || 0, meta), premio = (m.puntos || 0) >= meta, falta = meta - pts;
     h += '<div class="mpg"><b>' + pts + "</b>de " + meta + "</div>";
@@ -1525,12 +1525,16 @@ function pintarPremios() {
 }
 function pedirDeNuevo(i) { const o = HISTW && HISTW.pedidos[i]; if (!o) return; verTab("menu"); repetirItems(o.items); }
 /* micro pizzas y Club del cliente (11 dic 2026) */
-let CLI = null, CLI_TEL = "";
+let CLI = null, CLI_TEL = "", CLI_ERR = false;   /* 17 dic 2026 (Aníbal): si no carga, se dice y se puede reintentar (antes quedaba «Cargando…» para siempre) */
 async function verCliente() {
   const tel = String(ped.cel || "").replace(/\D/g, "").slice(-10);
   if (!/^3\d{9}$/.test(tel) || tel === CLI_TEL) return; CLI_TEL = tel; CLI = null;
-  try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/cliente?sede=" + SEDE.id + "&tel=" + tel)).json(); if (r && r.ok) { CLI = r; pintarCarrito(); } } catch (e) {}
+  CLI_ERR = false; let ok = false;
+  try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/cliente?sede=" + SEDE.id + "&tel=" + tel, { signal: AbortSignal.timeout(15000) })).json(); if (r && r.ok) { CLI = r; ok = true; pintarCarrito(); } } catch (e) {}
+  if (!ok && CLI_TEL === tel) { CLI_TEL = ""; CLI_ERR = true; }
+  if (TAB === "prem") pintarPremios();
 }
+function reintentarCli() { CLI_ERR = false; pintarPremios(); verCliente(); }
 function bloqueCliente() {
   if (!CLI) return "";
   /* 13 dic 2026 (Aníbal): micro pizzas y Club como cuadritos al lado de «Tus datos»; al tocarlos se abren grandes */
