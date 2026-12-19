@@ -240,6 +240,8 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 #hornoOv .hz{width:100%;max-width:420px;padding:20px 22px;text-align:center;background:radial-gradient(circle at 50% 30%,#2b2210 0,#000 65%);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeIn .4s}
 #hornoOv .pzt{width:190px;animation:pzsalta .7s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pzsalta{from{transform:translateY(60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes masaCae{0%{transform:translateY(-120%) scale(.9,1.05);opacity:0}12%{opacity:1}45%{transform:translateY(0) scale(1,1)}55%{transform:translateY(0) scale(1.14,.8)}68%{transform:translateY(-9%) scale(.94,1.07)}80%{transform:translateY(0) scale(1.05,.95)}90%{transform:translateY(-2%) scale(.99,1.01)}100%{transform:none}}
+.pz .pzi.cae>svg{animation:masaCae .9s cubic-bezier(.3,.6,.4,1) both;transform-origin:50% 90%}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 #hornoOv .glb{margin-top:10px;background:#fffdf6;color:#111;border-radius:16px;padding:12px 14px;font-weight:900;font-size:18px;width:100%}#hornoOv .glb small{display:block;font-weight:600;font-size:13.5px;color:#555;margin-top:4px}
 #hornoOv .hnl{margin-top:18px;font-size:12px;letter-spacing:.08em;color:#aaa;font-weight:800}
@@ -887,7 +889,7 @@ function abrirProd(id, idx) {
   P = prodPorId(id); editando = idx == null ? -1 : idx; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null;
   S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
   Q = editando >= 0 ? carrito[editando].q : 1;
-  $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; ABIERTA = "ing0"; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
+  $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; ABIERTA = "ing0"; CAE = !!P.t; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
 }
 function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
 function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
@@ -976,7 +978,7 @@ function cantPiezas(x, prod, mitad, gratis) {
   if (/^(peperoni|salami)/i.test(x)) return Math.max(2, mitad ? Math.ceil(g.u[n] * 0.6) : g.u[n]);
   return Math.max(4, Math.round(mitad ? 10 * g.m[n] / g.m[3] : 16 * g.p[n] / g.p[3]));
 }
-let FIN_ING = 0;
+let FIN_ING = 0, CAE = false;   /* 19 dic 2026 (Aníbal): al entrar o cambiar de tamaño, la masa cae, rebota y se acomoda */
 function pizzaSVG(s, est, prod) {
   if (!est) FIN_ING = 0;
   const TOP = [];   /* 12 dic 2026 (Aníbal): algunas piezas se asoman por encima del queso, en proporción */   /* cuándo termina de caer el último ingrediente: el queso espera a que llegue (12 dic 2026) */
@@ -1057,7 +1059,7 @@ function pizzaSVG(s, est, prod) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi">' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi' + (CAE ? (CAE = false, " cae") : "") + '">' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
@@ -1163,7 +1165,7 @@ function cambiarTam(t, n) {
   if (!ING_BAK) ING_BAK = JSON.parse(JSON.stringify(S.m.map(m => m.ing)));
   const quiero = N_QUIERO;
   const np = ps.find(p => p.n === quiero) || ps.filter(p => p.n <= quiero).pop() || ps[0];
-  P = np; const T = TAM[t], need = necesarios();
+  CAE = P.t !== t; P = np; const T = TAM[t], need = necesarios();
   S.m.forEach((m, k) => { if (ING_BAK[k]) m.ing = JSON.parse(JSON.stringify(ING_BAK[k])); });
   for (const m of S.m) { if (need) while (cuenta(m.ing) > need) { const ks = Object.keys(m.ing), u = ks[ks.length - 1]; if (m.ing[u] > 1) m.ing[u]--; else delete m.ing[u]; } if (!T.sinCosto) m.gratis = []; }
   if (!T.porc.includes(S.porc)) S.porc = T.porc[0];
