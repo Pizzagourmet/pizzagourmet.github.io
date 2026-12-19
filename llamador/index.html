@@ -340,7 +340,9 @@ try{var FLY={monteria:document.body.classList.contains('vert')?'flyer_monteria_b
  var hr=document.getElementById('hero'),cols=document.querySelector('.cols'),lleno=false,bajoDesde=0;
  var modo=function(full){if(full===lleno)return;lleno=full;if(document.body.classList.contains('vert')){document.body.classList.toggle('vlleno',full);setTimeout(function(){dispatchEvent(new Event('resize'))},50);return}document.body.classList.toggle('split',!full);d.style.display=full?'none':'';
   if(full){cols.before(hr)}else{lt.after(hr)}setTimeout(function(){dispatchEvent(new Event('resize'))},50)};
- setInterval(function(){var np=prep.length,nl=lis.length;
+ /* 18 dic 2026 (Aníbal): Nuestro Urabá y Montería sin el flyer del QR (ya se inscribe en la caja): el turnero ocupa toda la pantalla */
+ var SINQR={monteria:1,uraba:1};if(SINQR[SEDE])modo(true);
+ setInterval(function(){if(SINQR[SEDE])return;var np=prep.length,nl=lis.length;
   var LIM=3;if(np>LIM||nl>LIM){bajoDesde=0;modo(true)}
   else if(lleno){if(np<=LIM-1&&nl<=LIM-1){if(!bajoDesde)bajoDesde=Date.now();if(Date.now()-bajoDesde>60000)modo(false)}else bajoDesde=0}},2000);
 }}catch(e){}
