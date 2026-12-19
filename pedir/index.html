@@ -1060,8 +1060,8 @@ function pintarProd() {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
     const T = TAM[P.t];
-    /* 18 dic 2026 (Aníbal): la Micro se hace solo completa, sin mitad y mitad */
-    const sinMitad = P.t === "micro"; if (sinMitad && S.mitad) S.mitad = false;
+    /* 18 dic 2026 (Aníbal): Micro y Mini se hacen solo completas; mitad y mitad desde la Junior */
+    const sinMitad = P.t === "micro" || P.t === "mini"; if (sinMitad && S.mitad) S.mitad = false;
     if (!sinMitad) h += acc("pres", "🌓 Presentación", S.mitad ? "Mitad y mitad" : "Completa", '<div class="ops"><button class="op' + (!S.mitad ? " on" : "") + '" onclick="S.mitad=false;ABIERTA=(necesarios()&&cuenta(S.m[0].ing)>=necesarios())?\'\':\'ing0\';ABRIO=true;pintarProd()">🍕 Completa</button><button class="op' + (S.mitad ? " on" : "") + '" onclick="S.mitad=true;ABIERTA=(necesarios()&&cuenta(S.m[0].ing)>=necesarios())?\'ing1\':\'ing0\';ABRIO=true;pintarProd()">🌓 Mitad y mitad</button></div>', true);
     h += acc("borde", "⭕ Borde", S.borde || "escoge", '<div class="ops">' + BORDES.map(([x, c]) => '<button class="op' + (S.borde === x ? " on" : "") + '" onclick="S.borde=\'' + x + '\';ABIERTA=\'\';pintarProd()">' + x + (c ? " <small>+" + plata(T.borde) + "</small>" : "") + "</button>").join("") + "</div>", !!S.borde);
     h += acc("porc", "➗ Porciones", S.porc || "escoge", '<div class="ops">' + T.porc.map(x => '<button class="op' + (S.porc === x ? " on" : "") + '" onclick="S.porc=\'' + x + '\';ABIERTA=\'\';pintarProd()">' + x + "</button>").join("") + "</div>", !!S.porc);
