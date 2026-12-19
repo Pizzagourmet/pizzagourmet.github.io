@@ -25,7 +25,7 @@
     'body.vert #rulTv .pzr{left:auto;right:0;bottom:21vw;height:17vw;transform:translateY(80vw)}body.vert #rulTv.gana .pzr{transform:translateY(0)}body.vert #rulTv #rtConf{order:0}';
   document.head.appendChild(css);
   const ov = document.createElement("div"); ov.id = "rulTv";
-  ov.innerHTML = '<canvas id="rtConf"></canvas><div class="pzr" id="rtPz"></div><div class="izq"><img class="logo" id="rtLogo" alt="Pizza Gourmet"><h1>La Pizza <span>Ruleta</span></h1><div class="nom" id="rtNom"></div><div class="sub" id="rtSub"></div><div class="cnt" id="rtCnt"></div><div id="rtRes"></div></div><div class="rw"><div class="fl"></div><img id="rtImg" alt=""><div class="ce">🍕</div></div>';
+  ov.innerHTML = '<canvas id="rtConf"></canvas><div class="pzr" id="rtPz"></div><div class="izq"><img class="logo" id="rtLogo" alt="Pizza Gourmet"><h1>La Pizza <span>Ruleta</span></h1><div class="nom" id="rtNom"></div><div class="sub" id="rtSub"></div><div class="cnt" id="rtCnt"></div><div id="rtRes"></div></div><div class="rw"><div class="fl"></div><div id="rtWin" style="position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black)"><img id="rtImg" alt=""></div><div class="ce">🍕</div></div>';
   document.body.appendChild(ov);
   try { const lg = document.querySelector(".top img"); if (lg) document.getElementById("rtLogo").src = lg.src; else document.getElementById("rtLogo").remove(); } catch (e) {}
   try { const pz = document.querySelector(".pz"); if (pz) document.getElementById("rtPz").innerHTML = pz.innerHTML; } catch (e) {}
@@ -44,9 +44,9 @@
     for (let i = 0; i < n; i++) { const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill(); x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
       x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg; const t = P[i].corto; x.font = "900 " + (t.length > 12 ? 34 : 40) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 36, 0); x.restore(); }
     x.restore();
-    try { $("rtImg").src = cv.toDataURL("image/png"); } catch (e) { console.log("ruleta img", e); }
+    /* 18 dic 2026, 8 pm (Aníbal, foto del TV de Nuestro Urabá: la rueda salía negra, sin gajos): se muestra el mismo dibujo (canvas) dentro de un círculo recortado; la imagen queda escondida */ try { const w = $("rtWin"); if (w && CVR.parentNode !== w) { CVR.style.cssText = "display:block;width:100%;height:100%;will-change:transform"; w.appendChild(CVR); $("rtImg").style.display = "none"; } } catch (e) { try { $("rtImg").src = cv.toDataURL("image/png"); } catch (e2) {} }
   }
-  const gira = () => { $("rtImg").style.transform = "rotate(" + ROT + "rad)"; };   /* 14 dic 2026: giro fluido (se rota la imagen, no se redibuja) */
+  const gira = () => { const t = "rotate(" + ROT + "rad)"; $("rtImg").style.transform = t; CVR.style.transform = t; };   /* 14 dic 2026: giro fluido (se rota la imagen, no se redibuja) */
   const ang = id => { const n = P.length, i = Math.max(0, P.findIndex(p => p.id === id)), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); };
   function son(f, d, v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(v || .15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
   /* 18 dic 2026 (Aníbal, Montería: el conteo se quedó en 9): la espera ya no depende solo de setTimeout (el TV a veces lo congela); también revisa con el reloj y con cada cuadro */
