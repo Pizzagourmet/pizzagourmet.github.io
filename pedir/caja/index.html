@@ -74,6 +74,8 @@ else{
 /* 14 dic 2026 (Aníbal): la clave se pone UNA vez: la que se ponga en Pedidos web o en Contingencia sirve para las dos */
 function pgK(){try{return localStorage.getItem("pg_caja_clave")||""}catch(e){return""}}
 window.addEventListener("message",function(e){var d=e.data||{};if(!d.pgClave)return;var k=String(d.pgClave);if(k===pgK())return;
+ /* 18 dic 2026: con el link propio de la sede (k=) manda ESA clave: no se cambia por otra que tenga guardada una pestaña (evita que las dos pestañas se recarguen una a otra sin parar y la app se cierre en el celular) */
+ if(typeof KK!=="undefined"&&KK){if(k!==KK)try{e.source&&e.source.postMessage({pgClave:KK},"*")}catch(x){}return;}
  try{localStorage.setItem("pg_caja_clave",k)}catch(x){}
  document.querySelectorAll("iframe").forEach(function(f){if(!f.src)return;
   if(/pizzerito\.soyanibaldiaz/.test(f.src)){if(e.source!==f.contentWindow)try{f.contentWindow.postMessage({pgClave:k},"*")}catch(x){}}
