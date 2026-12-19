@@ -386,7 +386,15 @@ function dib(){var L=lis.slice(),Z=document.getElementById('vlZ');var np=Math.ma
   try{document.querySelector('#vl .hd .t').innerHTML='ESTADO DE <span>PEDIDOS</span>'}catch(e){}
   Z.className='zona'+(G.length?'':' sinls');
   Z.innerHTML=h||'<div class="vacio">'+(pz?'<div class="gpz2">'+pz.innerHTML+'</div>':'')+'Aquí verás tu pedido<br>cuando esté listo 🍕</div>';
-  try{Z.querySelectorAll('.c.ls .nm').forEach(function(e){ajustaNom(e,2,14)})}catch(e){}}}
+  try{Z.querySelectorAll('.c.ls .nm').forEach(function(e){ajustaNom(e,2,14)})}catch(e){}try{fitLs()}catch(e){}}}
+/* 18 dic 2026 (Aníbal): con 1 o 2 listos, turno y nombre ocupan todo el espacio de la tarjeta. Se calcula en píxeles con el tamaño real de cada tarjeta (sirve en el navegador del TV aunque sea viejo) */
+function fitLs(){document.querySelectorAll('#vlZ .c.ls').forEach(function(c){var H=c.clientHeight,W=c.clientWidth;if(!H||!W)return;var S=function(el,k,v){if(el)el.style.setProperty(k,v,'important')};
+ var nu=c.querySelector('.num'),b=nu&&nu.querySelector('b'),sm=nu&&nu.querySelector('small'),nm=c.querySelector('.nm'),es=c.querySelector('.est');
+ var nw=Math.round(Math.min(H*0.78,W*0.36));if(!c.classList.contains('solo'))S(nu,'width',nw+'px');S(sm,'font-size',Math.round(Math.min(H*0.11,nw*0.2))+'px');
+ var dg=String(b?b.textContent:'').length||2;S(b,'font-size',Math.round(Math.min(H*0.5,nw*1.15/Math.max(2,dg)))+'px');S(b,'line-height','1');
+ S(es,'font-size',Math.round(Math.min(H*0.1,W*0.055))+'px');
+ if(nm){var f=Math.round(Math.min(H*0.3,W*0.13));S(nm,'max-width','none');S(nm,'word-break','normal');S(nm,'overflow-wrap','normal');S(nm,'hyphens','none');S(nm,'line-height','1.02');S(nm,'font-size',f+'px');var n=0;while(n<25&&f>14&&(nm.scrollWidth>nm.clientWidth+2||nm.scrollHeight>f*2.15)){f=Math.round(f*0.93);S(nm,'font-size',f+'px');n++}}})}
+addEventListener('resize',function(){try{fitLs()}catch(e){}});
 setInterval(dib,1000);var bi=0;setInterval(function(){var C=document.querySelectorAll('#vlZ .c.ls');if(!C.length)return;C.forEach(function(e){e.classList.remove('brilla')});var e=C[bi%C.length];void e.offsetWidth;e.classList.add('brilla');bi++},2200);   /* titila de a uno, en orden */setInterval(function(){pag++;ult=''},6000);dib();})();
 </script>
 <script>/* 18 dic 2026 (Aníbal): el número se llama TURNO, igual que en la factura */
