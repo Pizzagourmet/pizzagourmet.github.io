@@ -20,6 +20,7 @@ body.app header{padding:8px 16px}body.app header img{height:32px}body.app header
 
 #subs{display:none;gap:6px;padding:6px 12px;background:#1d1d1d}#subs.on{display:flex}
 #subs button{flex:1;padding:8px;border-radius:10px;border:0;background:#333;color:#ddd;font-weight:700;cursor:pointer}#subs button.on{background:#fff;color:#111}
+#pgRef{position:fixed;right:18px;bottom:18px;z-index:99;width:58px;height:58px;border-radius:50%;border:3px solid #111;background:#FFD200;color:#111;font-size:30px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:0}body.app #pgRef{display:flex}#pgRef:active{transform:scale(.92)}#pgRef.gira{animation:pgGira .8s linear infinite}@keyframes pgGira{to{transform:rotate(360deg)}}
 </style></head><body>
 <header><img src="../logo.png" alt="Pizza Gourmet"><div><h1>Caja</h1><small id="sd">Pizza Gourmet</small></div></header>
 <main>
@@ -27,6 +28,7 @@ body.app header{padding:8px 16px}body.app header img{height:32px}body.app header
  <a class="b c" id="bc"><div class="i">🧾</div><b>Caja de contingencia</b><span>Úsala si Odoo no funciona. Lo que cobres aquí queda guardado y sube solo a Odoo.</span></a>
 </main>
 <nav id="nav" hidden><button id="tw" onclick="ver('w')">📋 Pedidos web</button><button id="tc" onclick="ver('c')">🧾 Caja de contingencia</button></nav><div id="subs"></div><iframe class="fr" id="fw" allow="clipboard-write; notifications" title="Pedidos web"></iframe><iframe class="fr" id="fc" allow="clipboard-write" title="Caja de contingencia"></iframe>
+<button id="pgRef" title="Actualizar" aria-label="Actualizar" onclick="this.classList.add('gira');location.reload()">⟳</button><!-- 18 dic 2026 (Aníbal): botón flotante para actualizar la app -->
 <footer>La clave es la de tu sede. Pizzerito IAsistente te la envió por WhatsApp.</footer>
 <script>
 var N={uraba:"Nuestro Urabá",ortiz:"Ortíz",monteria:"Nuestro Montería",turbo:"Turbo"};
