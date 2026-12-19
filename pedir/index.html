@@ -1322,7 +1322,9 @@ async function abrirMapa() {
 function mapaGPS(bt, silencio) { if (!navigator.geolocation || !MAPA) return; if (bt) bt.textContent = "🎯 Buscando…";
   navigator.geolocation.getCurrentPosition(p => { MAPA.setView([p.coords.latitude, p.coords.longitude], 18); if (bt) bt.textContent = "🎯 Usar mi ubicación actual"; }, () => { if (bt) bt.textContent = silencio ? "🎯 Usar mi ubicación actual" : "🎯 Activa la ubicación del celular"; }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); }
 /* 19 dic 2026 (Aníbal): el pin marcado en esta visita se mantiene aunque corrijan el texto de la dirección; uno guardado de otra visita solo vale si la dirección es la misma */
-let PIN_SES = false; function pinOk() { return !!ped.lat && (PIN_SES || ped.dirMapa === ped.dir); }
+let PIN_SES = false; function pinOk() { return !!ped.lat && pinMismaDir(); }
+/* 19 dic 2026 (Aníbal): el pin vale mientras la dirección sea la misma o solo la completen (ej. agregar la referencia); si cambian casi toda la dirección (casa → oficina) hay que marcar el mapa otra vez */
+function pinMismaDir() { const n = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); const a = n(ped.dirMapa), b = n(ped.dir); if (!a || a === b) return true; const w = a.split(" ").filter(x => x.length > 1 || /\d/.test(x)); if (!w.length) return true; const bb = " " + b + " "; return w.filter(x => bb.includes(" " + x + " ")).length / w.length >= 0.6; }
 function confirmarMapa() { if (!MAPA) return; PIN_SES = true; const c = MAPA.getCenter(); ped.lat = Math.round(c.lat * 1e6) / 1e6; ped.lng = Math.round(c.lng * 1e6) / 1e6; ped.dirMapa = ped.dir; SND.add(); cerrarMapa(); pintarCarrito(); }
 function cerrarMapa() { const o = document.getElementById("mapOv"); if (o) o.remove(); if (MAPA) { try { MAPA.remove(); } catch (e) {} MAPA = null; } }
 
