@@ -297,7 +297,7 @@ function cargar(){if(Date.now()<esperaC)return;fetch(API,{cache:'no-store'}).the
  const ids=new Set(lis.map(x=>x[0]+'|'+x[2]));
  if(vistos){const nu=lis.filter(x=>!vistos.has(x[0]+'|'+x[2]));if(nu.length){tanda=nu.concat(enHero?tanda:[]).slice(0,8);vistos=ids;pinta(true);return}}
  vistos=ids;pintaCols();}).catch(()=>{})}
-cargar();setInterval(cargar,5000);
+cargar();setInterval(cargar,3000)/* 18 dic 2026: cada 3 s, para salir junto con el WhatsApp */;
 let pi=0;const pr=document.getElementById('promo');pr.textContent=promos[0];setInterval(()=>{pi=(pi+1)%promos.length;pr.textContent=promos[pi]},5000);
 function reloj(){const d=new Date();document.getElementById('hora').textContent=d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}reloj();setInterval(reloj,10000);
 
