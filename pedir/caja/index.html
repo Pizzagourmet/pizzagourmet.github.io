@@ -30,7 +30,7 @@ body.app header{padding:8px 16px}body.app header img{height:32px}body.app header
 <footer>La clave es la de tu sede. Pizzerito IAsistente te la envió por WhatsApp.</footer>
 <script>
 var N={uraba:"Nuestro Urabá",ortiz:"Ortíz",monteria:"Nuestro Montería",turbo:"Turbo"};
-var h=(location.hostname.match(/^(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/)||[])[1];
+var h=(location.hostname.match(/^(?:nuestro)?(turbo|ortiz|uraba|monteria)\.pizzagourmet\.com\.co$/)||[])[1];/* 18 dic 2026: también nuestrouraba. y nuestromonteria. */
 var S=h||new URLSearchParams(location.search).get("sede")||"";
 
 var ADM=/^pedir\.pizzagourmet\.com\.co$/.test(location.hostname)||new URLSearchParams(location.search).get("admin")==="1";
