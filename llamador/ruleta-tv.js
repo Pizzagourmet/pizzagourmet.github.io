@@ -35,19 +35,22 @@
     const t0 = performance.now(); const f = now => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > cv.height + 20 && now - t0 < ms) { p.y = -20; p.x = Math.random() * cv.width; } x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }
       if (now - t0 < ms + 4000) requestAnimationFrame(f); else x.clearRect(0, 0, cv.width, cv.height); }; requestAnimationFrame(f); }
   const $ = id => document.getElementById(id);
-  let P = [], ROT = 0;
+  let P = [], ROT = 0, NW = 1;
   /* 18 dic 2026 (Aníbal, TV Samsung de Nuestro Urabá: la ruleta salía dentro de un cuadro negro): la rueda se dibuja aparte y lo que gira es una IMAGEN con las esquinas transparentes; el aro amarillo queda en el marco fijo */
   const CVR = document.createElement("canvas"); CVR.width = 900; CVR.height = 900;
   function dibujar() {
-    const cv = CVR, x = cv.getContext("2d"), n = P.length, R = 450, a0 = 2 * Math.PI / n;
-    x.clearRect(0, 0, 900, 900); x.save(); x.translate(R, R);
-    for (let i = 0; i < n; i++) { const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill(); x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
-      x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg; const t = P[i].corto; x.font = "900 " + (t.length > 12 ? 34 : 40) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 36, 0); x.restore(); }
+    /* 19 dic 2026, 7:55 pm (Aníbal, foto del TV de Nuestro Urabá: la rueda salía chiquita, sin letras y con solo 3 gajos): el dibujo se hace del tamaño REAL del círculo (en píxeles) y los premios se repiten para que la rueda tenga 8 o 9 gajos */
+    const cv = CVR, w0 = $("rtWin"), px = Math.max(200, Math.round((w0 && w0.clientWidth) || 600)), S = Math.min(1600, Math.round(px * (window.devicePixelRatio || 1)));
+    if (cv.width !== S) { cv.width = S; cv.height = S; } cv.style.width = px + "px"; cv.style.height = px + "px";
+    const x = cv.getContext("2d"), n = P.length, R = S / 2; NW = n * Math.max(1, Math.ceil(8 / n)); const a0 = 2 * Math.PI / NW;
+    x.clearRect(0, 0, S, S); x.save(); x.translate(R, R);
+    for (let i = 0; i < NW; i++) { const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill(); x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = Math.max(2, R * .007); x.stroke();
+      x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg; const t = P[i % n].corto; x.font = "900 " + Math.round(R * (t.length > 12 ? .075 : .09)) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R * .93, 0); x.restore(); }
     x.restore();
-    /* 18 dic 2026, 8 pm (Aníbal, foto del TV de Nuestro Urabá: la rueda salía negra, sin gajos): se muestra el mismo dibujo (canvas) dentro de un círculo recortado; la imagen queda escondida */ try { const w = $("rtWin"); if (w && CVR.parentNode !== w) { CVR.style.cssText = "display:block;width:100%;height:100%;will-change:transform"; w.appendChild(CVR); $("rtImg").style.display = "none"; } } catch (e) { try { $("rtImg").src = cv.toDataURL("image/png"); } catch (e2) {} }
+    /* 18 dic 2026, 8 pm (Aníbal, foto del TV de Nuestro Urabá: la rueda salía negra, sin gajos): se muestra el mismo dibujo (canvas) dentro de un círculo recortado; la imagen queda escondida */ try { const w = $("rtWin"); if (w && CVR.parentNode !== w) { CVR.style.display = "block"; CVR.style.willChange = "transform"; w.appendChild(CVR); $("rtImg").style.display = "none"; } } catch (e) { try { $("rtImg").src = cv.toDataURL("image/png"); } catch (e2) {} }
   }
   const gira = () => { const t = "rotate(" + ROT + "rad)"; $("rtImg").style.transform = t; CVR.style.transform = t; };   /* 14 dic 2026: giro fluido (se rota la imagen, no se redibuja) */
-  const ang = id => { const n = P.length, i = Math.max(0, P.findIndex(p => p.id === id)), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); };
+  const ang = id => { const n = P.length, i0 = Math.max(0, P.findIndex(p => p.id === id)), a0 = 2 * Math.PI / NW, i = i0 + n * Math.floor(Math.random() * (NW / n)); return -(i * a0 + a0 / 2); };
   function son(f, d, v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(v || .15, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
   /* 18 dic 2026 (Aníbal, Montería: el conteo se quedó en 9): la espera ya no depende solo de setTimeout (el TV a veces lo congela); también revisa con el reloj y con cada cuadro */
   const espera = ms => new Promise(r => { const fin = performance.now() + ms; let hecho = false; const ok = () => { if (!hecho) { hecho = true; clearInterval(iv); r(); } };
@@ -58,9 +61,10 @@
     try {
       const d = await (await fetch(BASE + "?t=" + ev.tok, { cache: "no-store" })).json();
       if (!d || !d.ok || d.res) return;   // ya giró (por ejemplo, se recargó el televisor)
-      P = d.premios; ROT = 0; dibujar(); gira();
+      P = d.premios; ROT = 0;
       $("rtNom").textContent = ev.nombre ? "¡" + ev.nombre.split(" ")[0] + "!" : "¡Turno " + ev.n + "!";
       $("rtSub").textContent = "Por tu compra participas en la ruleta 🎉"; $("rtRes").innerHTML = ""; ov.classList.add("on");
+      await espera(60); dibujar(); gira();   /* 19 dic 2026: se dibuja con la pantalla ya visible, para medir el tamaño real del círculo */
       for (let k = 10; k >= 1; k--) { $("rtCnt").textContent = k; son(k <= 3 ? 1100 : 700, .15); await espera(1000); }
       $("rtCnt").textContent = ""; $("rtSub").textContent = "¡Girando!";
       const pr = fetch(BASE + "/girar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: ev.tok }) }).then(r => r.json());
@@ -69,9 +73,9 @@
         const paso = now => {
           const k = (now - t0) / 1000;
           if (!fin) { const dt = Math.min(.05, (now - (ult0 || now)) / 1000); ult0 = now; vel = Math.min(21, vel + 30 * dt); ROT += vel * dt; gira(); requestAnimationFrame(paso); return; }
-          if (destino === null) { ini = ROT; const f = ang(fin.res.id); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / P.length) * .5; fin.t1 = now; }
+          if (destino === null) { ini = ROT; const f = ang(fin.res.id); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / NW) * .5; fin.t1 = now; }
           const q = Math.min(1, (now - fin.t1) / 6000), e = 1 - Math.pow(1 - q, 3); ROT = ini + (destino - ini) * e; gira();
-          const s = Math.floor(ROT / (2 * Math.PI / P.length)); if (s !== ult) { ult = s; son(900, .04, .08); }
+          const s = Math.floor(ROT / (2 * Math.PI / NW)); if (s !== ult) { ult = s; son(900, .04, .08); }
           if (q < 1) requestAnimationFrame(paso); else res();
         };
         requestAnimationFrame(paso);
