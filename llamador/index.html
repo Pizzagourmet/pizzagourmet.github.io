@@ -283,7 +283,7 @@ body.vert #gr.v1 .n{font-size:min(30vw,52vh)!important}body.vert #gr.v1 .nm{marg
 const MAX=5;let tanda=[];const RECOGER_MS=45000; // 45 s la banda amarilla
 let timerH,enHero=false;
 const SEDE=(new URLSearchParams(location.search).get('sede')||'uraba').replace(/[^a-z]/g,'');
-const API='https://domicilios.pizzagourmet.com.co/llamador/datos?sede='+SEDE;
+const API='https://domicilios.pizzagourmet.com.co/llamador/datos?sede='+SEDE+((SEDE==='ortiz'&&Date.now()<Date.UTC(2026,11,20,21,30))?'&forzar=1':'');/* 20 dic 2026 (Aníbal): Ortíz abierto antes de las 4:30 pm SOLO hoy, para probar el TV recién instalado; después de esa hora esto ya no hace nada */
 let prep=[],lis=[],vistos=null;
 const promos=['🎁 Regala pizza esta Navidad · tarjeta regalo en caja','🍕 Junta 10 micro pizzas y gana una Pizza Junior','🎮 Juega Pizzerito Go! mientras esperas','⭐ Califícanos en Google y gana premios'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
