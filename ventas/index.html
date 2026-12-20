@@ -433,6 +433,13 @@
     if (rango) { dA = Math.max(1, Math.min(compRD.a, d)); dB = Math.max(dA, Math.min(compRD.b, d)); }
     var dias = Math.min(dB, new Date(ty, tm + 1, 0).getDate()), C = {}, N = {}, A = null, pend = 0, hayN = false;
     if (rango) { A = {}; for (var j = dA; j <= dB; j++) { var ca = compDia(y + '-' + dd(m + 1) + '-' + dd(j)); if (ca) Object.keys(ca).forEach(function(n){ A[n] = (A[n] || 0) + (Number(ca[n]) || 0); }); } }
+    /* 20 dic 2026 (Aníbal): tickets de ESTE mes en los mismos días (libro General 2026 + lo de hoy en vivo) */
+    var TA = {}, hayTA = false;
+    for (var k2 = dA; k2 <= dB; k2++) {
+      if (k2 === d) { if (HOY && Array.isArray(HOY.sedes)) HOY.sedes.forEach(function(x){ var nn = corto(x.sede); TA[nn] = (TA[nn] || 0) + (Number(x.tickets) || 0); hayTA = true; }); continue; }
+      var kk = y + '-' + dd(m + 1) + '-' + dd(k2); compPide(kk); var tt = compTk(kk);
+      if (tt) { hayTA = true; Object.keys(tt).forEach(function(n){ TA[n] = (TA[n] || 0) + (Number(tt[n]) || 0); }); }
+    }
     for (var i = dA; i <= dias; i++) {
       var key = ty + '-' + dd(tm + 1) + '-' + dd(i), c = compDia(key);
       if (!c) { if (!VHIST.hasOwnProperty(key)) pend++; continue; }
@@ -451,7 +458,12 @@
       + '<select id="crdB" onchange="compRDCambiar(document.getElementById(\'crdA\').value, this.value)" style="font:inherit;padding:4px 6px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit">' + selDias(d, dB) + '</select>'
       + (rango ? '<button onclick="compRDQuitar()" style="font:inherit;font-size:12px;padding:4px 9px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit;cursor:pointer">1 a hoy</button>' : '') + '</div>'
       + '<div class="d" style="padding:0 4px 8px">Días '+dA+' a '+dB+' de este mes contra los mismos días de '+esc(MC[tm]+' '+ty)+(pend?' · cargando '+pend+' días…':'')+'</div>';
-    return { C: C, N: hayN ? N : null, A: A, etA: MC[m] + ' ' + dA + '–' + dB, et: et, barra: barra };
+    return { C: C, N: hayN ? N : null, TA: hayTA ? TA : null, A: A, etA: MC[m] + ' ' + dA + '–' + dB, et: et, barra: barra };
+  }
+  function tkActual(CP, n, venta){
+    if (!CP || !CP.TA) return '';
+    var t = 0; if (n) t = Number(CP.TA[n]) || 0; else Object.keys(CP.TA).forEach(function(k){ t += Number(CP.TA[k]) || 0; });
+    return t ? '<div class="d">'+t.toLocaleString('es-CO')+' tickets · Prom. '+$(Math.round(venta/t))+'</div>' : '';
   }
   function selDias(max, sel){ var o = ''; for (var i = 1; i <= max; i++) o += '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i+'</option>'; return o;
   }
@@ -807,11 +819,12 @@
       var part = totIngSedes ? V(T,f,'INGRESOS')/totIngSedes*100 : 0;
       h += '<div class="it" onclick="sedeMesSel=\''+esc(n)+'\';pintarMes();window.scrollTo(0,0)"><div class="av">'+inicial(n)+'</div>'
          + '<div class="tx"><div class="meta">'+esc(n)+'</div><div class="ti">'+$(f.vivo ? f.ingLibro : V(T,f,'INGRESOS'))+' '+chipVivo(f.vivo)+' <span class="part">'+part.toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</span></div>'
-         + '<div class="d">Utilidad <b style="color:'+(u>=0?'var(--bien)':'var(--mal)')+'">'+M(u)+'</b> · '+(malos?'⚠ '+malos+' por revisar':'✓ Todo OK')+'</div></div>'
+         + '<div class="d">Utilidad <b style="color:'+(u>=0?'var(--bien)':'var(--mal)')+'">'+M(u)+'</b> · '+(malos?'⚠ '+malos+' por revisar':'✓ Todo OK')+'</div>'
+         + tkActual(CPM, n, CPM && CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS')) + '</div>'
          + (CPM ? compCol(CPM, CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS'), Number(CPM.C[n])||0, CPM.N ? Number(CPM.N[n])||0 : 0) : '') + '<div class="ch">›</div></div>';
     });
     if (CPM) { var tA = 0, tB = 0, tN = 0; orden.forEach(function(f){ var n = corto(D(T,f,'SEDE')); tA += CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS'); tB += Number(CPM.C[n])||0; if (CPM.N) tN += Number(CPM.N[n])||0; });
-      h += '<div class="it" style="cursor:default"><div class="av">Σ</div><div class="tx"><div class="meta">TOTAL</div><div class="ti">'+$(tA)+'</div><div class="d">'+(CPM.A ? 'Días '+esc(CPM.etA) : 'Este mes hasta hoy')+'</div></div>' + compCol(CPM, tA, tB, tN) + '<div class="ch"></div></div>'; }
+      h += '<div class="it" style="cursor:default"><div class="av">Σ</div><div class="tx"><div class="meta">TOTAL</div><div class="ti">'+$(tA)+'</div><div class="d">'+(CPM.A ? 'Días '+esc(CPM.etA) : 'Este mes hasta hoy')+'</div>'+tkActual(CPM, null, tA)+'</div>' + compCol(CPM, tA, tB, tN) + '<div class="ch"></div></div>'; }
     h += '</div>';
     el.innerHTML = h;
   }
