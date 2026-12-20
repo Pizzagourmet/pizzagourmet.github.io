@@ -56,8 +56,11 @@
   const espera = ms => new Promise(r => { const fin = performance.now() + ms; let hecho = false; const ok = () => { if (!hecho) { hecho = true; clearInterval(iv); r(); } };
     setTimeout(ok, ms); const iv = setInterval(() => { if (performance.now() >= fin) ok(); }, 250);
     const chk = () => { if (hecho) return; if (performance.now() >= fin) ok(); else requestAnimationFrame(chk); }; requestAnimationFrame(chk); });
+  let JN = 0;
   async function jugar(ev) {
-    ocupado = true;
+    ocupado = true; const jn = ++JN;
+    /* 19 dic 2026, 8 pm (Aníbal, foto TV Nuestro Urabá: la ruleta de Daniela de las 5:13 pm seguía «¡Girando!» a las 8 pm): si una ruleta dura más de 2 minutos, el televisor se recarga solo y vuelve al llamador */
+    setTimeout(() => { if (ocupado && JN === jn) location.reload(); }, 120000);
     try {
       const d = await (await fetch(BASE + "?t=" + ev.tok, { cache: "no-store" })).json();
       if (!d || !d.ok || d.res) return;   // ya giró (por ejemplo, se recargó el televisor)
