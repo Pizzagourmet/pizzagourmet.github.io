@@ -151,6 +151,13 @@ td.mal{color:var(--red)} td.med{color:var(--warn)} td.sob{color:var(--ok)}
 /* Tarjetas de sede en HOY: nombre, tipo, estado, venta, órdenes y última orden */
 .hx-sede{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:linear-gradient(180deg,#141414,#0c0c0c);border:1px solid #2c2c2c;border-radius:18px;padding:14px 40px 12px 16px;cursor:pointer;color:inherit}
 .hx-sede.falta{border-color:#8a6d12}
+.hx-par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hx-par .hx-sede{min-width:0}
+.hx-cmpf{cursor:default;padding-right:16px;border-style:dashed;background:linear-gradient(180deg,#111,#0a0a0a)}
+.hx-cmpf .hx-nom{margin-right:0}
+.hx-par .hx-nom{flex-wrap:wrap;row-gap:4px}
+.hx-par .hx-nom h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.hx-par{gap:7px}.hx-par .hx-sede{padding-left:11px}.hx-cmpf{padding-right:10px}body .hx-par .hx-nom h3{font-size:13.5px;gap:5px}body .hx-par .hx-monto{font-size:19px}.hx-par .hx-pie b{font-size:13px}.hx-par .hx-pie > div + div{padding-left:7px}}
 .hx-nom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-right:-26px}
 .hx-nom h3{margin:0;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;line-height:1.15;min-width:0}
 .hx-nom h3 svg{flex:none;width:20px;height:20px;color:var(--yel-bar)}
@@ -285,7 +292,7 @@ body.en-hoy .act{font-size:11px;line-height:1.35}
 /* Vista ancha para el computador (21 nov 2026), como el radar: usa todo el ancho de la pantalla */
 body.ancho main{max-width:1180px}
 body.ancho.full main{max-width:none;padding-left:28px;padding-right:28px}
-body.ancho .hx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body.ancho .hx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 body.ancho .hx-sede{height:100%}
 body.ancho .dbar{width:100%;max-width:420px;align-self:center}
 body.ancho .btn-act{max-width:380px;align-self:center}
@@ -295,7 +302,7 @@ body.ancho .pill{font-size:30px}
 body.ancho .extras{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
 body.ancho nav{justify-content:center}
 body.ancho nav button{flex:0 1 150px}
-@media (max-width:1199px){body.ancho .hx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1199px){body.ancho .hx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -668,6 +675,17 @@ function ventaCmp(s, f){
   var i = Math.round((new Date(f + 'T12:00:00') - new Date('2025-01-01T12:00:00')) / 864e5);
   return a[i] || 0;
 }
+/* 20 dic 2026 (Aníbal): la comparación sale AL LADO, en una ficha igual a la de la sede (mismo título y valor), con lo que subió o bajó */
+function fichaCmp(s, venta, cV, cF){
+  var d = new Date(cF + 'T12:00:00'), et = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()] + ' ' + cF.slice(8,10) + '/' + cF.slice(5,7) + '/' + cF.slice(0,4);
+  var h = '<div class="hx-sede hx-cmpf"><span class="hx-nom"><h3>' + HX.tienda + esc(s.nombre) + '</h3><span class="hx-est cerrada">' + esc(et) + '</span></span>';
+  if (!cV) return h + '<span class="hx-monto raya"></span><span class="hx-pie"><div><span><em>Sin cierre<br>ese día</em></span></div><div></div></span></div>';
+  h += '<span class="hx-monto" style="color:#e8e8e8">' + $m(cV) + '</span>';
+  if (!venta) return h + '<span class="hx-pie"><div><span><em>Falta el cierre<br>para comparar</em></span></div><div></div></span></div>';
+  var dif = venta - cV, pc = Math.round(dif / cV * 100), up = dif >= 0, col = up ? '#4ade80' : '#f87171';
+  return h + '<span class="hx-pie"><div><span><b style="color:' + col + ';font-size:19px">' + (up ? '▲' : '▼') + ' ' + Math.abs(pc) + '%</b>' + (up ? 'subió' : 'bajó') + '</span></div>' +
+    '<div><span><b style="color:' + col + '">' + (up ? '+' : '−') + $m(Math.abs(dif)) + '</b>diferencia</span></div></span></div>';
+}
 function primeraFecha(){ var m = ''; (DATOS||[]).forEach(function(x){ x.todos.forEach(function(c){ if (c.fecha && (!m || c.fecha < m)) m = c.fecha; }); }); return m; }
 function pHoy(){
   setHeader('HOY', false, true);
@@ -689,7 +707,7 @@ function pHoy(){
       var ord = cs.reduce(function(a,c){ return a + c.ordenes; }, 0);
       var ult = cs.reduce(function(a,c){ return minHora(c.hora) > minHora(a) ? c.hora : a; }, '');
       var cV = ventaCmp(s, cF); cTot += cV;
-      monto = '<span class="hx-monto">' + $m(venta) + '</span>' + cmpTxt(venta, cV, cEt);
+      monto = '<span class="hx-monto">' + $m(venta) + '</span>';
       pie1 = HX.carro + '<span><b>' + n0(ord) + '</b>órdenes</span>';
       pie2 = HX.reloj + '<span><b>' + (ult ? esc(ult) : '—') + '</b>última orden</span>';
     } else {
@@ -700,11 +718,12 @@ function pHoy(){
       pie1 = HX.carro + '<span><em>' + (falta ? (op.elegido ? 'Sin cierre<br>ese día' : 'Sin cierre<br>todavía') : antes ? 'Todavía no<br>abre' : 'Todavía<br>vendiendo') + '</em></span>';
       pie2 = HX.reloj + '<span><em>' + (falta ? 'Cerró' : antes ? 'Abre' : 'Cierra') + '</em><b>' + horaTxt(antes ? s.abre : s.cierre) + '</b></span>';
     }
-    tarjetas += '<button class="hx-sede' + (falta ? ' falta' : '') + '" type="button" data-a="irSede" data-t="' + s.id + '" data-f="' + op.fecha + '">' +
+    if (!cs.length) { var cV = ventaCmp(s, cF); cTot += cV; }
+    tarjetas += '<div class="hx-par"><button class="hx-sede' + (falta ? ' falta' : '') + '" type="button" data-a="irSede" data-t="' + s.id + '" data-f="' + op.fecha + '">' +
       '<span class="hx-nom"><h3>' + HX.tienda + esc(s.nombre) + '</h3>' + est + '</span>' +
       monto +
       '<span class="hx-pie"><div>' + pie1 + '</div><div>' + pie2 + '</div></span>' +
-      '<span class="hx-chev">' + HX.chev + '</span></button>';
+      '<span class="hx-chev">' + HX.chev + '</span></button>' + fichaCmp(s, cs.length ? venta : 0, cV, cF) + '</div>';
   });
   var h = '<div class="dbar"><button type="button" data-a="dia" data-d="-1" aria-label="Día anterior"' + (minF && op.fecha <= minF ? ' disabled' : '') + '>‹</button>' +
     '<input type="date" id="diaInp" aria-label="Elegir día" value="' + op.fecha + '" max="' + hoyOp + '"' + (minF ? ' min="' + minF + '"' : '') + '>' +
@@ -1056,7 +1075,7 @@ function aviso(html, boton){
   document.getElementById('app').innerHTML = '<div class="aviso">' + html + (boton ? '<br><button type="button" data-a="reintentar">' + boton + '</button>' : '') + '</div>';
 }
 // Versión de la página: si en el servidor hay una nueva, se recarga sola
-var VERSION = '202611210531';
+var VERSION = '202611210532';
 var revisandoVersion = false;
 function revisarVersion(){
   if (revisandoVersion) return; revisandoVersion = true;
