@@ -56,13 +56,18 @@
   const espera = ms => new Promise(r => { const fin = performance.now() + ms; let hecho = false; const ok = () => { if (!hecho) { hecho = true; clearInterval(iv); r(); } };
     setTimeout(ok, ms); const iv = setInterval(() => { if (performance.now() >= fin) ok(); }, 250);
     const chk = () => { if (hecho) return; if (performance.now() >= fin) ok(); else requestAnimationFrame(chk); }; requestAnimationFrame(chk); });
-  let JN = 0;
+  let JN = 0, INI = 0;
+  /* 20 dic 2026 (Aníbal, la ruleta se quedó pegada en Nuestro Urabá y tocaba recargar el TV a mano): VIGILANTE. Si una ruleta lleva más de 90 s en pantalla, se cierra sola y el TV se recarga.
+     Revisa por tres caminos (intervalo, cada cuadro y cada consulta) porque algunos televisores congelan los temporizadores. */
+  function vigia() { try { if (ocupado && INI && Date.now() - INI > 90000) { INI = 0; ov.classList.remove("on", "gana"); ocupado = false; location.reload(); } } catch (e) {} }
+  setInterval(vigia, 5000); (function rv() { vigia(); requestAnimationFrame(rv); })();
+  const conTope = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("tope")), ms))]);
   async function jugar(ev) {
-    ocupado = true; const jn = ++JN;
+    ocupado = true; const jn = ++JN; INI = Date.now();
     /* 19 dic 2026, 8 pm (Aníbal, foto TV Nuestro Urabá: la ruleta de Daniela de las 5:13 pm seguía «¡Girando!» a las 8 pm): si una ruleta dura más de 2 minutos, el televisor se recarga solo y vuelve al llamador */
     setTimeout(() => { if (ocupado && JN === jn) location.reload(); }, 120000);
     try {
-      const d = await (await fetch(BASE + "?t=" + ev.tok, { cache: "no-store" })).json();
+      const d = await conTope(fetch(BASE + "?t=" + ev.tok, { cache: "no-store" }).then(r => r.json()), 15000);
       if (!d || !d.ok || d.res) return;   // ya giró (por ejemplo, se recargó el televisor)
       P = d.premios; ROT = 0;
       $("rtNom").textContent = ev.nombre ? "¡" + ev.nombre.split(" ")[0] + "!" : "¡Turno " + ev.n + "!";
@@ -76,15 +81,18 @@
         const paso = now => {
           const k = (now - t0) / 1000;
           if (!fin) { const dt = Math.min(.05, (now - (ult0 || now)) / 1000); ult0 = now; vel = Math.min(21, vel + 30 * dt); ROT += vel * dt; gira(); requestAnimationFrame(paso); return; }
-          if (destino === null) { ini = ROT; const f = ang(fin.res.id); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / NW) * .5; fin.t1 = now; }
+          if (destino === null) { ini = ROT; const f = ang(fin.res.id === "?" ? (P[0] && P[0].id) : fin.res.id); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / NW) * .5; fin.t1 = now; }
           const q = Math.min(1, (now - fin.t1) / 6000), e = 1 - Math.pow(1 - q, 3); ROT = ini + (destino - ini) * e; gira();
           const s = Math.floor(ROT / (2 * Math.PI / NW)); if (s !== ult) { ult = s; son(900, .04, .08); }
           if (q < 1) requestAnimationFrame(paso); else res();
         };
         requestAnimationFrame(paso);
-        pr.then(r => { fin = r && r.res ? r : { res: { id: "nada", corto: "Pa la próxima" } }; }).catch(() => { fin = { res: { id: "nada", corto: "Pa la próxima" } }; });
+        pr.then(r => { if (!fin) fin = r && r.res ? r : { res: { id: "nada", corto: "Pa la próxima" } }; }).catch(() => { if (!fin) fin = { res: { id: "?", corto: "" } }; });
+        /* 20 dic 2026: si el servidor no responde en 20 s, la rueda para igual y el resultado le llega por WhatsApp (no se queda girando) */
+        setTimeout(() => { if (!fin) fin = { res: { id: "?", corto: "" } }; }, 20000);
       });
-      const r = fin.res, gano = r.id !== "nada";
+      const r = fin.res, sinDato = r.id === "?", gano = !sinDato && r.id !== "nada";
+      if (sinDato) { $("rtSub").textContent = "¡Gracias por tu compra! 🍕"; $("rtRes").innerHTML = '<div class="code">📲 Tu resultado te llega por WhatsApp</div>'; await espera(8000); return; }
       $("rtSub").textContent = gano ? "¡Felicitaciones! 🎉" : "¡Gracias por tu compra! 🍕";
       $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Cupón válido para tu próxima compra · 10 días · no aplica en este pedido</div>' : '<div class="res">¡Pa la próxima! 🍀</div>';
       if (gano) { ov.classList.add("gana"); document.getElementById("rtPz").classList.add("salta"); confeti(7000); }
