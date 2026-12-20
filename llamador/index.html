@@ -273,6 +273,8 @@ body.vert #gr.v1 .n{font-size:min(30vw,52vh)!important}body.vert #gr.v1 .nm{marg
   function sx(n){ var w=String(n||'').trim().split(/\s+/)[0]; w=w.normalize?w.normalize('NFD').replace(/[\u0300-\u036f]/g,''):w; w=w.toLowerCase().replace(/[^a-z]/g,'');
     if(!w||w.length<2) return ''; if(F.indexOf(w)>=0||FA.indexOf(w)>=0) return 'f'; if(M.indexOf(w)>=0||MA.indexOf(w)>=0) return 'm';
     if(/a$/.test(w)) return 'f'; if(/o$/.test(w)) return 'm'; return ''; }
+  /* texto para la voz: «Querida Ana» (sin emoji); '' si no se sabe */
+  window.pgSalT=function(n){ n=String(n==null?'':n).trim(); if(!n||/consumidor|cliente|mesa|recoge/i.test(n)) return ''; var g=sx(n); return g==='f'?'Querida '+n:g==='m'?'Querido '+n:''; };
   window.pgSal=function(n){ n=String(n==null?'':n).trim(); var e=n.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});
     if(!n) return ''; if(/consumidor|cliente|mesa|recoge/i.test(n)) return e; var g=sx(n); return (g==='f'?'Querida ':g==='m'?'Querido ':'')+e+' 🤗'; };
 })();
@@ -437,7 +439,7 @@ setInterval(dib,1000);var bi=0;setInterval(function(){var C=document.querySelect
  function ponBv(){if(!document.body)return;if(!bv.parentNode){document.body.appendChild(bv);document.body.appendChild(pv)}}
  document.addEventListener('DOMContentLoaded',ponBv);ponBv();
  function hablar(t){if(!('speechSynthesis' in window)){timbre();return false}try{var u=new SpeechSynthesisUtterance(t);u.lang='es-CO';var v=vozEs();if(v)u.voice=v;u.rate=.95;u.volume=1;speechSynthesis.speak(u);return true}catch(e){timbre();return false}}
- window.pgVoz=function(L){if(!act)return;(L||[]).forEach(function(x){var k=x[0]+'|'+x[2];if(dicho[k])return;dicho[k]=1;var nom=String(x[1]||'').trim(),t='¡Turno '+x[0]+(nom?', '+nom:'')+'! Tu pizza está lista';timbre();setTimeout(function(){if(hablar(t))hablar(t)},900)})};
+ window.pgVoz=function(L){if(!act)return;(L||[]).forEach(function(x){var k=x[0]+'|'+x[2];if(dicho[k])return;dicho[k]=1;var nom=String(x[1]||'').trim(),sal=window.pgSalT?window.pgSalT(nom):'',t=sal?'¡Turno '+x[0]+'! ¡'+sal+', tu pizza está lista!':'¡Turno '+x[0]+(nom?', '+nom:'')+'! Tu pizza está lista'; /* 20 dic 2026 (Aníbal): la voz también dice Querido/Querida */timbre();setTimeout(function(){if(hablar(t))hablar(t)},900)})};
  if(typeof pinta==='function'){var _pv=pinta;pinta=function(nv){_pv(nv);if(nv)try{window.pgVoz(tanda)}catch(e){}}}
 })();</script>
 <script src="ruleta-tv.js"></script><!-- 14 dic 2026 (Aníbal): La Pizza Ruleta en el televisor (archivo aparte) -->
