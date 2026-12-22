@@ -2,6 +2,8 @@
    Venta del punto de $40.000+ con cupo de marketing → sale sola: nombre del cliente, conteo de 10 a 1 y la ruleta gira (la cajera no toca nada).
    El premio lo decide el servidor (probabilidades y cupo del panel). Archivo aparte para no tocar el llamador. */
 (function () {
+  /* 21 dic 2026 (Aníbal): con 2 televisores, la ruleta sale solo en el de LISTOS (&ver=listos), nunca en el de PREPARANDO */
+  if ((new URLSearchParams(location.search).get("ver") || "") === "prep") return;
   const SEDE = (new URLSearchParams(location.search).get("sede") || "uraba").replace(/[^a-z]/g, "");
   const BASE = "https://domicilios.pizzagourmet.com.co/pedir/ruleta";
   const COL = [["#FFD200", "#111"], ["#111", "#FFD200"], ["#E11D48", "#fff"]];   /* 14 dic 2026 (Aníbal): colores de la marca */
