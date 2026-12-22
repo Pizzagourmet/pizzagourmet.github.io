@@ -368,8 +368,9 @@ try{var FLY={monteria:document.body.classList.contains('vert')?'flyer_monteria_b
 </script>
 <script>/* 14 dic 2026 (Aníbal): el TV se actualiza solo. Cada minuto mira version.txt; si cambió, recarga (sin cortar un llamado ni la ruleta) */
 (function(){var v0=null;function mira(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(!v)return;if(v0===null){v0=v;return}
- if(v!==v0){var rt=document.getElementById('rulTv');if((typeof enHero!=='undefined'&&enHero)||(rt&&rt.classList.contains('on')))return;location.reload()}}).catch(function(){})}
- mira();setInterval(mira,60000);setTimeout(function(){location.reload()},6*3600e3);})();
+ if(v!==v0){var rt=document.getElementById('rulTv');if((typeof enHero!=='undefined'&&enHero)||(rt&&rt.classList.contains('on')))return;pgRec(v)}}).catch(function(){})}
+ /* 22 dic 2026: al recargar se pide la página NUEVA (con la versión en la dirección), para que el TV no se quede con una copia vieja guardada */function pgRec(v){try{var u=new URL(location.href);u.searchParams.set('_v',String(v||Date.now()));location.replace(u.toString())}catch(e){location.reload()}}
+ mira();setInterval(mira,60000);setTimeout(function(){pgRec(Date.now())},6*3600e3);})();
 </script>
 <script>/* 14 dic 2026 (Aníbal/Manuel): cuando sale un pedido listo, ocupa TODO el televisor unos segundos y vuelve (por ahora Montería) */
 (function(){if(['monteria','uraba','ortiz','turbo'].indexOf(SEDE)<0)return;/* 21 dic 2026 (Aníbal): Turbo igual que Ortíz (TV horizontal) *//* 20 dic 2026 (Aníbal): Ortíz igual que Montería, con el TV horizontal *//* 18 dic 2026 (Aníbal): Nuestro Urabá con el mismo formato de Montería */
@@ -449,8 +450,8 @@ function ajustaNom(el,lineas,minPx){if(!el)return;el.style.fontSize='';var f=par
  function sobra(){var lh=parseFloat(getComputedStyle(el).lineHeight)||f*1.05;return el.scrollWidth>el.clientWidth+1||el.scrollHeight>lh*lineas+2}
  while(sobra()&&f>minPx&&n<40){f*=0.93;el.style.fontSize=f+'px';n++}}
 </script>
-<script>/* 16 dic 2026 (Aníbal): Pac-Man (como el del juego) dando la vuelta al cuadro de pedidos y comiéndose porciones de pizza triangulares; la boca encaja con la punta de la porción */
-(function(){try{var st=document.createElement('style');st.textContent='#vl .zona{padding:3.8vh 4.4vh 3.6vh!important;position:relative}#pacZ{position:absolute;pointer-events:none;z-index:4}';document.head.appendChild(st)}catch(e){}
+<script>/* 22 dic 2026, 6:25 pm (Aníbal, foto del TV de Ortíz: el cuadro de pedidos quedó todo blanco): el dibujo del Pac-Man va DEBAJO de los pedidos; si el TV daña el dibujo, los turnos se siguen viendo *//* 16 dic 2026 (Aníbal): Pac-Man (como el del juego) dando la vuelta al cuadro de pedidos y comiéndose porciones de pizza triangulares; la boca encaja con la punta de la porción */
+(function(){try{var st=document.createElement('style');st.textContent='#vl .zona{padding:3.8vh 4.4vh 3.6vh!important;position:relative;z-index:1}#pacZ{position:absolute;pointer-events:none;z-index:0}';document.head.appendChild(st)}catch(e){}
 var pos=0,ult=0,dots=[],perAnt=0,HALF=0.2*Math.PI;
 function loop(t){try{var RT=document.getElementById('rulTv');if(RT&&RT.classList.contains('on')){requestAnimationFrame(loop);return}/* 18 dic 2026: con la ruleta en pantalla el Pac-Man se pausa (el TV no da para los dos) */var Z=document.getElementById('vlZ'),V=document.getElementById('vl');
  if(Z&&V&&Z.offsetWidth&&getComputedStyle(V).display!=='none'){var cv=document.getElementById('pacZ');if(!cv){cv=document.createElement('canvas');cv.id='pacZ';V.appendChild(cv)}
