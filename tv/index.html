@@ -16,11 +16,14 @@ var SEDE=(new URLSearchParams(location.search).get('sede')||'turbo').replace(/[^
 var L=[],i=-1,act=null,seg=10,firma='';
 function est(t){var e=document.getElementById('est');if(e)e.textContent=t}
 function leer(u){if(window.fetch)return fetch(u,{cache:'no-store'}).then(function(r){return r.json()});return new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET',u);x.onload=function(){try{ok(JSON.parse(x.responseText))}catch(e){no(e)}};x.onerror=no;x.send()})}
-function cargar(){return leer(SEDE+'/lista.json?t='+Date.now()).then(function(j){var f=JSON.stringify(j);if(f!==firma){firma=f;L=(j.items||[]).filter(Boolean);seg=j.segundos_imagen||10;if(i<0||!act)sig()}}).catch(function(){est('No se pudo leer la lista (revise internet)')})}
+var API='https://domicilios.pizzagourmet.com.co',TIPO={};
+/* 21 dic 2026 (Aníbal): si la lista dice "carpeta":true, el TV pasa lo que haya en la carpeta de Drive de la sede (TV TURBO - IMÁGENES), en orden de nombre */
+function deCarpeta(j){if(!j.carpeta)return Promise.resolve(j);return leer(API+'/tv/carpeta?sede='+SEDE+'&t='+Date.now()).then(function(c){var it=(c.items||[]).map(function(x){var u=API+'/tv/archivo?sede='+SEDE+'&id='+x.id;TIPO[u]=x.tipo;return u});if(!it.length)return j;return {segundos_imagen:j.segundos_imagen,items:it}}).catch(function(){return j})}
+function cargar(){return leer(SEDE+'/lista.json?t='+Date.now()).then(deCarpeta).then(function(j){var f=JSON.stringify(j);if(f!==firma){firma=f;L=(j.items||[]).filter(Boolean);seg=j.segundos_imagen||10;if(i<0||!act)sig()}}).catch(function(){est('No se pudo leer la lista (revise internet)')})}
 function sig(){if(!L.length){est('La lista está vacía');document.getElementById('msg').style.display='flex';setTimeout(sig,5000);return}
  est('Cargando video…');i=(i+1)%L.length;var it=L[i],src=/^https?:/.test(it)?it:SEDE+'/'+it;it=it.split('?')[0];
  var im=document.getElementById('im');
- if(/\.(jpe?g|png|webp|gif)$/i.test(it)){var v0=act;im.onload=function(){document.getElementById('msg').style.display='none';im.classList.add('on');if(v0){v0.classList.remove('on');v0.pause()}act=null};im.src=src;setTimeout(sig,seg*1000);return}
+ if(TIPO[src]==='imagen'||/\.(jpe?g|png|webp|gif)$/i.test(it)){var v0=act;im.onload=function(){document.getElementById('msg').style.display='none';im.classList.add('on');if(v0){v0.classList.remove('on');v0.pause()}act=null};im.src=src;setTimeout(sig,seg*1000);return}
  var v=(act&&act.id==='a')?document.getElementById('b'):document.getElementById('a'),viejo=act;
  v.src=src;v.currentTime=0;
  v.onended=function(){ if(L.length===1){v.currentTime=0;v.play()} else sig() };
@@ -28,7 +31,7 @@ function sig(){if(!L.length){est('La lista está vacía');document.getElementByI
  var p=v.play();if(p&&p.catch)p.catch(function(){});
  v.oncanplay=function(){document.getElementById('msg').style.display='none';v.classList.add('on');im.classList.remove('on');if(viejo&&viejo!==v){viejo.classList.remove('on');setTimeout(function(){viejo.pause()},700)}v.oncanplay=null};
  act=v}
-cargar();setInterval(cargar,300000);
+cargar();setInterval(cargar,180000);
 /* se actualiza solo si cambia la página */
 (function(){var v0=null;setInterval(function(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(!t)return;if(v0===null){v0=t;return}if(t!==v0)location.reload()}).catch(function(){})},60000)})();
 </script><script>/* pantalla completa: un toque o Enter del control la activa */(function(){function fs(){try{var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}catch(e){}}document.addEventListener('click',fs);document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13)fs()})})();</script>
