@@ -7,24 +7,26 @@ video,img.f{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;bac
 .on{opacity:1!important}
 #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#F5B800;font:900 5vh Montserrat,system-ui,sans-serif;text-align:center}
 </style></head><body>
-<div id="msg">Pizza Gourmet 🍕<br><small style="font-size:2.5vh;color:#888">Toque la pantalla u oprima OK para verla completa</small></div>
+<div id="msg">Pizza Gourmet 🍕<br><small id="est" style="font-size:2.5vh;color:#888">Cargando la lista…</small></div>
 <video id="a" muted playsinline preload="auto"></video><video id="b" muted playsinline preload="auto"></video><img class="f" id="im">
 <script>
 /* 21 dic 2026 (Aníbal): TV de videos. Pasa en ciclo los videos e imágenes de la lista de la sede (tv/<sede>/lista.json).
    Para cambiar lo que sale, Claude cambia esa lista; el TV la vuelve a leer sola cada 5 minutos. */
 var SEDE=(new URLSearchParams(location.search).get('sede')||'turbo').replace(/[^a-z]/g,'');
 var L=[],i=-1,act=null,seg=10,firma='';
-function cargar(){return fetch(SEDE+'/lista.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var f=JSON.stringify(j);if(f!==firma){firma=f;L=(j.items||[]).filter(Boolean);seg=j.segundos_imagen||10;if(i<0||!act)sig()}}).catch(function(){})}
-function sig(){if(!L.length){document.getElementById('msg').style.display='flex';setTimeout(sig,5000);return}
- document.getElementById('msg').style.display='none';i=(i+1)%L.length;var it=L[i],src=/^https?:/.test(it)?it:SEDE+'/'+it;it=it.split('?')[0];
+function est(t){var e=document.getElementById('est');if(e)e.textContent=t}
+function leer(u){if(window.fetch)return fetch(u,{cache:'no-store'}).then(function(r){return r.json()});return new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET',u);x.onload=function(){try{ok(JSON.parse(x.responseText))}catch(e){no(e)}};x.onerror=no;x.send()})}
+function cargar(){return leer(SEDE+'/lista.json?t='+Date.now()).then(function(j){var f=JSON.stringify(j);if(f!==firma){firma=f;L=(j.items||[]).filter(Boolean);seg=j.segundos_imagen||10;if(i<0||!act)sig()}}).catch(function(){est('No se pudo leer la lista (revise internet)')})}
+function sig(){if(!L.length){est('La lista está vacía');document.getElementById('msg').style.display='flex';setTimeout(sig,5000);return}
+ est('Cargando video…');i=(i+1)%L.length;var it=L[i],src=/^https?:/.test(it)?it:SEDE+'/'+it;it=it.split('?')[0];
  var im=document.getElementById('im');
  if(/\.(jpe?g|png|webp|gif)$/i.test(it)){var v0=act;im.onload=function(){im.classList.add('on');if(v0){v0.classList.remove('on');v0.pause()}act=null};im.src=src;setTimeout(sig,seg*1000);return}
  var v=(act&&act.id==='a')?document.getElementById('b'):document.getElementById('a'),viejo=act;
  v.src=src;v.currentTime=0;
  v.onended=function(){ if(L.length===1){v.currentTime=0;v.play()} else sig() };
- v.onerror=function(){setTimeout(sig,1000)};
+ v.onerror=function(){est('El video no abre en este televisor (error '+((v.error&&v.error.code)||'?')+')');document.getElementById('msg').style.display='flex';setTimeout(sig,L.length===1?30000:1000)};
  var p=v.play();if(p&&p.catch)p.catch(function(){});
- v.oncanplay=function(){v.classList.add('on');im.classList.remove('on');if(viejo&&viejo!==v){viejo.classList.remove('on');setTimeout(function(){viejo.pause()},700)}v.oncanplay=null};
+ v.oncanplay=function(){document.getElementById('msg').style.display='none';v.classList.add('on');im.classList.remove('on');if(viejo&&viejo!==v){viejo.classList.remove('on');setTimeout(function(){viejo.pause()},700)}v.oncanplay=null};
  act=v}
 cargar();setInterval(cargar,300000);
 /* se actualiza solo si cambia la página */
