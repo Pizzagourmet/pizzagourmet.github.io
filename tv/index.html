@@ -7,7 +7,7 @@ video,img.f{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;bac
 .on{opacity:1!important}
 #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#F5B800;font:900 5vh Montserrat,system-ui,sans-serif;text-align:center}
 </style></head><body>
-<div id="msg">Pizza Gourmet 🍕</div>
+<div id="msg">Pizza Gourmet 🍕<br><small style="font-size:2.5vh;color:#888">Toque la pantalla u oprima OK para verla completa</small></div>
 <video id="a" muted playsinline preload="auto"></video><video id="b" muted playsinline preload="auto"></video><img class="f" id="im">
 <script>
 /* 21 dic 2026 (Aníbal): TV de videos. Pasa en ciclo los videos e imágenes de la lista de la sede (tv/<sede>/lista.json).
@@ -29,4 +29,5 @@ function sig(){if(!L.length){document.getElementById('msg').style.display='flex'
 cargar();setInterval(cargar,300000);
 /* se actualiza solo si cambia la página */
 (function(){var v0=null;setInterval(function(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(!t)return;if(v0===null){v0=t;return}if(t!==v0)location.reload()}).catch(function(){})},60000)})();
-</script></body></html>
+</script><script>/* pantalla completa: un toque o Enter del control la activa */(function(){function fs(){try{var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}catch(e){}}document.addEventListener('click',fs);document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13)fs()})})();</script>
+</body></html>
