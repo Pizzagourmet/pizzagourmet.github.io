@@ -286,7 +286,7 @@ function gPrep(f){
 function gAgregar(files){ Array.prototype.forEach.call(files, function(f){ G.archivos.push(f); G.preps.push(gPrep(f)); G.urls.push(f.type.indexOf('image/') === 0 ? URL.createObjectURL(f) : ''); }); G.msg = null; pintar(); }
 function gCargar(){
   if (G.cargando) return; G.cargando = true; G.err = ''; if (tab === 'gastos') pintar();
-  fetch(API_G + '?accion=listarCierre&s=' + encodeURIComponent(SEDE), {credentials:'omit'})
+  fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=listarCierre&s=' + encodeURIComponent(SEDE), {credentials:'omit'})
     .then(function(r){ return r.json(); })
     .then(function(j){ G.cargando = false; if (!j.ok) throw new Error(j.error || 'Error'); G.lista = j.data.items; if (tab === 'gastos') pintar(); gRevs(); })
     .catch(function(e){ G.cargando = false; G.err = 'No se pudo cargar la lista. Revisa el internet y toca ⟳.'; if (tab === 'gastos') pintar(); });
@@ -415,7 +415,7 @@ function gCola(){
 // Antes de reenviar un gasto que falló, mira si ya quedó guardado (para no duplicarlo)
 function gYaSubio(it){
   if (!it.intentos || !it.antes) return Promise.resolve(false);
-  return fetch(API_G + '?accion=listarCierre&s=' + encodeURIComponent(SEDE), {credentials:'omit'}).then(function(r){ return r.json(); }).then(function(j){
+  return fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=listarCierre&s=' + encodeURIComponent(SEDE), {credentials:'omit'}).then(function(r){ return r.json(); }).then(function(j){
     if (!j.ok) return false;
     var nuevos = j.data.items.filter(function(x){ return it.antes.indexOf(x.id) < 0 && String(x.nota || '') === String(it.nota || '') && String(x.caja || '') === String(it.caja || ''); });
     var tomados = G.pend.filter(function(q){ return q !== it && q.tomado; }).map(function(q){ return q.tomado; });
@@ -430,15 +430,15 @@ function gFallo(it){
   G.activos--; it.estado = 'error'; it.va = false; it.intentos = 1; pintar(); gCola();
 }
 function gEnviar(it){
-  gYaSubio(it).then(function(ya){ if (ya){ if (it.manual && it.tomado) fetch(API_G + '?accion=valor&id=' + encodeURIComponent(it.tomado) + '&v=' + it.manual, {credentials:'omit'}).catch(function(){}); gListo(it); } else gEnviar2(it); });
+  gYaSubio(it).then(function(ya){ if (ya){ if (it.manual && it.tomado) fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=valor&id=' + encodeURIComponent(it.tomado) + '&v=' + it.manual, {credentials:'omit'}).catch(function(){}); gListo(it); } else gEnviar2(it); });
 }
 function gEnviar2(it){
   (it.prep || gPrep(it.f)).then(function(p){
-    return fetch(API_G, {method:'POST', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({accion:'subirCierre', s:SEDE, clase:it.clase || 'gasto', caja:it.caja, nota:it.nota, nombre:p.nombre, tipo:p.tipo, base64:p.base64, n:it.n, total:it.total})});
+    return fetch(API_G, {method:'POST', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({accion:'subirCierre', gk:CLAVE, s:SEDE, clase:it.clase || 'gasto', caja:it.caja, nota:it.nota, nombre:p.nombre, tipo:p.tipo, base64:p.base64, n:it.n, total:it.total})});
   }).then(function(r){ return r.json(); }).then(function(j){
     if (!j.ok) throw new Error(j.error || 'Error');
     if (it.manual && j.data && j.data.id){ var id = encodeURIComponent(j.data.id), v = it.manual;
-      fetch(API_G + '?accion=leer&id=' + id, {credentials:'omit'}).catch(function(){}).then(function(){ return fetch(API_G + '?accion=valor&id=' + id + '&v=' + v, {credentials:'omit'}); }).then(function(){ gCargar(); }).catch(function(){}); }
+      fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=leer&id=' + id, {credentials:'omit'}).catch(function(){}).then(function(){ return fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=valor&id=' + id + '&v=' + v, {credentials:'omit'}); }).then(function(){ gCargar(); }).catch(function(){}); }
     gListo(it);
   }).catch(function(){ gFallo(it); });
 }
@@ -452,7 +452,7 @@ function gValor(i){
   var v = prompt((rv ? '⚠️ La factura NO cuadra: ' + rv + '.\nRevisa la factura y confirma o corrige el valor que se pagó.\n' : it.duda && cur > 0 ? '⚠️ La app no está segura de este valor. Mira la foto y confirma o corrige.\n' : '') + (nq ? 'Saldo Nequi' : 'Valor del gasto "' + (it.nota || 'Gasto') + '"') + ' (solo números).\nEl cambio queda registrado con el valor que leyó la app.', cur > 0 ? cur : '');
   if (v == null) return; v = String(v).replace(/[^\d]/g, ''); if (!v) return;
   if (nq) it.saldo = +v; else it.valor = +v; it.duda = false; pintar();
-  fetch(API_G + '?accion=valor&id=' + encodeURIComponent(it.id) + '&v=' + v, {credentials:'omit'}).then(function(r){ return r.json(); })
+  fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=valor&id=' + encodeURIComponent(it.id) + '&v=' + v, {credentials:'omit'}).then(function(r){ return r.json(); })
     .then(function(j){ if (!j.ok) throw new Error(j.error || ''); it.corr = it.corr || {}; pintar(); }).catch(function(e){ alert('No se guardó el valor. ' + ((e && e.message) || 'Revisa el internet e intenta otra vez.')); gCargar(); });
 }
 var gVisor = null, gBlob = null, gVisorItem = null;
@@ -461,7 +461,7 @@ function gQuitar(){
   if (!confirm('¿Seguro que quieres quitar este gasto?\n\n"' + (it.nota || 'Gasto') + '" · ' + (it.pago === 'nequi' ? 'Nequi' : it.caja ? 'Caja ' + it.caja : 'Día') + ' · ' + it.hora + '\n\nQueda guardado aparte para revisión.')) return;
   gVisor.classList.remove('on'); document.getElementById('gvC').innerHTML = '';
   if (G.lista) G.lista = G.lista.filter(function(x){ return x.id !== it.id; }); pintar();
-  fetch(API_G + '?accion=quitar&id=' + encodeURIComponent(it.id), {credentials:'omit'}).then(function(r){ return r.json(); })
+  fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=quitar&id=' + encodeURIComponent(it.id), {credentials:'omit'}).then(function(r){ return r.json(); })
     .then(function(j){ if (!j.ok) throw new Error(j.error || 'Error'); G.msg = {k:'ok', t:'Gasto quitado.'}; gCargar(); })
     .catch(function(e){ G.msg = {k:'bad', t:'No se pudo quitar: ' + (e.message || e)}; gCargar(); });
 }
@@ -472,7 +472,7 @@ function gVer(i){
   gVisorItem = it;
   var c = document.getElementById('gvC'), pie = document.getElementById('gvP');
   c.innerHTML = '<div class="sub"><span class="spin"></span>Abriendo…</div>'; pie.innerHTML = ''; gVisor.classList.add('on');
-  fetch(API_G + '?accion=ver&id=' + encodeURIComponent(it.id), {credentials:'omit'}).then(function(r){ return r.json(); }).then(function(j){
+  fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=ver&id=' + encodeURIComponent(it.id), {credentials:'omit'}).then(function(r){ return r.json(); }).then(function(j){
     if (!j.ok) throw new Error(j.error || 'Error');
     var bin = atob(j.data.base64), arr = new Uint8Array(bin.length); for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
     if (gBlob) URL.revokeObjectURL(gBlob); gBlob = URL.createObjectURL(new Blob([arr], {type: j.data.tipo}));
@@ -737,7 +737,7 @@ document.addEventListener('input', function(ev){
 });
 try { var g = JSON.parse(ls('pg_sede_datos') || 'null'); if (g && g.id === SEDE){ D = g; pintar(); } } catch (e) {}
 cargar();
-try { fetch(API_G + '?accion=ping', {credentials:'omit'}).catch(function(){}); } catch (e) {}
+try { fetch(API_G + '?gk=' + encodeURIComponent(CLAVE) + '&accion=ping', {credentials:'omit'}).catch(function(){}); } catch (e) {}
 // Despierta el motor de Vencimientos y Saneamiento para que esas secciones abran rápido
 try { fetch('https://script.google.com/macros/s/AKfycbxkp7Cf5lN5iqn-MQBzjUomkKRWHQO-AqRWWF29FUy4NbrOIbN6uupFfSc6G6fRp6qF/exec?action=ping').catch(function(){}); } catch (e) {}
 setInterval(function(){ if (!document.hidden && pantalla !== 'nuevo' && pantalla !== 'nuevaLista' && tab !== 'gastos') cargar(); }, 120000);
