@@ -609,6 +609,8 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
 <header>
   <img src="logo.png" alt="Pizza Gourmet">
   <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
+  <!-- 22 dic 2026 (Aníbal): botón pequeño para ver el menú en PDF; el menú sigue igual -->
+  <a href="/menu/Menu-Pizza-Gourmet.pdf" target="_blank" rel="noopener" style="margin-left:auto;flex:none;border:1px solid #fff;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap">📄 Menú en PDF</a>
   <button id="admBtn" class="admbtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button>
 </header>
 <div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos</b><button onclick="cerrarPedAdm()">← Volver al menú</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
