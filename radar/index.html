@@ -635,7 +635,7 @@ function cambiaDia(){
 
 /* ---------- Vista admin ---------- */
 function vistaPin(msg){
-  return '<div class="pin"><img src="logo.png" alt="Pizza Gourmet" style="width:250px;max-width:90%;display:block;margin:0 auto 6px"><h1 style="font-size:20px">Radar de Pagos</h1><div class="sub" style="color:var(--brand)">Administración</div><input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key===\'Enter\')entrar()"><div class="err">'+esc(msg||'')+'</div><button class="btn" style="width:100%" onclick="entrar()">Entrar</button></div>';
+  return '<div class="pin"><img src="logo.png" alt="Pizza Gourmet" style="width:250px;max-width:90%;display:block;margin:0 auto 6px"><h1 style="font-size:20px">Radar de Pagos</h1><div class="sub" style="color:var(--brand)">Administración</div><input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key===\'Enter\')entrar()"><div class="err">'+esc(msg||'')+'</div><button class="btn" style="width:100%" onclick="entrar()">Entrar</button><a href="https://pizzerito-equipo.soyanibaldiaz.workers.dev/radar/pin" style="display:block;margin-top:16px;font-size:14px;color:#999;text-align:center">🔐 Cambiar PIN</a></div>';
 }
 function entrar(){S.pin=$('pin').value;try{localStorage.setItem('pg_radar_pin',S.pin)}catch(e){}cargar()}
 // 24 nov 2026 (Aníbal): en el COMPUTADOR, vista compacta con el formato de la hoja anterior (todo en una sola hoja:
@@ -921,7 +921,7 @@ function cargar(){
     pr.then(function(){limpiaRecruce(d);S.data=d;S.err='';SAL.okT=Date.now();sonarNuevos(d);if(!Array.isArray(d))sonarTardes(d.pagos||[]);var ae=document.activeElement;if(!(ae&&ae.classList&&ae.classList.contains('notaIn')))render();cargarRegistro()});
   };
   var fail=function(e){S.cargando=0;
-    if(A.modo==='admin'&&/PIN/.test(e.message)){S.data=null;S.err=e.message;try{localStorage.removeItem('pg_radar_pin')}catch(x){}render();return}
+    if(A.modo==='admin'&&/PIN/.test(e.message)){S.data=null;S.err=e.message;S.pin='';/* 22 dic 2026: con PIN malo no se reintenta solo (se bloqueaba a la hora) */try{localStorage.removeItem('pg_radar_pin')}catch(x){}render();return}
     var a=$('app');if(a&&!S.data)a.innerHTML='<div class="empty">No se pudo cargar: '+esc(e.message)+'</div>';
   };
   if(A.modo==='cajero')api({api:'cajero',s:A.sede,f:S.fecha},ok,fail);
