@@ -865,9 +865,9 @@ function pintarMenu() {
   setTimeout(() => { const on = document.querySelector(".chip.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }, 0);
   let ult = []; try { ult = JSON.parse(localStorage.getItem("pg_ultimo_" + SEDE.id) || "[]").filter(i => prodPorId(i.id)); } catch (x) {}
   let uo = null; try { uo = JSON.parse(localStorage.getItem("pg_ultola_" + SEDE.id) || "null"); } catch (x) {}   /* 14 dic 2026 (Aníbal): último pedido de OlaClick, de primero */
-  const hUo = !ult.length && uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span></span><button onclick=\"repetirOla()\" style=\"margin-top:8px;border:0;border-radius:10px;background:#FFD200;color:#111;font-weight:900;padding:10px 14px;font-size:14px;cursor:pointer\">🔁 Pedir lo mismo de la última vez</button></div>" : "";
+  const hUo = uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.resumen || uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span></span><button onclick=\"repetirOla()\" style=\"margin-top:8px;border:0;border-radius:10px;background:#FFD200;color:#111;font-weight:900;padding:10px 14px;font-size:14px;cursor:pointer\">🔁 Pedir lo mismo de la última vez</button></div>" : "";
   const rep0 = (CFG.impulso || {}).repetir !== false;   /* 14 dic 2026 (Aníbal): se apaga desde el panel */
-  $("menu").innerHTML = (rep0 ? hUo : "") + (rep0 && ult.length ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  $("menu").innerHTML = (rep0 ? hUo : "") + (rep0 && ult.length && !hUo ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
@@ -1431,6 +1431,7 @@ async function cargarDatosLink() {
       if (hit) { ped.barrio = hit.n; if (r.ref && nrm(r.ref).startsWith(nrm(hit.n))) ped.ref = String(r.ref).slice(hit.n.length).replace(/^\s*[·,.\-:]\s*/, ""); } }
     try { localStorage.setItem("pg_datos", JSON.stringify(ped)); } catch (e) {}
     if (r.ultimo) { try { localStorage.setItem("pg_ultola_" + SEDE.id, JSON.stringify(r.ultimo)); } catch (e) {} }
+    else { try { localStorage.removeItem("pg_ultola_" + SEDE.id); } catch (e) {} }
     CLI_TEL = ""; verCliente(); pintarMenu();
   } catch (e) {}
 }
@@ -2081,6 +2082,18 @@ async function cargarCfg() {
 try { aplicarCfg(JSON.parse(localStorage.getItem("pg_cfg_" + SEDE.id) || "{}")); } catch (e) {}
 pintarEstado(); pintarMenu(); pintarBarra(); setInterval(pintarEstado, 60000); cargarPrecios(); cargarCfg(); setInterval(cargarCfg, 120000);
 const LINK_C = !CAJA && /[?&]c=/.test(location.search); if (LINK_C) cargarDatosLink();
+/* 22 dic 2026 (Aníbal): «Tu último pedido» sale de Odoo (WhatsApp, menú web y caja) cada vez que el cliente abre el menú; antes solo salía el de OlaClick */
+async function refrescarUltimo() {
+  const tel = telPed(), k = llaveWeb(); if (!/^3\d{9}$/.test(tel) || !k) return;
+  try { const r = await (await fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/historial?sede=" + SEDE.id + "&tel=" + tel + "&k=" + encodeURIComponent(k))).json();
+    if (!r || !r.ok) return; HISTW = { tel, ok: true, pedidos: r.pedidos || [] };
+    const o = (r.pedidos || []).find(x => x.items && x.items.length); if (!o) return;
+    const f = new Date(new Date(String(o.fecha).replace(" ", "T") + "Z").getTime() - 5 * 3600e3).toISOString().slice(0, 10);
+    localStorage.setItem("pg_ultola_" + SEDE.id, JSON.stringify({ fecha: f, total: o.total, items: o.items, resumen: o.resumen || "" }));
+    if (TAB === "menu") pintarMenu();
+  } catch (e) {}
+}
+if (!CAJA) setTimeout(() => { if (!LINK_C) refrescarUltimo(); }, 1500);
 /* 14 dic 2026 (Aníbal): el menú queda guardado en el celular del cliente; si GitHub o el internet fallan, igual abre con los últimos precios */
 if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }, 6000));
 if (CAJA) cjIniciar();
