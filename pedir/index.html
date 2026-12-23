@@ -2192,7 +2192,11 @@ else if (ELEGIR) pintarSedes();
 let INST_EV = null;
 const instYa = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST_EV = e; if (!CAJA && !instYa()) $("instBtn").style.display = "flex"; });
-window.addEventListener("appinstalled", () => { INST_EV = null; $("instBtn").style.display = "none"; });
+/* 23 dic 2026 (Aníbal): contador de instalaciones (una vez por celular) */
+function appContar(e) { try { if (CAJA || !SEDE || !SEDE.id) return; let d = ""; try { d = localStorage.getItem("pg_dev") || ""; if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, ""); localStorage.setItem("pg_dev", d); } if (localStorage.getItem("pg_app_" + e)) return; } catch (x) { return; }
+  fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/app?e=" + e + "&s=" + SEDE.id + "&d=" + d, { keepalive: true }).then(r => { if (r.ok) try { localStorage.setItem("pg_app_" + e, "1"); } catch (x) {} }).catch(() => {}); } catch (x) {} }
+window.addEventListener("appinstalled", () => { INST_EV = null; $("instBtn").style.display = "none"; appContar("inst"); });
+window.addEventListener("load", () => setTimeout(() => { if (instYa()) appContar("usa"); }, 4000));
 window.addEventListener("load", () => { if (!CAJA && !instYa()) $("instBtn").style.display = "flex"; });
 async function instalarApp() {
   if (!INST_EV) { const b = $("instBtn"); b.textContent = "⏳";   /* 23 dic 2026 (Aníbal: «directo»): espera hasta 4 s a que Chrome permita instalar */
