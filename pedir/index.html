@@ -980,7 +980,7 @@ function cantPiezas(x, prod, mitad, gratis) {
   if (/^(peperoni|salami)/i.test(x)) return Math.max(2, mitad ? Math.ceil(g.u[n] * 0.6) : g.u[n]);
   return Math.max(4, Math.round(mitad ? 10 * g.m[n] / g.m[3] : 16 * g.p[n] / g.p[3]));
 }
-let FIN_ING = 0, CAE = false;   /* 19 dic 2026 (Aníbal): al entrar o cambiar de tamaño, la masa cae, rebota y se acomoda */
+let FIN_ING = 0, CAE = false, CAPA_ANIM = false;   /* 19 dic 2026 (Aníbal): al entrar o cambiar de tamaño, la masa cae, rebota y se acomoda */
 function pizzaSVG(s, est, prod) {
   if (!est) FIN_ING = 0;
   const TOP = [];   /* 12 dic 2026 (Aníbal): algunas piezas se asoman por encima del queso, en proporción */   /* cuándo termina de caer el último ingrediente: el queso espera a que llegue (12 dic 2026) */
@@ -995,6 +995,12 @@ function pizzaSVG(s, est, prod) {
     (extra ? '<circle cx="110" cy="110" r="' + (R - grosor / 2) + '" fill="none" stroke="' + relleno + '" stroke-width="7" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="110" cy="110" r="' + (R - 1) + '" fill="none" stroke="#b9772f" stroke-width="2"/>' : bd !== "Sin borde" ? '<circle cx="110" cy="110" r="' + (R - 7) + '" fill="none" stroke="#f0c37a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>' : "") +
     '<image href="' + ING_DIR + 'base.webp" x="' + (110 - (extra ? R - 9 : R)) + '" y="' + (110 - (extra ? R - 9 : R)) + '" width="' + 2 * (extra ? R - 9 : R) + '" height="' + 2 * (extra ? R - 9 : R) + '"/>';   /* 12 dic 2026 (Aníbal): la base ya sale con la pasta de tomate roja en toda la pizza */
   /* el remolino ya viene en la foto de la base (12 dic 2026) */
+  /* 22 dic 2026, 7:50 pm (Aníbal): «cuando la pizza cae, una capita de queso, poquita, porque eso siempre lo hacemos»: después de la masa y antes de los ingredientes cae una capa delgada de queso rallado; el queso del final sigue igual */
+  { const capaA = CAPA_ANIM && !est; CAPA_ANIM = false; const rc = rnd(4242); h += "<g>";
+    for (let i = 0; i < 120; i++) { const a = rc() * 6.283, d = Math.sqrt(rc()) * (cheese - 6), w = 12 + rc() * 9, x = C + Math.cos(a) * d, y = C + Math.sin(a) * d;
+      const sh = '<image href="' + ING_DIR + "queso-" + (i % 14) + '.webp" x="' + (-w / 2).toFixed(1) + '" y="' + (-w / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + w.toFixed(1) + '" opacity=".9" transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rc() * 180) + ')"/>';
+      h += capaA ? '<g class="cae" style="animation-delay:' + (0.85 + rc() * 0.6).toFixed(2) + 's">' + sh + "</g>" : sh; }
+    h += "</g>"; }
   const mitades = s.mitad ? [0, 1] : [0];
   for (const k of mitades) {
     const m = s.m[k], lista = [...Object.entries(m.ing).flatMap(([x, q]) => Array(q).fill(x)), ...m.gratis];
@@ -1061,7 +1067,7 @@ function pizzaSVG(s, est, prod) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi' + (CAE ? (CAE = false, " cae") : "") + '">' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi' + (CAE ? (CAE = false, CAPA_ANIM = true, " cae") : "") + '">' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
