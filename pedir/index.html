@@ -290,6 +290,7 @@ body.caja .tabs2{display:none}
 .mpg{margin:6px 0 2px;font-size:14px;color:#777}.mpg b{font-size:34px;color:#111;margin-right:4px}.mpt{font-size:14.5px;line-height:1.4}
 .mpo{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 12px}.mpo i{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#bbb;border:2px dashed #d6d6d3;background:#fff center/cover no-repeat}.mpo i.on{border:2px solid #111;background-color:#FFD200}.mpo i.pj{font-size:10px;line-height:1.05;text-align:center;color:#111;border-color:#111}.mpo i.pj.on{background:#FFD200}
 .mpref{display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 13px;border-radius:14px;background:#ffd400;color:#111;text-decoration:none;font-size:22px}.mpref span{display:flex;flex-direction:column;font-size:13.5px;line-height:1.25}.mpref small{font-size:12px;color:#333}
+.mbb{display:block;width:100%;margin:10px 0 4px;padding:12px;border:2px dashed #e7d27a;border-radius:16px;background:#fff;font-family:inherit;font-weight:800;font-size:15px;color:#111}.mbl .upb{margin-top:8px}
 .mps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mps div{border-radius:12px;padding:9px 12px;background:#f4f4f2;font-size:12.5px;color:#555}.mps div b{display:block;font-size:20px;color:#111}.mps div.ng{background:#111;color:#eee}.mps div.ng b{color:#FFD200}
 .mpu{display:flex;gap:8px;align-items:center;margin-top:12px;background:#fff8d6;border:1px solid #f0d878;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
 .mphh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 8px}.mphh b{font-size:17px}.mphh small{color:#999;font-size:12px}
@@ -673,7 +674,7 @@ body:not(.caja) #hCar .ctkh{display:none}
 </div></div>
 
 <div class="hoja" id="hCar"><div class="box">
-  <div class="top"><b>🛒 Tu pedido</b><button class="x" onclick="cerrar('hCar')">✕</button></div>
+  <div class="top"><button class="x" onclick="cerrar('hCar')" aria-label="Volver al menú">←</button><b>🛒 Tu pedido</b></div>
   <div class="scroll" id="cBody"></div>
   <div class="pie" id="cPie"></div>
 </div></div>
@@ -915,6 +916,8 @@ function pintarMenu() {
   $("menu").innerHTML = (rep0 ? hUo : "") + (rep0 && ult.length && !hUo ? '<button class="repetir rp2" onclick="repetir()"><i class="ri">🔁</i><span class="rt"><b>Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + '</span></span><i class="rc">›</i></button>' : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
+let BEBAB = false;
+function filaBeb(b) { const fb = fotoDe(b); return '<div class="upb">' + (fb ? '<img src="' + fb + '" alt="">' : '<span class="em">🥤</span>') + '<div class="ub"><b>' + esc(b.nom) + '</b>' + (b.sab && SABORES[b.sab] ? '<span>' + plata(b.pr) + ' · toca el sabor</span><div class="sabs">' + SABORES[b.sab].map(x => '<button onclick="sugerirSab(\'' + b.id + '\',\'' + esc(x) + '\')">+ ' + esc(x) + '</button>').join("") + '</div></div>' : '<span>' + plata(b.pr) + '</span></div><button onclick="sugerir(\'' + b.id + '\')">+ Agregar</button>') + '</div>'; }
 function sugerirSab(id, sabor) { const p = prodPorId(id); carrito.push({ id, s: { sabor }, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
 function repetir() {
@@ -1424,8 +1427,12 @@ function pintarCarrito() {
      Micro/Mini → Coca-Cola mini · Junior → 400 (y Postobón 500) · Estándar → 600 y 400 · Mediana/Grande → 1,5 L · Familiar → 2,5 L */
   if (!CAJA && SUGB) { const OT = ["micro", "mini", "junior", "estandar", "mediana", "grande", "familiar"], tmx = carrito.map(i => prodPorId(i.id)?.t).filter(Boolean).sort((x, y) => OT.indexOf(y) - OT.indexOf(x))[0];
     const ops = ({ micro: ["coca250"], mini: ["coca250"], junior: ["coca400", "pos500"], estandar: ["coca600", "coca400"], mediana: ["coca15", "pos15"], grande: ["coca15", "pos15"], familiar: ["coca25", "pos25"] }[tmx] || ["coca400"]).map(prodPorId).filter(Boolean);
-    ops.forEach(b => { const fb = fotoDe(b); h += '<div class="upb">' + (fb ? '<img src="' + fb + '" alt="">' : '<span class="em">🥤</span>') + '<div class="ub"><b>' + esc(b.nom) + '</b>' + (b.sab && SABORES[b.sab] ? '<span>' + plata(b.pr) + ' · toca el sabor</span><div class="sabs">' + SABORES[b.sab].map(x => '<button onclick="sugerirSab(\'' + b.id + '\',\'' + esc(x) + '\')">+ ' + esc(x) + '</button>').join("") + '</div></div>' : '<span>' + plata(b.pr) + '</span></div><button onclick="sugerir(\'' + b.id + '\')">+ Agregar</button>') + '</div>'; }); }
-  if (!CAJA) { const tt40 = subtotal() + domi() + empW() - descuento(); if (tt40 > 0 && tt40 < 40000) h += '<div class="f40">🍕 <span>¡Te faltan solo <b>' + plata(40000 - tt40) + '</b> para sumar una micro pizza en tu tarjeta!</span><button onclick="cerrar(\'hCar\')">Ver complementos</button></div>'; }
+    ops.splice(1);   /* 23 dic 2026 (Aníbal): se sugiere solo UNA bebida (la Coca-Cola del tamaño); las demás en «Más bebidas» */
+    ops.forEach(b => h += filaBeb(b)); }
+  if (!CAJA && carrito.length) { const bebs = ((MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items || []).map(b => prodPorId(b.id) || b).filter(b => b && b.id && b.nom);
+    if (bebs.length) { h += '<button class="mbb" onclick="BEBAB=!BEBAB;pintarCarrito();if(BEBAB)setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">🥤 ' + (BEBAB ? "Ocultar bebidas ▾" : "Más bebidas ›") + '</button>';
+      if (BEBAB) h += '<div class="mbl">' + bebs.map(filaBeb).join("") + '</div>'; } }
+  if (!CAJA) { const tt40 = subtotal() + domi() + empW() - descuento(); if (tt40 > 0 && tt40 < 40000) h += '<div class="f40">🍕 <span>¡Te faltan solo <b>' + plata(40000 - tt40) + '</b> para sumar una micro pizza en tu tarjeta!</span><button onclick="BEBAB=true;pintarCarrito();setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">Ver bebidas</button></div>'; }
   if (CAJA) h += cjBloque(); else { const sv = CFG.servicios || {}, sD = sv.domicilio !== false, sR = sv.recoger !== false;   /* 14 dic 2026 (Aníbal): tipos de servicio desde el panel */
     if (!sD && ped.tipo === "domicilio") ped.tipo = "recoger"; if (!sR && ped.tipo === "recoger") ped.tipo = "domicilio";
     h += '<label class="f">¿Cómo lo quieres?</label><div class="seg">' + (sD ? '<button class="' + (ped.tipo === "domicilio" ? "on" : "") + '" onclick="ped.tipo=\'domicilio\';pintarCarrito()">🛵 Domicilio</button>' : "") + (sR ? '<button class="' + (ped.tipo === "recoger" ? "on" : "") + '" onclick="ped.tipo=\'recoger\';pintarCarrito()">🏃 Recoger</button>' : "") + '</div>'; }
