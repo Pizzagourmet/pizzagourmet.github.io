@@ -173,7 +173,7 @@ footer{color:#888;font-size:11.5px;text-align:center;padding:10px 16px 0}
 .pz .ns button{border:1px solid #444;background:transparent;color:#ccc;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800}
 .pz .ns button.on{background:#fff;color:#111}
 .pz .esc{display:flex;align-items:center;width:100%;padding:0 6px 0 0;box-sizing:border-box;gap:2px}
-.pz .esc{position:relative}
+.pz .esc{position:relative;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px),linear-gradient(160deg,#e4e6e8 0,#b4b8bc 38%,#d6d9dc 62%,#9fa4a9 100%)}   /* 22 dic 2026 (Aníbal): fondo de acero detrás de la tabla */
 .pz .sob{position:absolute;left:6px;bottom:2px;display:flex;align-items:flex-end;pointer-events:none;z-index:3}
 .pz .sob .s{width:30px;height:41px;margin-right:-7px;transform:rotate(var(--r));filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .pz .sob .s.lh{width:74px;height:17px;margin:0 2px 4px 6px}
@@ -336,7 +336,7 @@ body.caja .tabs2{display:none}
 .pz{padding-bottom:10px!important}
 .pz .esc{padding-top:6px!important}
 .pz .pzi{position:relative;display:flex;justify-content:center;align-items:center}
-.pz .pzi .caja{position:absolute;left:50%;top:50%;transform:translate(-49.2%,-51.3%);background:center/cover no-repeat;border-radius:5px;box-shadow:0 8px 18px rgba(0,0,0,.3);transition:width .55s cubic-bezier(.3,1.4,.5,1),height .55s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.pz .pzi .caja{position:absolute;left:50%;top:50%;transform:translate(-47.6%,-49.2%);background:center/100% 100% no-repeat;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));transition:width .55s cubic-bezier(.3,1.4,.5,1),height .55s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 .pz .pzi>svg{position:relative}
 .pz .listo{position:relative;margin:8px 0 4px;align-self:center;white-space:nowrap;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
@@ -1069,7 +1069,7 @@ function pizzaSVG(s, est, prod) {
 }
 function pintarProd() {
   PZLISTA = !!P.t && necesarios() > 0 && !falta(); LLUVIA = PZLISTA && !YA_LISTA; YA_LISTA = PZLISTA;
-  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi' + (CAE ? (CAE = false, CAPA_ANIM = true, " cae") : "") + '">' + '<div class="caja" style="background-image:url(' + ING_DIR + 'caja.webp)"></div>' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
+  let h = (P.t ? '<div class="pz">' + selTam() + '<div class="esc"><div class="pzw"><div class="pzi' + (CAE ? (CAE = false, CAPA_ANIM = true, " cae") : "") + '">' + '<div class="caja" style="background-image:url(' + ING_DIR + 'tabla.webp)"></div>' + (LLUVIA ? '<div class="horno" style="animation-delay:' + (FIN_ING + 2.7).toFixed(2) + 's"></div>' : "") + pizzaSVG(S) + "</div>" + (LLUVIA ? '<span class="listo" style="animation-delay:' + (FIN_ING + 0.8).toFixed(2) + 's">🍕 ¡Lista tu pizza!</span>' : "") + "</div>" + sobresHtml() + ticketHtml() + "</div></div>" : fotoDe(P) ? '<div class="foto" style="background-image:url(' + fotoDe(P) + ')"></div>' : "") + (P.desc ? '<div class="nota" style="margin-top:0">' + esc(P.desc) + "</div>" : "");
   if (!P.t) {
     if (P.sab) h += '<div class="grp"><div class="gt"><b>Escoge el sabor</b><span class="tag ' + (S.sabor ? "ok" : "req") + '">obligatorio</span></div><div class="ops">' + SABORES[P.sab].map(x => '<button class="op' + (S.sabor === x ? " on" : "") + '" onclick="S.sabor=\'' + x + '\';pintarProd()">' + x + "</button>").join("") + "</div></div>";
   } else {
@@ -1163,7 +1163,7 @@ const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "fami
 let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
 function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
 function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(320, w - 92 - 14, Math.round(innerHeight * 0.32))); }   /* 12 dic 2026 (Aníbal): opción B, comanda angosta y pizza más grande */   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
-function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38) * 0.96); }   /* 22 dic 2026 (Aníbal): la pizza cae dentro de su caja con papel parafinado; la pizza va siempre a ras de la caja por dentro */   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
+function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38) * 0.78); }   /* 22 dic 2026 (Aníbal): la pizza cae dentro de su caja con papel parafinado; la pizza va sobre tabla de madera con papel, siempre a ras del papel */   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
 function selTam() {   /* 14 dic 2026 (Aníbal): también al editar un pedido se puede cambiar el tamaño y los ingredientes */
   const ts = ORD_T.filter(t => pizzasDe(t).length);
   return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + (ts.length === 7 && !CAJA ? '<button class="pronto" disabled><b>PRONTO</b>Turbo Fam.<small>80 cm</small></button>' : "") + "</div>" +   /* 16 dic 2026 (Aníbal): la Turbo Familiar llega pronto */
@@ -1188,8 +1188,8 @@ function crecer() {
   const pzEl = document.querySelector(".pz"); if (pzEl) pzEl.style.setProperty("--hz", Math.round(to * 1.2) + "px");   /* 12 dic 2026: brillo amarillo del horno centrado en la pizza */
   const es = document.querySelector(".pz .esc"); if (es) { es.style.height = (mx + 6 + (document.querySelector(".pz .listo") ? 34 : 0)) + "px";   /* + espacio para «¡Lista tu pizza!» debajo */ es.style.setProperty("--tkh", Math.min(mx, 240) + "px"); }
   const cj = document.querySelector(".pz .pzi .caja");   /* 22 dic 2026 (Aníbal): la caja crece y se achica con la pizza */
-  sv.style.width = sv.style.height = from + "px"; if (cj) cj.style.width = cj.style.height = Math.round(from * 1.0) + "px";
-  if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; if (cj) cj.style.width = cj.style.height = Math.round(to * 1.0) + "px"; }));
+  sv.style.width = sv.style.height = from + "px"; if (cj) { cj.style.width = Math.round(from * 1.35) + "px"; cj.style.height = Math.round(from * 1.265) + "px"; }
+  if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; if (cj) { cj.style.width = Math.round(to * 1.35) + "px"; cj.style.height = Math.round(to * 1.265) + "px"; } }));
 }
 /* 12 dic 2026 (Aníbal): sonido y vibración suaves al armar y pedir (sin archivos; se apaga con localStorage pg_snd=0) */
 let AC = null; const SND_OFF = (() => { try { return localStorage.getItem("pg_snd") === "0"; } catch (e) { return false; } })();
