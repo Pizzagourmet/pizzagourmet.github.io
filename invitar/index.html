@@ -29,10 +29,10 @@
 <div class="box">
   <img class="logo" src="https://pizzagourmet.github.io/recursos/logo_pizza_gourmet_hd.png" alt="Pizza Gourmet">
   <h1>🎁 Invita y gana</h1>
-  <p class="sub" id="sub">Regálale una Pizza Micro a un amigo y gana micro pizzas para tu tarjeta.</p>
+  <p class="sub" id="sub">Regálale una Pizza Micro de 3 ingredientes a un amigo y gana micro pizzas para tu tarjeta.</p>
   <div class="reglas">
     <div class="r"><span class="n">1</span><p>Toca el botón y mándale la invitación a un amigo que <b>nunca haya pedido</b> en Pizza Gourmet.</p></div>
-    <div class="r"><span class="n">2</span><p>Tu amigo escribe a la sede y recibe una <b>Pizza Micro de regalo</b> en su primera compra de <b>$40.000 o más</b>, en el punto o a domicilio. Tiene 10 días para usarla.</p></div>
+    <div class="r"><span class="n">2</span><p>Tu amigo escribe a la sede y recibe una <b>Pizza Micro de 3 ingredientes</b> de regalo en su primera compra de <b>$40.000 o más</b>, en el punto o a domicilio. Tiene 10 días para usarla.</p></div>
     <div class="r"><span class="n">3</span><p>Cuando tu amigo haga ese primer pedido, te sumamos <b>2 micro pizzas</b> a tu tarjeta y te avisamos por WhatsApp.</p></div>
   </div>
   <p class="tope">Máximo 10 amigos premiados al mes. El regalo es solo para clientes nuevos.</p>
@@ -49,10 +49,10 @@
   if (!/^R-[A-Z0-9]{4,}$/.test(c) || !WA[s]) { document.getElementById('btn').style.display = 'none'; var e = document.getElementById('err'); e.style.display = 'block'; e.textContent = 'Este enlace no está completo. Ábrelo desde tu tarjeta de micro pizzas.'; return; }
   if (n) n = cap(n);
   var alAmigo = 'https://wa.me/' + WA[s] + '?text=' + encodeURIComponent('¡Hola! Vengo invitado por ' + (n || 'un amigo') + ' 🍕 (código ' + c + ')');
-  var msg = '¡Hola! 🍕 Te regalo una Pizza Micro en Pizza Gourmet. Toca aquí y escríbeles para reclamarla: ' + alAmigo;
+  var msg = '¡Hola! 🍕 Te regalo una Pizza Micro de 3 ingredientes en Pizza Gourmet. Toca aquí y escríbeles para reclamarla: ' + alAmigo;
   document.getElementById('btn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   document.getElementById('cod').innerHTML = 'Tu código de invitación: <b>' + c + '</b>';
-  if (n) document.getElementById('sub').textContent = n + ', regálale una Pizza Micro a un amigo y gana micro pizzas para tu tarjeta.';
+  if (n) document.getElementById('sub').textContent = n + ', regálale una Pizza Micro de 3 ingredientes a un amigo y gana micro pizzas para tu tarjeta.';
 })();
 </script>
 </body>
