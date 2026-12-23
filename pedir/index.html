@@ -336,7 +336,7 @@ body.caja .tabs2{display:none}
 .pz{padding-bottom:10px!important}
 .pz .esc{padding-top:6px!important}
 .pz .pzi{position:relative;display:flex;justify-content:center;align-items:center}
-.pz .pzi .caja{position:absolute;left:50%;top:50%;transform:translate(-48.6%,-52%);background:center/cover no-repeat;border-radius:5px;box-shadow:0 8px 18px rgba(0,0,0,.3);transition:width .55s cubic-bezier(.3,1.4,.5,1),height .55s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.pz .pzi .caja{position:absolute;left:50%;top:50%;transform:translate(-50%,-52.5%);background:center/cover no-repeat;border-radius:5px;box-shadow:0 8px 18px rgba(0,0,0,.3);transition:width .55s cubic-bezier(.3,1.4,.5,1),height .55s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 .pz .pzi>svg{position:relative}
 .pz .listo{position:relative;margin:8px 0 4px;align-self:center;white-space:nowrap;background:#111;color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 10px;animation:caer .4s .8s both}
 .pz .corta{stroke-dasharray:400;stroke-dashoffset:400;animation:corta .45s ease-out forwards}
@@ -1163,7 +1163,7 @@ const ORD_T = ["micro", "mini", "junior", "estandar", "mediana", "grande", "fami
 let PZ_PX = 0, N_QUIERO = 0, ING_BAK = null;
 function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t && !p.combo).sort((a, b) => a.n - b.n); }
 function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(320, w - 92 - 14, Math.round(innerHeight * 0.32))); }   /* 12 dic 2026 (Aníbal): opción B, comanda angosta y pizza más grande */   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
-function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38) * 0.78); }   /* 22 dic 2026 (Aníbal): la pizza cae dentro de su caja con papel parafinado; la pizza se achica un poco para que la caja quepa */   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
+function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.8 + 0.2 * (cm - 12) / 38) * 0.96); }   /* 22 dic 2026 (Aníbal): la pizza cae dentro de su caja con papel parafinado; la pizza va siempre a ras de la caja por dentro */   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
 function selTam() {   /* 14 dic 2026 (Aníbal): también al editar un pedido se puede cambiar el tamaño y los ingredientes */
   const ts = ORD_T.filter(t => pizzasDe(t).length);
   return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + (ts.length === 7 && !CAJA ? '<button class="pronto" disabled><b>PRONTO</b>Turbo Fam.<small>80 cm</small></button>' : "") + "</div>" +   /* 16 dic 2026 (Aníbal): la Turbo Familiar llega pronto */
@@ -1188,8 +1188,8 @@ function crecer() {
   const pzEl = document.querySelector(".pz"); if (pzEl) pzEl.style.setProperty("--hz", Math.round(to * 1.2) + "px");   /* 12 dic 2026: brillo amarillo del horno centrado en la pizza */
   const es = document.querySelector(".pz .esc"); if (es) { es.style.height = (mx + 6 + (document.querySelector(".pz .listo") ? 34 : 0)) + "px";   /* + espacio para «¡Lista tu pizza!» debajo */ es.style.setProperty("--tkh", Math.min(mx, 240) + "px"); }
   const cj = document.querySelector(".pz .pzi .caja");   /* 22 dic 2026 (Aníbal): la caja crece y se achica con la pizza */
-  sv.style.width = sv.style.height = from + "px"; if (cj) cj.style.width = cj.style.height = Math.round(from * 1.28) + "px";
-  if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; if (cj) cj.style.width = cj.style.height = Math.round(to * 1.28) + "px"; }));
+  sv.style.width = sv.style.height = from + "px"; if (cj) cj.style.width = cj.style.height = Math.round(from * 1.02) + "px";
+  if (from !== to) requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.width = sv.style.height = to + "px"; if (cj) cj.style.width = cj.style.height = Math.round(to * 1.02) + "px"; }));
 }
 /* 12 dic 2026 (Aníbal): sonido y vibración suaves al armar y pedir (sin archivos; se apaga con localStorage pg_snd=0) */
 let AC = null; const SND_OFF = (() => { try { return localStorage.getItem("pg_snd") === "0"; } catch (e) { return false; } })();
