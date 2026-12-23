@@ -604,6 +604,21 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
 .chips .chip{background:#f0f0f0!important;color:#222!important;border-color:#e6e6e6!important;padding:6px 11px!important;font-size:13px!important}
 .chips .chip.on{background:#111!important;color:#FFD200!important;border-color:#111!important}
 #pedHoja .admtop{padding:5px 12px!important;padding-top:calc(5px + env(safe-area-inset-top))!important;border-bottom:1px solid #2a2a2a!important}#pedHoja .admtop b{font-size:14px!important}#pedHoja .admtop button{padding:5px 10px!important;font-size:13px!important}
+/* 22 dic 2026 (Aníbal): portada como su imagen: fotos grandes que se salen por arriba, texto a la izquierda, botón amarillo con flecha, «Repetir» en amarillo clarito */
+.tamtit b{font-size:27px;letter-spacing:-.01em}.tamtit span{font-size:14.5px;font-weight:700;color:#666}
+.tamg{gap:12px;margin-top:10px}
+.tamc:not(.tf){align-items:flex-start;text-align:left;overflow:visible;padding:0 12px 12px;border:1.5px solid #e6e6e4;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-top:26px}
+.tamc:not(.tf) .tz{align-self:center;height:auto;margin-top:-22px;margin-bottom:2px}
+.tamc:not(.tf) .pzc{box-shadow:0 10px 18px rgba(0,0,0,.28)}
+.tamc:not(.tf) b{font-size:19px;margin-top:4px;text-align:left}
+.tamc:not(.tf) small{text-align:left;font-size:12.5px;color:#777;font-weight:600}
+.tamc:not(.tf) .pr{text-align:left;font-size:20px;margin-top:5px;padding-right:38px}.tamc:not(.tf) .pr small{display:inline;font-size:12.5px;color:#888}
+.tamc .fl{position:absolute;right:10px;bottom:11px;width:30px;height:30px;border-radius:50%;background:#FFD200;color:#111;font-weight:900;font-size:24px;line-height:27px;text-align:center}
+.tamc.tf{margin-top:26px}.tamg>.tamc{min-width:0}.tamc:not(.tf) .pr{font-size:clamp(14px,4.4vw,19px);white-space:nowrap}
+.repetir.rp2{display:flex;align-items:center;gap:12px;background:#fff8dc;border:1.5px solid #f1dc95;border-radius:16px}
+.repetir.rp2 .ri{flex:none;width:40px;height:40px;border-radius:50%;background:#FFD200;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px}
+.repetir.rp2 .rt{flex:1;min-width:0}.repetir.rp2 .rt span{margin-top:2px}
+.repetir.rp2 .rc{flex:none;font-style:normal;font-size:26px;font-weight:700;color:#555}
 </style>
 </head>
 <body>
@@ -784,9 +799,9 @@ function vista() {
 function tarjetasTam() {
   /* 14 dic 2026 (Aníbal): tamaños de a dos por fila (tarjetas con foto); en Turbo, la «Turbo Familiar» como PRÓXIMAMENTE (no abre nada) */
   const porcTxt = T => { const n = T.porc.map(x => x.replace(/ porci.*$/, "")); return n.length > 2 ? n.slice(0, -1).join(", ") + " o " + n[n.length - 1] + " porc." : n.join(" o ") + (n.length === 1 && n[0] === "1" ? " porción" : " porciones"); };
-  let h = '<div class="tamtit"><b>Elige tu tamaño</b><span>Toca uno y arma tu pizza en vivo</span></div><div class="tamg">' +
-    ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[0]) || fotoDe(ps[ps.length - 1]), T = TAM[t], d = Math.round(46 + (T.cm - 12) / 38 * 44);   /* 14 dic 2026: tarjetas más compactas */
-      return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><span class="tz"><i class="pzc" style="width:' + d + 'px;height:' + d + 'px;' + (f ? "background-image:url(" + f + ")" : "") + '"></i></span><b>' + TAMN[t] + "</b><small>" + T.cm + " cm · " + porcTxt(T) + '</small><span class="pr"><small>desde</small>' + plata(ps[0].pr) + "</span></button>"; }).join("");
+  let h = '<div class="tamtit"><b>Elige tu tamaño</b><span>Después, elige tus ingredientes</span></div><div class="tamg">' +
+    ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[0]) || fotoDe(ps[ps.length - 1]), T = TAM[t], d = Math.round(82 + (T.cm - 12) / 38 * 52);   /* 22 dic 2026 (Aníbal): fotos más grandes, como su imagen */   /* 14 dic 2026: tarjetas más compactas */
+      return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><span class="tz"><i class="pzc" style="width:' + d + 'px;height:' + d + 'px;' + (f ? "background-image:url(" + f + ")" : "") + '"></i></span><b>' + TAMN[t] + "</b><small>" + T.cm + " cm · " + porcTxt(T) + '</small><span class="pr"><small>Desde</small>' + plata(ps[0].pr) + '</span><span class="fl">›</span></button>'; }).join("");
   if (SEDE.id === "turbo" && !CAJA) { const f = BASE_FOTOS + "familiar-full.jpg";
     h += '<div class="tamc tf" aria-disabled="true"><span class="tfx">PRÓXIMAMENTE</span><span class="tz"><i class="pzc" style="width:98px;height:98px;background-image:url(' + f + ')"></i><em>🔒</em></span><b>Turbo Familiar</b><small>¡Más grande que la Familiar!</small><span class="mp">Muy pronto</span></div>'; }
   return h + "</div>";
@@ -871,7 +886,7 @@ function pintarMenu() {
   let uo = null; try { uo = JSON.parse(localStorage.getItem("pg_ultola_" + SEDE.id) || "null"); } catch (x) {}   /* 14 dic 2026 (Aníbal): último pedido de OlaClick, de primero */
   const hUo = uo && uo.items && uo.items.length ? '<div class="repetir" style="cursor:default;text-align:left"><b>🧾 Tu último pedido' + (uo.fecha ? " · " + esc(uo.fecha.split("-").reverse().slice(0, 2).join("/")) : "") + (uo.total ? " · " + plata(uo.total) : "") + "</b><span>" + esc(uo.resumen || uo.items.map(i => i.q + " × " + i.nom + (i.var ? " (" + i.var + ")" : "") + (i.mods && i.mods.length ? ": " + i.mods.join(", ") : "")).join(" · ")) + "</span></span><button onclick=\"repetirOla()\" style=\"margin-top:8px;border:0;border-radius:10px;background:#FFD200;color:#111;font-weight:900;padding:10px 14px;font-size:14px;cursor:pointer\">🔁 Pedir lo mismo de la última vez</button></div>" : "";
   const rep0 = (CFG.impulso || {}).repetir !== false;   /* 14 dic 2026 (Aníbal): se apaga desde el panel */
-  $("menu").innerHTML = (rep0 ? hUo : "") + (rep0 && ult.length && !hUo ? '<button class="repetir" onclick="repetir()"><b>🔁 Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + "</span></button>" : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
+  $("menu").innerHTML = (rep0 ? hUo : "") + (rep0 && ult.length && !hUo ? '<button class="repetir rp2" onclick="repetir()"><i class="ri">🔁</i><span class="rt"><b>Repetir mi último pedido</b><span>' + esc(ult.map(i => i.q + " × " + prodPorId(i.id).nom).join(" · ")) + '</span></span><i class="rc">›</i></button>' : "") + V.map((c, i) => i !== CAT ? "" : c.arma ? tarjetasTam() : c.sug ? '<h2>⭐ Sugerencias de la carta</h2>' + listaSug() : '<h2 id="cat' + i + '">' + esc(c.cat) + "</h2>" + c.items.map(p =>
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
