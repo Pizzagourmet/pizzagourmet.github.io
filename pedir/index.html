@@ -2179,7 +2179,7 @@ async function refrescarUltimo() {
 }
 if (!CAJA) setTimeout(() => { if (!LINK_C) refrescarUltimo(); }, 1500);
 /* 14 dic 2026 (Aníbal): el menú queda guardado en el celular del cliente; si GitHub o el internet fallan, igual abre con los últimos precios */
-if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }, 6000));
+if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }, 1500));   /* 23 dic 2026: antes 6 s; así Chrome deja instalar más rápido */
 if (CAJA) cjIniciar();
 else if (ELEGIR) pintarSedes();
 /* 14 dic 2026 (Aníbal): ya no entra directo al armador; abre el menú (tamaños, combos y bebidas) y el cliente escoge */
@@ -2191,6 +2191,10 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST_E
 window.addEventListener("appinstalled", () => { INST_EV = null; $("instBtn").style.display = "none"; });
 window.addEventListener("load", () => { if (!CAJA && !instYa()) $("instBtn").style.display = "flex"; });
 async function instalarApp() {
+  if (!INST_EV) { const b = $("instBtn"); b.textContent = "⏳";   /* 23 dic 2026 (Aníbal: «directo»): espera hasta 4 s a que Chrome permita instalar */
+    try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+    for (let i = 0; i < 20 && !INST_EV; i++) await new Promise(r => setTimeout(r, 200)); b.textContent = "📲";
+    if (!INST_EV) { try { const ap = navigator.getInstalledRelatedApps ? await navigator.getInstalledRelatedApps() : []; if (ap && ap.length) { alertaSuave("✅ Ya tienes la app instalada. Búscala en tu pantalla como «Pizza Gourmet»."); return; } } catch (e) {} } }
   if (INST_EV) { try { INST_EV.prompt(); const r = await INST_EV.userChoice; if (r && r.outcome === "accepted") $("instBtn").style.display = "none"; INST_EV = null; return; } catch (e) {} }
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   let h = $("instHoja"); if (!h) { h = document.createElement("div"); h.id = "instHoja"; h.onclick = ev => { if (ev.target === h) h.classList.remove("on"); }; document.body.appendChild(h); }
@@ -2200,6 +2204,8 @@ async function instalarApp() {
     + '<button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>';
   h.classList.add("on");
 }
+function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createElement("div"); h.id = "instHoja"; h.onclick = ev => { if (ev.target === h) h.classList.remove("on"); }; document.body.appendChild(h); }
+  h.innerHTML = '<div class="bx"><h3>' + t + '</h3><button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>'; h.classList.add("on"); }
 </script>
 </body>
 </html>
