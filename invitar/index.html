@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Invita y gana · Pizza Gourmet</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;padding:22px 16px 30px}
+  .box{width:100%;max-width:420px;text-align:center}
+  .logo{width:150px;margin:0 auto 10px;display:block}
+  h1{color:#FFD200;font-size:28px;margin:6px 0 4px}
+  .sub{color:#ddd;font-size:15.5px;margin:0 0 18px;line-height:1.4}
+  .reglas{background:#141414;border:1.5px solid #2a2a2a;border-radius:18px;padding:6px 16px;text-align:left}
+  .r{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #262626}
+  .r:last-child{border-bottom:0}
+  .n{flex:none;width:30px;height:30px;border-radius:50%;background:#FFD200;color:#111;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .r p{margin:4px 0 0;font-size:15px;line-height:1.4;color:#eee}
+  .r b{color:#FFD200}
+  .tope{color:#9a9a9a;font-size:13px;margin:12px 0 18px}
+  .btn{display:block;width:100%;background:#FFD200;color:#111;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:900;font-size:18px;cursor:pointer;text-decoration:none}
+  .cod{margin-top:14px;color:#9a9a9a;font-size:13px}
+  .cod b{color:#fff;letter-spacing:.04em}
+  .err{color:#ff8a8a;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="box">
+  <img class="logo" src="https://pizzagourmet.github.io/recursos/logo_pizza_gourmet_hd.png" alt="Pizza Gourmet">
+  <h1>🎁 Invita y gana</h1>
+  <p class="sub" id="sub">Regálale una Pizza Micro a un amigo y gana micro pizzas para tu tarjeta.</p>
+  <div class="reglas">
+    <div class="r"><span class="n">1</span><p>Toca el botón y mándale la invitación a un amigo que <b>nunca haya pedido</b> en Pizza Gourmet.</p></div>
+    <div class="r"><span class="n">2</span><p>Tu amigo escribe a la sede y recibe una <b>Pizza Micro de regalo</b> en su primera compra de <b>$40.000 o más</b>, en el punto o a domicilio. Tiene 10 días para usarla.</p></div>
+    <div class="r"><span class="n">3</span><p>Cuando tu amigo haga ese primer pedido, te sumamos <b>2 micro pizzas</b> a tu tarjeta y te avisamos por WhatsApp.</p></div>
+  </div>
+  <p class="tope">Máximo 10 amigos premiados al mes. El regalo es solo para clientes nuevos.</p>
+  <a class="btn" id="btn" href="#">📲 Invitar por WhatsApp</a>
+  <p class="cod" id="cod"></p>
+  <p class="err" id="err" style="display:none"></p>
+</div>
+<script>
+(function () {
+  /* 22 dic 2026 (Aníbal): programa de referidos. Link: /invitar/?c=R-XXXX&n=Nombre&s=uraba */
+  var q = new URLSearchParams(location.search), c = String(q.get('c') || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''), n = String(q.get('n') || '').trim().split(/\s+/)[0] || '', s = String(q.get('s') || 'uraba').toLowerCase();
+  var WA = { uraba: '573134897100', ortiz: '573226692181', monteria: '573147273717', turbo: '573228692857' };
+  var cap = function (x) { x = x.toLowerCase(); return x.charAt(0).toUpperCase() + x.slice(1); };
+  if (!/^R-[A-Z0-9]{4,}$/.test(c) || !WA[s]) { document.getElementById('btn').style.display = 'none'; var e = document.getElementById('err'); e.style.display = 'block'; e.textContent = 'Este enlace no está completo. Ábrelo desde tu tarjeta de micro pizzas.'; return; }
+  if (n) n = cap(n);
+  var alAmigo = 'https://wa.me/' + WA[s] + '?text=' + encodeURIComponent('¡Hola! Vengo invitado por ' + (n || 'un amigo') + ' 🍕 (código ' + c + ')');
+  var msg = '¡Hola! 🍕 Te regalo una Pizza Micro en Pizza Gourmet. Toca aquí y escríbeles para reclamarla: ' + alAmigo;
+  document.getElementById('btn').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  document.getElementById('cod').innerHTML = 'Tu código de invitación: <b>' + c + '</b>';
+  if (n) document.getElementById('sub').textContent = n + ', regálale una Pizza Micro a un amigo y gana micro pizzas para tu tarjeta.';
+})();
+</script>
+</body>
+</html>
