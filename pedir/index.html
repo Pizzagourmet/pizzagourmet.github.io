@@ -21,6 +21,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prueba{background:#111;color:#fff;text-align:center;font-weight:900;font-size:12px;padding:5px 8px;letter-spacing:.3px}
 header{padding:14px 16px 10px;display:flex;gap:12px;align-items:center}
 header img{height:44px}
+.instbtn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#FFD200;color:#111;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:instl 2.4s ease-in-out 3}
+@keyframes instl{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+#instHoja{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#instHoja.on{display:flex}
+#instHoja .bx{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 28px;font-size:16px;line-height:1.45}
+#instHoja h3{margin:0 0 10px;font-size:20px}
+#instHoja ol{margin:8px 0 16px;padding-left:22px}#instHoja li{margin:6px 0}
+#instHoja button{width:100%;padding:14px;border:0;border-radius:14px;background:#FFD200;font:inherit;font-weight:800}
 /* 14 dic 2026 (Aníbal): menú oculto ☰ (solo en el celular de Aníbal) que abre el panel dentro de la misma app */
 .admbtn{margin-left:auto;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid #333;background:#1b1b1b;color:#FFD200;font-size:22px;line-height:1;cursor:pointer}
 .admhoja{position:fixed;inset:0;z-index:9999;background:#f5f5f4;display:none;flex-direction:column}.admhoja.on{display:flex}
@@ -655,6 +663,8 @@ body:not(.caja) #hCar .ctkh{display:none}
   <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
   <!-- 22 dic 2026 (Aníbal): botón pequeño para ver el menú en PDF; el menú sigue igual -->
   <a href="https://pizzagourmet.github.io/menu/Menu-Pizza-Gourmet.pdf" target="_blank" rel="noopener" style="margin-left:auto;flex:none;border:1px solid #fff;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap">📄 Menú en PDF</a>
+  <!-- 23 dic 2026 (Aníbal): botón redondo para instalar la app (hace lo de «⋮ → Instalar» de Chrome) -->
+  <button id="instBtn" class="instbtn" aria-label="Instalar la app" onclick="instalarApp()" style="display:none">📲</button>
   <button id="admBtn" class="admbtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button>
 </header>
 <div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos</b><button onclick="cerrarPedAdm()">← Volver al menú</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
@@ -2173,6 +2183,23 @@ if (!CAJA && "serviceWorker" in navigator) window.addEventListener("load", () =>
 if (CAJA) cjIniciar();
 else if (ELEGIR) pintarSedes();
 /* 14 dic 2026 (Aníbal): ya no entra directo al armador; abre el menú (tamaños, combos y bebidas) y el cliente escoge */
+
+/* 23 dic 2026 (Aníbal): instalar la app del menú en el celular */
+let INST_EV = null;
+const instYa = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST_EV = e; if (!CAJA && !instYa()) $("instBtn").style.display = "flex"; });
+window.addEventListener("appinstalled", () => { INST_EV = null; $("instBtn").style.display = "none"; });
+window.addEventListener("load", () => { if (!CAJA && !instYa()) $("instBtn").style.display = "flex"; });
+async function instalarApp() {
+  if (INST_EV) { try { INST_EV.prompt(); const r = await INST_EV.userChoice; if (r && r.outcome === "accepted") $("instBtn").style.display = "none"; INST_EV = null; return; } catch (e) {} }
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let h = $("instHoja"); if (!h) { h = document.createElement("div"); h.id = "instHoja"; h.onclick = ev => { if (ev.target === h) h.classList.remove("on"); }; document.body.appendChild(h); }
+  h.innerHTML = '<div class="bx"><h3>📲 Instala Pizza Gourmet en tu celular</h3>' + (ios
+    ? '<ol><li>Toca el botón <b>Compartir</b> ⬆️ (abajo en Safari).</li><li>Baja y toca <b>«Agregar a inicio»</b>.</li><li>Toca <b>Agregar</b>. ¡Listo! Queda como una app 🍕</li></ol>'
+    : '<ol><li>Toca los <b>3 puntos ⋮</b> arriba a la derecha del navegador.</li><li>Toca <b>«Instalar app»</b> o <b>«Agregar a pantalla principal»</b>.</li><li>Toca <b>Instalar</b>. ¡Listo! Queda como una app 🍕</li></ol>')
+    + '<button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>';
+  h.classList.add("on");
+}
 </script>
 </body>
 </html>
