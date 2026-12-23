@@ -997,7 +997,7 @@ function pizzaSVG(s, est, prod) {
   /* el remolino ya viene en la foto de la base (12 dic 2026) */
   /* 22 dic 2026, 7:50 pm (Aníbal): «cuando la pizza cae, una capita de queso, poquita, porque eso siempre lo hacemos»: después de la masa y antes de los ingredientes cae una capa delgada de queso rallado; el queso del final sigue igual */
   { const capaA = CAPA_ANIM && !est; CAPA_ANIM = false; const rc = rnd(4242); h += "<g>";
-    for (let i = 0; i < 120; i++) { const a = rc() * 6.283, d = Math.sqrt(rc()) * (cheese - 6), w = 12 + rc() * 9, x = C + Math.cos(a) * d, y = C + Math.sin(a) * d;
+    for (let i = 0; i < 210; i++) { const a = rc() * 6.283, d = Math.sqrt(rc()) * (cheese - 6), w = 14 + rc() * 10, x = C + Math.cos(a) * d, y = C + Math.sin(a) * d;
       const sh = '<image href="' + ING_DIR + "queso-" + (i % 14) + '.webp" x="' + (-w / 2).toFixed(1) + '" y="' + (-w / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + w.toFixed(1) + '" opacity=".9" transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + Math.round(rc() * 180) + ')"/>';
       h += capaA ? '<g class="cae" style="animation-delay:' + (0.85 + rc() * 0.6).toFixed(2) + 's">' + sh + "</g>" : sh; }
     h += "</g>"; }
