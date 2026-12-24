@@ -559,9 +559,9 @@ function bonoHtml(){
   if (!BONO){ if (!BONO_ERR) bonoCargar(); return BONO_ERR ? '' : '<div class="box sub"><span class="spin"></span>Leyendo el bono…</div>'; }
   var gente = (BONO.sedes || {})[BONO_ID[SEDE]] || []; if (!gente.length) return '';
   var med = ['🥇','🥈','🥉'];
-  var h = '<div class="sub" style="margin-top:0">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '. Toca tu nombre para ver el detalle.</div>';
+  var h = '<div class="sub" style="margin-top:0">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '. El bono sube o baja según los puntos que lleves. Toca tu nombre para ver el detalle.</div>';
   gente.forEach(function(p, i){
-    h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span></span></div><div class="bn-det">';
+    h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span>' + (p.bono != null ? '<br><b style="font-size:15px;color:var(--txt)">' + (p.bono ? $m(p.bono) : '$0') + '</b><small style="display:block">lleva de bono</small>' : '') + '</span></div><div class="bn-det">';
     Object.keys(BONO_NOM).forEach(function(k){
       var b = (p.bloques || {})[k]; if (!b) return; var pend = b.p == null;
       h += '<div class="bn-b' + (pend ? ' pend' : '') + '"><div class="t"><span>' + BONO_NOM[k] + '</span><b>' + (pend ? 'pendiente' : (Math.round(b.p*10)/10) + ' / ' + b.max) + '</b></div>' + (pend ? '' : '<div class="bn-bar"><i style="width:' + Math.max(0, Math.min(100, b.p / b.max * 100)).toFixed(0) + '%"></i></div>') + '<div class="d">' + esc(b.det || '') + '</div></div>';
@@ -569,7 +569,7 @@ function bonoHtml(){
     if (p.consejo) h += '<div class="bn-tip">💡 ' + esc(p.consejo) + '</div>';
     h += '</div></button>';
   });
-  h += '<div class="box"><div class="lbl">NIVELES</div><div class="niveles">' + (BONO.niveles || []).map(function(n){ return '<div>' + n.desde + ' o más<b>' + esc(n.nivel) + '</b></div>'; }).join('') + '</div>' + (BONO.nota ? '<div class="sub">' + esc(BONO.nota) + '</div>' : '') + '</div>';
+  h += '<div class="box"><div class="lbl">NIVELES</div><div class="niveles">' + (BONO.niveles || []).map(function(n){ return '<div>' + n.desde + ' o más<b>' + esc(n.nivel) + '</b>' + (n.bono ? '<small style="display:block;color:var(--yel)">' + $m(n.bono) + '</small>' : '') + '</div>'; }).join('') + '</div>' + (BONO.nota ? '<div class="sub">' + esc(BONO.nota) + '</div>' : '') + '</div>';
   return h;
 }
 setInterval(function(){ BONO = null; }, 30 * 60000);
