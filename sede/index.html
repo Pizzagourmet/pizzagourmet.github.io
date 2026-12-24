@@ -94,6 +94,18 @@ nav button span{font-size:22px}
 .fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .fotos a{display:block;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--edge)}
 .fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.bn-card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;cursor:pointer;width:100%;text-align:left;display:block;margin-top:8px}
+.bn-top{display:flex;align-items:center;gap:10px}
+.bn-pos{font-size:22px;width:30px;text-align:center}
+.bn-nom{flex:1;min-width:0}.bn-nom b{display:block;font-size:16px}.bn-nom small{color:var(--mut);font-size:12.5px}
+.bn-pts{text-align:right}.bn-pts b{display:block;font-size:24px;color:var(--yel);font-variant-numeric:tabular-nums}.bn-pts small{font-size:12px;color:var(--mut)}
+.bn-niv{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--edge)}
+.bn-niv.Oro{color:#000;background:#F5B400;border-color:#F5B400}.bn-niv.Plata{color:#000;background:#cfd3d8;border-color:#cfd3d8}.bn-niv.Bronce{color:#fff;background:#a0612c;border-color:#a0612c}
+.bn-det{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:none}.bn-card.open .bn-det{display:block}
+.bn-b{margin:8px 0}.bn-b .t{display:flex;justify-content:space-between;font-size:14px}.bn-b .t b{font-variant-numeric:tabular-nums}
+.bn-bar{height:7px;border-radius:9px;background:var(--card2);overflow:hidden;margin:5px 0 3px}.bn-bar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+.bn-b .d{color:var(--mut);font-size:12.5px;line-height:1.35}.bn-b.pend .t b{color:var(--mut)}
+.bn-tip{margin-top:8px;background:var(--yel-soft);border:1px solid #3a3210;border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--yel)}
 nav button.on{color:var(--yel)}
 
 /* ---------- Gastos ---------- */
@@ -530,9 +542,37 @@ function pCierre(){
   }
   return h;
 }
+/* 24 dic 2026 (Aníbal): bono de cajeras y líderes de la sede (pg-bono; sin plata, se actualiza a diario) */
+var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_LEE = false, BONO_ERR = '';
+var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
+var BONO_ID = {URABA:'uraba', MONTERIA:'monteria', ORTIZ:'ortiz', TURBO:'turbo'};
+function bonoCargar(){
+  if (BONO_LEE) return; BONO_LEE = true;
+  fetch(BONO_API + '?s=' + encodeURIComponent(SEDE) + '&k=' + encodeURIComponent(CLAVE) + '&t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); })
+    .then(function(j){ BONO_LEE = false; if (j.error) BONO_ERR = j.error; else { BONO = j; BONO_ERR = ''; } if (tab === 'incentivos') pintar(); })
+    .catch(function(){ BONO_LEE = false; BONO_ERR = 'No se pudo leer el bono.'; if (tab === 'incentivos') pintar(); });
+}
+function bonoHtml(){
+  if (!BONO){ if (!BONO_ERR) bonoCargar(); return BONO_ERR ? '' : '<div class="box sub"><span class="spin"></span>Leyendo el bono…</div>'; }
+  var gente = (BONO.sedes || {})[BONO_ID[SEDE]] || []; if (!gente.length) return '';
+  var med = ['🥇','🥈','🥉'];
+  var h = '<div class="sec">🏆 Bono cajeras y líderes</div><div class="sub" style="margin-top:0">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '. Toca tu nombre para ver el detalle.</div>';
+  gente.forEach(function(p, i){
+    h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span></span></div><div class="bn-det">';
+    Object.keys(BONO_NOM).forEach(function(k){
+      var b = (p.bloques || {})[k]; if (!b) return; var pend = b.p == null;
+      h += '<div class="bn-b' + (pend ? ' pend' : '') + '"><div class="t"><span>' + BONO_NOM[k] + '</span><b>' + (pend ? 'pendiente' : (Math.round(b.p*10)/10) + ' / ' + b.max) + '</b></div>' + (pend ? '' : '<div class="bn-bar"><i style="width:' + Math.max(0, Math.min(100, b.p / b.max * 100)).toFixed(0) + '%"></i></div>') + '<div class="d">' + esc(b.det || '') + '</div></div>';
+    });
+    if (p.consejo) h += '<div class="bn-tip">💡 ' + esc(p.consejo) + '</div>';
+    h += '</div></button>';
+  });
+  h += '<div class="box"><div class="lbl">NIVELES</div><div class="niveles">' + (BONO.niveles || []).map(function(n){ return '<div>' + n.desde + ' o más<b>' + esc(n.nivel) + '</b></div>'; }).join('') + '</div>' + (BONO.nota ? '<div class="sub">' + esc(BONO.nota) + '</div>' : '') + '</div>';
+  return h;
+}
+setInterval(function(){ BONO = null; }, 30 * 60000);
 function pIncentivos(){
   cab('INCENTIVO ' + D.nombre.toUpperCase(), false);
-  var h = '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO ES LA DINÁMICA?</div>' + NIVELES.map(function(n){ return '🟡 Del ' + n[2] + ' = <b>' + $m(n[1]) + '</b>'; }).join('<br>') +
+  var h = bonoHtml() + '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO ES LA DINÁMICA?</div>' + NIVELES.map(function(n){ return '🟡 Del ' + n[2] + ' = <b>' + $m(n[1]) + '</b>'; }).join('<br>') +
     '<br>🟡 El colaborador del mes recibe <b>1 punto</b> adicional que le suma al promedio.<br>🟡 Por cada falta o llamado de atención se descuenta <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
   h += '<div class="sec">Meta hasta hoy</div><div class="box">' + fila('Día número', D.diaNumero) + fila('Días faltantes', D.faltan) + '</div>';
   h += barra('Porcentaje actual', D.pA, false) + barra('Posible porcentaje general 💰', D.pP, true);
@@ -715,6 +755,7 @@ document.addEventListener('click', function(ev){
   else if (b.dataset.cierre != null){ idxCierre = +b.dataset.cierre; pantalla = 'cierre'; pintar(); window.scrollTo(0,0); }
   else if (b.dataset.conteo != null){ idxConteo = +b.dataset.conteo; pantalla = 'conteo'; pintar(); window.scrollTo(0,0); }
   else if (b.dataset.rep != null){ var rr = REPORTES[+b.dataset.rep]; if (rr && rr.url){ location.href = rr.url + '?sede=' + encodeURIComponent(nombreSede()); } else if (rr && rr.tab){ tab = rr.tab; pantalla = ''; form.msg = null; pintar(); window.scrollTo(0,0); } else if (rr && rr.solo) abrirRep(rr); else { repSel = +b.dataset.rep; pantalla = 'rep'; pintar(); window.scrollTo(0,0); } }
+  else if (b.dataset.a === 'bonoper') b.classList.toggle('open');
   else if (b.dataset.a === 'enviarRep'){ var r = REPORTES[repSel]; if (r) abrirRep(r); }
   else if (b.dataset.chip){ var arr = form.sel[b.dataset.chip], v = b.dataset.v, i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); var y = window.scrollY; pintar(); window.scrollTo(0, y); }
   else if (b.dataset.a === 'nuevaLista'){ pantalla = 'nuevaLista'; form.msg = null; pintar(); window.scrollTo(0,0); }
