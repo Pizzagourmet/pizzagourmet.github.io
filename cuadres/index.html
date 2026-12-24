@@ -660,13 +660,14 @@ function cmpTxt(a, b, et){ if (!b) return '<span class="hx-cmp" style="display:b
 /* 20 dic 2026 (Aníbal): «Comparar con» también con días de 2025. Las ventas diarias de 2025 (libro Pizza Gourmet General 2025:
    Urabá, Ortíz y Montería; Turbo no tiene) las sirve el worker pg-historico con la misma clave de Cuadres. */
 var H2025 = null, H2025O = null, H2025_PIDIENDO = false;
-try { var h0 = JSON.parse(localStorage.getItem('pg_c_h2025b') || 'null'); if (h0 && h0.d) { H2025 = h0.d; H2025O = h0.o || {}; } } catch (e) {}
+/* 24 dic 2026 (Aníbal): las órdenes de 2025 no salían donde la copia guardada era vieja (sin órdenes); esa copia ya no se usa y se vuelve a pedir */
+try { var h0 = JSON.parse(localStorage.getItem('pg_c_h2025c') || 'null'); if (h0 && h0.d && h0.o && Object.keys(h0.o).length) { H2025 = h0.d; H2025O = h0.o; } localStorage.removeItem('pg_c_h2025b'); } catch (e) {}
 function cargarH2025(){
   if (H2025 || H2025_PIDIENDO || !CLAVE) return; H2025_PIDIENDO = true;
   fetch('https://pg-historico.soyanibaldiaz.workers.dev/?k=' + encodeURIComponent(CLAVE))
     .then(function(r){ return r.json(); })
     .then(function(x){ if (x && x.d){ H2025 = {}; H2025O = {}; Object.keys(x.d).forEach(function(k){ H2025[k] = x.d[k].split(',').map(Number); if (x.o && x.o[k]) H2025O[k] = x.o[k].split(',').map(Number); });
-      try { localStorage.setItem('pg_c_h2025b', JSON.stringify({t: Date.now(), d: H2025, o: H2025O})); } catch (e) {} if (DATOS) pintar(); } })
+      try { if (Object.keys(H2025O).length) localStorage.setItem('pg_c_h2025c', JSON.stringify({t: Date.now(), d: H2025, o: H2025O})); } catch (e) {} if (DATOS) pintar(); } })
     .catch(function(){ H2025_PIDIENDO = false; });
 }
 function ventaCmp(s, f){
