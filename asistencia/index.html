@@ -86,13 +86,16 @@ async function registro(tok) {
   const info = await api("reg-info?r=" + encodeURIComponent(tok));
   if (!info.ok) { $("#sub").textContent = info.error; return; }
   $("#sub").innerHTML = "Hola <b>" + info.nombre + "</b> 👋";
-  /* 24 dic 2026 (Aníbal): «lo más fácil posible»: la clave de 4 números se escribe aquí mismo; la huella queda como opción pequeña */
+  /* 24 dic 2026 (Aníbal): lo más fácil posible: dos botones grandes de una vez, huella o clave; la clave se escribe en la misma pantalla */
   const inp = 'style="width:100%;margin-top:8px;padding:14px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:26px;letter-spacing:10px;text-align:center"';
-  $("#vista").innerHTML = '<div class="card pasos"><div class="tit">🔢 Crea tu clave de 4 números</div>Con esta clave vas a marcar tu llegada cada día, desde el <b>Wi-Fi de la sede</b>. No se la digas a nadie.' +
+  $("#vista").innerHTML = '<div class="card pasos"><div class="tit">¿Cómo quieres marcar tu llegada?</div>Siempre desde el <b>Wi-Fi de la sede</b>.</div>' +
+    '<button class="big" id="bReg">👆 Con mi huella</button>' +
+    '<button class="big" id="bPinVer" style="margin-top:12px">🔢 Con una clave</button>' +
+    '<div id="cajaPin" style="display:none" class="card pasos"><div class="tit">🔢 Crea tu clave de 4 números</div>No se la digas a nadie.' +
     '<input id="p1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" ' + inp + '>' +
-    '<div style="margin-top:10px">Escríbela otra vez:</div><input id="p2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" ' + inp + '></div>' +
-    '<button class="big" id="bPin">✅ Registrarme</button><p class="res" id="msg"></p>' +
-    '<button class="btn2" id="bReg" style="margin-top:18px">👆 Prefiero usar mi huella</button>';
+    '<div style="margin-top:10px">Escríbela otra vez:</div><input id="p2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" ' + inp + '>' +
+    '<button class="big" id="bPin" style="margin-top:12px">✅ Registrarme</button></div><p class="res" id="msg"></p>';
+  $("#bPinVer").onclick = () => { $("#cajaPin").style.display = "block"; $("#bPinVer").style.display = "none"; $("#p1").focus(); };
   $("#bPin").onclick = async () => {   // 6 dic 2026 (Aníbal): clave de 4 números para quien no puede usar huella/Face ID
     const p1 = $("#p1").value.trim(), p2 = $("#p2").value.trim();
     if (!/^\d{4}$/.test(p1)) { $("#msg").innerHTML = '<span class="bad">La clave debe ser de 4 números.</span>'; return; }
