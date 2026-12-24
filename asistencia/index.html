@@ -86,17 +86,19 @@ async function registro(tok) {
   const info = await api("reg-info?r=" + encodeURIComponent(tok));
   if (!info.ok) { $("#sub").textContent = info.error; return; }
   $("#sub").innerHTML = "Hola <b>" + info.nombre + "</b> 👋";
-  /* 24 dic 2026 (Aníbal): que registrarse sea fácil: huella o clave, las dos igual de visibles (siempre desde el Wi-Fi de la sede) */
-  $("#vista").innerHTML = '<div class="card pasos">Vas a amarrar <b>este celular</b> a tu nombre. Escoge cómo vas a marcar tu llegada cada día (desde el <b>Wi-Fi de la sede</b>):</div>' +
-    '<button class="big" id="bPin">🔢 Con una clave de 4 números</button>' +
-    '<button class="big" id="bReg" style="margin-top:12px">👆 Con mi huella o Face ID</button><p class="res" id="msg"></p>';
+  /* 24 dic 2026 (Aníbal): «lo más fácil posible»: la clave de 4 números se escribe aquí mismo; la huella queda como opción pequeña */
+  const inp = 'style="width:100%;margin-top:8px;padding:14px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:26px;letter-spacing:10px;text-align:center"';
+  $("#vista").innerHTML = '<div class="card pasos"><div class="tit">🔢 Crea tu clave de 4 números</div>Con esta clave vas a marcar tu llegada cada día, desde el <b>Wi-Fi de la sede</b>. No se la digas a nadie.' +
+    '<input id="p1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" ' + inp + '>' +
+    '<div style="margin-top:10px">Escríbela otra vez:</div><input id="p2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" ' + inp + '></div>' +
+    '<button class="big" id="bPin">✅ Registrarme</button><p class="res" id="msg"></p>' +
+    '<button class="btn2" id="bReg" style="margin-top:18px">👆 Prefiero usar mi huella</button>';
   $("#bPin").onclick = async () => {   // 6 dic 2026 (Aníbal): clave de 4 números para quien no puede usar huella/Face ID
-    const p1 = prompt("Crea tu clave de 4 números (no se la digas a nadie):"); if (p1 == null) return;
-    if (!/^\d{4}$/.test(p1.trim())) { $("#msg").innerHTML = '<span class="bad">La clave debe ser de 4 números.</span>'; return; }
-    const p2 = prompt("Escribe otra vez la clave:"); if (p2 == null) return;
-    if (p1.trim() !== String(p2).trim()) { $("#msg").innerHTML = '<span class="bad">Las claves no coinciden. Intenta otra vez.</span>'; return; }
-    $("#bPin").disabled = true;
-    const r = await api("registrar-pin", { r: tok, pin: p1.trim() }).catch(() => ({ ok: false, error: "Sin internet. Revisa el Wi-Fi." }));
+    const p1 = $("#p1").value.trim(), p2 = $("#p2").value.trim();
+    if (!/^\d{4}$/.test(p1)) { $("#msg").innerHTML = '<span class="bad">La clave debe ser de 4 números.</span>'; return; }
+    if (p1 !== p2) { $("#msg").innerHTML = '<span class="bad">Las dos claves no son iguales. Escríbelas otra vez.</span>'; return; }
+    $("#bPin").disabled = true; const pin1 = p1;
+    const r = await api("registrar-pin", { r: tok, pin: pin1 }).catch(() => ({ ok: false, error: "Sin internet. Revisa el Wi-Fi." }));
     if (!r.ok) { $("#msg").innerHTML = '<span class="bad">' + r.error + "</span>"; $("#bPin").disabled = false; return; }
     guarda.set("asis_c", r.id); guarda.set("asis_cred", r.cred); guarda.set("asis_nom", r.nombre); guarda.set("asis_pin", "1");
     history.replaceState(null, "", "/asistencia/");
@@ -133,7 +135,7 @@ async function sedeLink(s) {
   $("#sub").innerHTML = "Sede <b>" + r.sede + "</b>";
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   $("#vista").innerHTML = (r.wifi ? "" : '<p class="res bad">📶 Conéctate al Wi-Fi de ' + esc(r.sede) + ' para registrarte.</p>') +
-    '<div class="card pasos"><div class="tit">👇 Toca TU nombre</div>Solo el tuyo: la huella queda amarrada a este celular y a ese nombre.</div>' +
+    '<div class="card pasos"><div class="tit">👇 Toca TU nombre</div>Solo el tuyo: este celular queda amarrado a ese nombre.</div>' +
     '<div class="bots">' + r.lista.map(x => '<button class="bm" data-id="' + esc(x.id) + '">' + esc(x.nombre) + "</button>").join("") + "</div>" +
     '<div class="card pasos"><div class="tit">¿No apareces?</div>Escribe tu nombre y apellido:<br><input id="nNom" autocomplete="name" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:17px"><button class="btn2" id="bNuevo" style="margin-top:10px">Registrarme</button></div><p class="res" id="msg"></p>';
   const tomar = async (body, txt) => {
