@@ -862,10 +862,12 @@ function histHtml(s){
 /* 24 dic 2026 (Aníbal): ranking del bono de cajeras y líderes por sede (datos de pg-bono, se actualizan a diario). Sin plata para las sedes; en la app familiar se ve el bono */
 var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_CARGANDO = false, BONO_ERR = '';
 var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
+function visN(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
+function visMonto(base, v){ return v && v.p != null ? $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' (visto bueno ' + Math.round(v.p) + '%)' : $m(Math.round(base * 0.7)) + ' + visto bueno (hasta ' + $m(base) + ')'; }
 function cargarBono(){
   if (BONO_CARGANDO) return; BONO_CARGANDO = true; BONO_ERR = '';
   fetch(BONO_API + '?k=' + encodeURIComponent(CLAVE) + '&t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); })
-    .then(function(j){ BONO_CARGANDO = false; if (j.error) BONO_ERR = j.error; else BONO = j; if (vista.pantalla === 'bono') pintar(); })
+    .then(function(j){ BONO_CARGANDO = false; if (j.error) BONO_ERR = j.error; else BONO = j; pintar(); })
     .catch(function(){ BONO_CARGANDO = false; BONO_ERR = 'No pude leer el bono. Revisa el internet.'; if (vista.pantalla === 'bono') pintar(); });
 }
 function pBono(s, todas){
@@ -932,11 +934,14 @@ function pIncentivos(s){
   }
   h += '<div class="niveles">' + NIVELES.map(function(n){ return '<div class="' + (ritmo === n[1] ? 'on' : '') + '">' + n[2] + '<b>' + $m(n[1]) + '</b></div>'; }).join('') + '</div></div>';
   // Personal
+  /* 24 dic 2026 (Aníbal): 70 % por la meta y 30 % por el visto bueno del líder del punto y los jefes (Analizador de equipo) */
+  if (!BONO && !BONO_ERR) cargarBono();
+  var VIS = (BONO && BONO.visto && BONO.visto[s.id]) || {};
   if (s.equipo.length){
     h += '<div class="sec">Puntaje personal</div><div class="box">';
     s.equipo.forEach(function(p){
       var pa = pA + p.puntos, pp = pP + p.puntos;
-      h += '<div class="per"><span class="n">' + esc(p.nombre) + (p.puntos ? '<small>' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + '</small>' : '') + '</span><span class="v"><b>' + pa.toFixed(1) + '%</b><small>' + (esMesActual() ? 'al ritmo ' + pp.toFixed(1) + '% · ' : '') + (premio(esMesActual() ? pp : pa) ? $m(premio(esMesActual() ? pp : pa)) : 'sin incentivo aún') + '</small></span></div>';
+      h += '<div class="per"><span class="n">' + esc(p.nombre) + (p.puntos ? '<small>' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + '</small>' : '') + '</span><span class="v"><b>' + pa.toFixed(1) + '%</b><small>' + (esMesActual() ? 'al ritmo ' + pp.toFixed(1) + '% · ' : '') + (premio(esMesActual() ? pp : pa) ? visMonto(premio(esMesActual() ? pp : pa), VIS[visN(p.nombre)]) : 'sin incentivo aún') + '</small></span></div>';
     });
     h += '</div>';
     /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» del incentivo del equipo */
@@ -946,7 +951,7 @@ function pIncentivos(s){
   h += '<div class="box"><div class="lbl">FONDO PARA COMPARTIR 💰</div><div class="val" style="font-size:24px;font-weight:700;margin-top:4px">' + $m(r.venta * 0.001) + '</div><div class="sub">0,1% de la venta del mes.</div></div>';
   h += histHtml(s);
   h += '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO ES LA DINÁMICA?</div>' + NIVELES.map(function(n){ return '🟡 ' + n[2] + ' del presupuesto = <b>' + $m(n[1]) + '</b>'; }).join('<br>') +
-    '<br>🟡 El colaborador del mes recibe <b>1 punto</b> adicional que suma al promedio.<br>🟡 Por cada falta o llamado de atención se descuenta <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
+    '<br>🟡 Cada uno recibe el <b>70 %</b> por la meta y el <b>30 %</b> según el visto bueno del líder del punto y los jefes (Analizador de equipo).<br>🟡 El colaborador del mes recibe <b>1 punto</b> adicional que suma al promedio.<br>🟡 Por cada falta o llamado de atención se descuenta <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
   return h + pie();
 }
 /* ---------- Saldo, Lista y Cuentas (vienen de Glide / las hojas) ---------- */

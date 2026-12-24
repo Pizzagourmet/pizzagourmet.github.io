@@ -581,18 +581,28 @@ function pIncentivos(){
   if (INC_VISTA === 'bono') return h + (bonoHtml() || '<div class="box sub">Todavía no hay bono para esta sede.</div>');
   // 1. Lo principal: cuánto le toca a cada uno si siguen así
   var ritmo = premio(D.pP);
-  h += '<div class="box" style="text-align:center"><div class="lbl">SI SEGUIMOS A ESTE RITMO, CADA UNO GANA</div><div class="big" style="font-size:38px;color:var(--yel)">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">Vamos al ' + D.pP.toFixed(1) + '% de la meta del mes</div>';
+  /* 24 dic 2026 (Aníbal): el incentivo del equipo es 70 % por la meta de ventas y 30 % por el visto bueno del líder del punto y los jefes (Analizador de equipo) */
+  if (!BONO && !BONO_LEE && !BONO_ERR) bonoCargar();
+  var VIS = (BONO && BONO.visto && BONO.visto[BONO_ID[SEDE]]) || {};
+  h += '<div class="box" style="text-align:center"><div class="lbl">SI SEGUIMOS A ESTE RITMO, CADA UNO GANA HASTA</div><div class="big" style="font-size:38px;color:var(--yel)">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">Vamos al ' + D.pP.toFixed(1) + '% de la meta del mes</div>' + (ritmo ? '<div class="sub">' + $m(Math.round(ritmo * 0.7)) + ' por la meta + hasta ' + $m(Math.round(ritmo * 0.3)) + ' por el visto bueno del líder y los jefes</div>' : '');
   h += '<div class="niveles">' + NIVELES.map(function(n){ return '<div class="' + (ritmo === n[1] ? 'on' : '') + '">' + n[2] + '<b>' + $m(n[1]) + '</b></div>'; }).join('') + '</div></div>';
   // 2. Cómo vamos
   h += '<div class="sec">¿Cómo vamos?</div><div class="box" style="display:flex;flex-direction:column;gap:14px">' + barra('Llevamos de la meta', D.pA, false) + barra('Llegamos a fin de mes si seguimos así 💰', D.pP, true) + '<div>' + fila('Día del mes', D.diaNumero) + fila('Días que faltan', D.faltan) + '</div></div>';
   // 3. Cada persona
   if (D.equipo.length){
-    h += '<div class="sec">Porcentaje de cada uno</div><div class="box">' + D.equipo.map(function(p){ var pa = D.pA + p.puntos; return fila(esc(p.nombre) + (p.puntos ? ' <small style="color:var(--mut)">(' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + ')</small>' : ''), pa.toFixed(1) + '%'); }).join('') + '</div>';
+    var visN = function(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); };
+    h += '<div class="sec">Lo de cada uno</div><div class="box">' + D.equipo.map(function(p){
+      var pa = D.pA + p.puntos, base = premio(D.pP + p.puntos), v = VIS[visN(p.nombre)], txt;
+      if (!base) txt = '$0';
+      else if (v && v.p != null) txt = $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' <small style="color:var(--mut)">(visto bueno ' + Math.round(v.p) + '%)</small>';
+      else txt = $m(Math.round(base * 0.7)) + ' <small style="color:var(--mut)">+ visto bueno</small>';
+      return fila(esc(p.nombre) + ' <small style="color:var(--mut)">' + pa.toFixed(1) + '%' + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') : '') + '</small>', txt);
+    }).join('') + '</div>';
     /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» de esta vista; el bono de líderes está en 🏆 Bono líderes */
   }
   h += '<div class="box" style="text-align:center"><div class="lbl">FONDO PARA COMPARTIR 💰</div><div class="big">' + $m(D.fondo) + '</div></div>';
   // 4. Las reglas, al final
-  h += '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO FUNCIONA?</div>🟡 Según el % de la meta, cada uno gana lo de la tabla de arriba.<br>🟡 El colaborador del mes recibe <b>1 punto</b> más.<br>🟡 Cada falta o llamado de atención quita <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
+  h += '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO FUNCIONA?</div>🟡 Según el % de la meta, cada uno gana lo de la tabla de arriba: el <b>70 %</b> por la meta y el <b>30 %</b> según el visto bueno del líder del punto y los jefes en el Analizador de equipo.<br>🟡 El colaborador del mes recibe <b>1 punto</b> más.<br>🟡 Cada falta o llamado de atención quita <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
   // 5. Meses anteriores
   var hist = D.historial || [];
   if (hist.length){
