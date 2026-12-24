@@ -107,6 +107,9 @@ nav button span{font-size:22px}
 .bn-b .d{color:var(--mut);font-size:12.5px;line-height:1.35}.bn-b.pend .t b{color:var(--mut)}
 .bn-tip{margin-top:8px;background:var(--yel-soft);border:1px solid #3a3210;border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--yel)}
 nav button.on{color:var(--yel)}
+.inc-sw{display:flex;background:#161616;border:1px solid #2e2e2e;border-radius:999px;padding:3px;gap:3px}
+.inc-sw button{flex:1;border:0;background:none;color:var(--mut);font-weight:700;font-size:15px;padding:10px 0;border-radius:999px;cursor:pointer}
+.inc-sw button.on{background:var(--yel);color:#000}
 
 /* ---------- Gastos ---------- */
 #btnRef{font-size:15px;width:30px;height:30px;border:1px solid #333;border-radius:50%;justify-self:end;padding:0;line-height:1}
@@ -556,7 +559,7 @@ function bonoHtml(){
   if (!BONO){ if (!BONO_ERR) bonoCargar(); return BONO_ERR ? '' : '<div class="box sub"><span class="spin"></span>Leyendo el bono…</div>'; }
   var gente = (BONO.sedes || {})[BONO_ID[SEDE]] || []; if (!gente.length) return '';
   var med = ['🥇','🥈','🥉'];
-  var h = '<div class="sec">🏆 Bono cajeras y líderes</div><div class="sub" style="margin-top:0">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '. Toca tu nombre para ver el detalle.</div>';
+  var h = '<div class="sub" style="margin-top:0">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '. Toca tu nombre para ver el detalle.</div>';
   gente.forEach(function(p, i){
     h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span></span></div><div class="bn-det">';
     Object.keys(BONO_NOM).forEach(function(k){
@@ -570,22 +573,28 @@ function bonoHtml(){
   return h;
 }
 setInterval(function(){ BONO = null; }, 30 * 60000);
+/* 24 dic 2026 (Aníbal): Incentivos organizado en dos partes con un selector arriba: 👥 Equipo (meta de ventas) y 🏆 Bono líderes */
+var INC_VISTA = 'equipo';
 function pIncentivos(){
-  cab('INCENTIVO ' + D.nombre.toUpperCase(), false);
-  var h = bonoHtml() + '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO ES LA DINÁMICA?</div>' + NIVELES.map(function(n){ return '🟡 Del ' + n[2] + ' = <b>' + $m(n[1]) + '</b>'; }).join('<br>') +
-    '<br>🟡 El colaborador del mes recibe <b>1 punto</b> adicional que le suma al promedio.<br>🟡 Por cada falta o llamado de atención se descuenta <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
-  h += '<div class="sec">Meta hasta hoy</div><div class="box">' + fila('Día número', D.diaNumero) + fila('Días faltantes', D.faltan) + '</div>';
-  h += barra('Porcentaje actual', D.pA, false) + barra('Posible porcentaje general 💰', D.pP, true);
+  cab('INCENTIVOS ' + D.nombre.toUpperCase(), false);
+  var h = '<div class="inc-sw"><button type="button" data-inc="equipo" class="' + (INC_VISTA === 'equipo' ? 'on' : '') + '">👥 Equipo</button><button type="button" data-inc="bono" class="' + (INC_VISTA === 'bono' ? 'on' : '') + '">🏆 Bono líderes</button></div>';
+  if (INC_VISTA === 'bono') return h + (bonoHtml() || '<div class="box sub">Todavía no hay bono para esta sede.</div>');
+  // 1. Lo principal: cuánto le toca a cada uno si siguen así
   var ritmo = premio(D.pP);
-  h += '<div class="box"><div class="lbl">SI SE MANTIENE EL RITMO</div><div class="big">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">por persona (' + D.pP.toFixed(1) + '%)</div>';
+  h += '<div class="box" style="text-align:center"><div class="lbl">SI SEGUIMOS A ESTE RITMO, CADA UNO GANA</div><div class="big" style="font-size:38px;color:var(--yel)">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">Vamos al ' + D.pP.toFixed(1) + '% de la meta del mes</div>';
   h += '<div class="niveles">' + NIVELES.map(function(n){ return '<div class="' + (ritmo === n[1] ? 'on' : '') + '">' + n[2] + '<b>' + $m(n[1]) + '</b></div>'; }).join('') + '</div></div>';
+  // 2. Cómo vamos
+  h += '<div class="sec">¿Cómo vamos?</div><div class="box" style="display:flex;flex-direction:column;gap:14px">' + barra('Lo vendido hasta hoy', D.pA, false) + barra('A dónde llegamos si seguimos así 💰', D.pP, true) + '<div>' + fila('Día del mes', D.diaNumero) + fila('Días que faltan', D.faltan) + '</div></div>';
+  // 3. Cada persona
   if (D.equipo.length){
-    h += '<div class="sec">Posible puntaje personal ⬇️</div><div class="box">' + D.equipo.map(function(p){ var pa = D.pA + p.puntos; return fila(esc(p.nombre) + (p.puntos ? ' <small style="color:var(--mut)">(' + (p.puntos > 0 ? '+' : '') + p.puntos + ')</small>' : ''), pa.toFixed(1) + '%'); }).join('') + '</div>';
+    h += '<div class="sec">Porcentaje de cada uno</div><div class="box">' + D.equipo.map(function(p){ var pa = D.pA + p.puntos; return fila(esc(p.nombre) + (p.puntos ? ' <small style="color:var(--mut)">(' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + ')</small>' : ''), pa.toFixed(1) + '%'); }).join('') + '</div>';
     var lid = D.equipo.filter(function(p){ return p.lider > 0; });
     if (lid.length) h += '<div class="sec">Líderes 😎🏁</div><div class="box">' + lid.map(function(p){ return fila(esc(p.nombre), $m(p.lider)); }).join('') + '</div>';
   }
   h += '<div class="box" style="text-align:center"><div class="lbl">FONDO PARA COMPARTIR 💰</div><div class="big">' + $m(D.fondo) + '</div></div>';
-  // Registro de meses anteriores: porcentaje logrado, incentivo y fondo para compartir
+  // 4. Las reglas, al final
+  h += '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO FUNCIONA?</div>🟡 Según el % de la meta, cada uno gana lo de la tabla de arriba.<br>🟡 El colaborador del mes recibe <b>1 punto</b> más.<br>🟡 Cada falta o llamado de atención quita <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
+  // 5. Meses anteriores
   var hist = D.historial || [];
   if (hist.length){
     h += '<div class="sec">Meses anteriores 📅</div>';
@@ -756,6 +765,7 @@ document.addEventListener('click', function(ev){
   else if (b.dataset.conteo != null){ idxConteo = +b.dataset.conteo; pantalla = 'conteo'; pintar(); window.scrollTo(0,0); }
   else if (b.dataset.rep != null){ var rr = REPORTES[+b.dataset.rep]; if (rr && rr.url){ location.href = rr.url + '?sede=' + encodeURIComponent(nombreSede()); } else if (rr && rr.tab){ tab = rr.tab; pantalla = ''; form.msg = null; pintar(); window.scrollTo(0,0); } else if (rr && rr.solo) abrirRep(rr); else { repSel = +b.dataset.rep; pantalla = 'rep'; pintar(); window.scrollTo(0,0); } }
   else if (b.dataset.a === 'bonoper') b.classList.toggle('open');
+  else if (b.dataset.inc){ INC_VISTA = b.dataset.inc; pintar(); window.scrollTo(0,0); }
   else if (b.dataset.a === 'enviarRep'){ var r = REPORTES[repSel]; if (r) abrirRep(r); }
   else if (b.dataset.chip){ var arr = form.sel[b.dataset.chip], v = b.dataset.v, i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); var y = window.scrollY; pintar(); window.scrollTo(0, y); }
   else if (b.dataset.a === 'nuevaLista'){ pantalla = 'nuevaLista'; form.msg = null; pintar(); window.scrollTo(0,0); }
