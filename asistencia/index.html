@@ -140,7 +140,7 @@ async function sedeLink(s) {
   $("#vista").innerHTML = (r.wifi ? "" : '<p class="res bad">📶 Conéctate al Wi-Fi de ' + esc(r.sede) + ' para registrarte.</p>') +
     '<div class="card pasos"><div class="tit">👇 Toca TU nombre</div>Solo el tuyo: este celular queda amarrado a ese nombre.</div>' +
     '<div class="bots">' + r.lista.map(x => '<button class="bm" data-id="' + esc(x.id) + '">' + esc(x.nombre) + "</button>").join("") + "</div>" +
-    '<div class="card pasos"><div class="tit">¿No apareces?</div>Escribe tu nombre y apellido:<br><input id="nNom" autocomplete="name" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:17px"><button class="btn2" id="bNuevo" style="margin-top:10px">Registrarme</button></div><p class="res" id="msg"></p>';
+    '<div class="card pasos"><div class="tit">¿No apareces?</div>Pídele a la administración que te registre.</div><p class="res" id="msg"></p>';
   const tomar = async (body, txt) => {
     if (!confirm("¿Eres " + txt + "?")) return;
     document.querySelectorAll("button").forEach(b => b.disabled = true); $("#msg").textContent = "";
@@ -149,7 +149,8 @@ async function sedeLink(s) {
     history.replaceState(null, "", "/asistencia/?r=" + encodeURIComponent(x.r)); registro(x.r);
   };
   document.querySelectorAll(".bm").forEach(b => b.onclick = () => tomar({ id: b.dataset.id }, b.textContent));
-  $("#bNuevo").onclick = () => { const n = $("#nNom").value.trim(); if (n.split(/\s+/).length < 2) { $("#msg").innerHTML = '<span class="bad">Escribe tu nombre y apellido.</span>'; return; } tomar({ nuevo: n }, n); };
+  /* 24 dic 2026 (Aníbal): ya no se registran nombres nuevos desde el link; los registra la administración */
+  if ($("#bNuevo")) $("#bNuevo").onclick = () => { const n = $("#nNom").value.trim(); if (n.split(/\s+/).length < 2) { $("#msg").innerHTML = '<span class="bad">Escribe tu nombre y apellido.</span>'; return; } tomar({ nuevo: n }, n); };
 }
 
 // ---------- WI-FI (cajera) ----------
