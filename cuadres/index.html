@@ -939,12 +939,7 @@ function pIncentivos(s){
       h += '<div class="per"><span class="n">' + esc(p.nombre) + (p.puntos ? '<small>' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + '</small>' : '') + '</span><span class="v"><b>' + pa.toFixed(1) + '%</b><small>' + (esMesActual() ? 'al ritmo ' + pp.toFixed(1) + '% · ' : '') + (premio(esMesActual() ? pp : pa) ? $m(premio(esMesActual() ? pp : pa)) : 'sin incentivo aún') + '</small></span></div>';
     });
     h += '</div>';
-    var lideres = s.equipo.filter(function(p){ return p.lider > 0; });
-    if (lideres.length){
-      h += '<div class="sec">Líderes 😎🏁</div><div class="box">';
-      lideres.forEach(function(p){ h += '<div class="per"><span class="n">' + esc(p.nombre) + '</span><span class="v"><b>' + $m(p.lider) + '</b></span></div>'; });
-      h += '</div>';
-    }
+    /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» del incentivo del equipo */
   }
   // Tickets y fondo
   h += '<div class="box"><div class="rows">' + filaKV('Tickets a la fecha', n0(r.ordenes)) + (s.ticketMeta ? filaKV('Tickets meta del mes', n0(s.ticketMeta)) : '') + '</div>' + (s.ticketMeta ? barra('Avance de tickets', pct(r.ordenes, s.ticketMeta), true) : '') + '</div>';

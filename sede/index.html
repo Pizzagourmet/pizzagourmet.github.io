@@ -588,8 +588,7 @@ function pIncentivos(){
   // 3. Cada persona
   if (D.equipo.length){
     h += '<div class="sec">Porcentaje de cada uno</div><div class="box">' + D.equipo.map(function(p){ var pa = D.pA + p.puntos; return fila(esc(p.nombre) + (p.puntos ? ' <small style="color:var(--mut)">(' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + ')</small>' : ''), pa.toFixed(1) + '%'); }).join('') + '</div>';
-    var lid = D.equipo.filter(function(p){ return p.lider > 0; });
-    if (lid.length) h += '<div class="sec">Líderes 😎🏁</div><div class="box">' + lid.map(function(p){ return fila(esc(p.nombre), $m(p.lider)); }).join('') + '</div>';
+    /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» de esta vista; el bono de líderes está en 🏆 Bono líderes */
   }
   h += '<div class="box" style="text-align:center"><div class="lbl">FONDO PARA COMPARTIR 💰</div><div class="big">' + $m(D.fondo) + '</div></div>';
   // 4. Las reglas, al final
