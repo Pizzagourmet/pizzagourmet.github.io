@@ -864,6 +864,8 @@ var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_C
 var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
 /* 24 dic 2026 (Aníbal): «al ritmo» con cómo se vendió el mes el año pasado (avance de pg-bono; Turbo usa la curva de Ortíz) */
 function pAvance(s, pA, pP){ if (!BONO && !BONO_ERR) cargarBono(); var av = esMesActual() && BONO && BONO.avance && BONO.avance[s.id]; return av > 0.05 ? pA / av : pP; }
+/* 24 dic 2026 (Aníbal): personal solo de fin de semana = parte proporcional a la venta de sáb. y dom. */
+function visFr(s, nom){ var f = BONO && BONO.fraccion && BONO.fraccion[s.id] && BONO.fraccion[s.id][visN(nom)]; return f > 0 && f < 1 ? f : 1; }
 function visN(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
 function visMonto(base, v){ return v && v.p != null ? $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' (visto bueno ' + Math.round(v.p) + '%)' : $m(Math.round(base * 0.7)) + ' + visto bueno (hasta ' + $m(base) + ')'; }
 function cargarBono(){
@@ -943,7 +945,7 @@ function pIncentivos(s){
     h += '<div class="sec">Puntaje personal</div><div class="box">';
     s.equipo.forEach(function(p){
       var pa = pA + p.puntos, pp = pP + p.puntos;
-      h += '<div class="per"><span class="n">' + esc(p.nombre) + (p.puntos ? '<small>' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + '</small>' : '') + '</span><span class="v"><b>' + pa.toFixed(1) + '%</b><small>' + (esMesActual() ? 'al ritmo ' + pp.toFixed(1) + '% · ' : '') + (premio(esMesActual() ? pp : pa) ? visMonto(premio(esMesActual() ? pp : pa), VIS[visN(p.nombre)]) : 'sin incentivo aún') + '</small></span></div>';
+      h += '<div class="per"><span class="n">' + esc(p.nombre) + (p.puntos ? '<small>' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + '</small>' : '') + '</span><span class="v"><b>' + pa.toFixed(1) + '%</b><small>' + (esMesActual() ? 'al ritmo ' + pp.toFixed(1) + '% · ' : '') + (premio(esMesActual() ? pp : pa) ? visMonto(premio(esMesActual() ? pp : pa) * visFr(s, p.nombre), VIS[visN(p.nombre)]) + (visFr(s, p.nombre) < 1 ? ' · fin de semana ' + Math.round(visFr(s, p.nombre) * 100) + '%' : '') : 'sin incentivo aún') + '</small></span></div>';
     });
     h += '</div>';
     /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» del incentivo del equipo */

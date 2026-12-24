@@ -595,11 +595,13 @@ function pIncentivos(){
   if (D.equipo.length){
     var visN = function(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); };
     h += '<div class="sec">Lo de cada uno</div><div class="box">' + D.equipo.map(function(p){
-      var pa = D.pA + p.puntos, base = premio(PP + p.puntos), v = VIS[visN(p.nombre)], txt;
+      /* 24 dic 2026 (Aníbal): quien trabaja solo fines de semana recibe la parte = venta de sáb. y dom. / venta del mes */
+      var FR = (BONO && BONO.fraccion && BONO.fraccion[BONO_ID[SEDE]]) || {}, fr = FR[visN(p.nombre)];
+      var pa = D.pA + p.puntos, base = premio(PP + p.puntos) * (fr > 0 && fr < 1 ? fr : 1), v = VIS[visN(p.nombre)], txt;
       if (!base) txt = '$0';
       else if (v && v.p != null) txt = $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' <small style="color:var(--mut)">(visto bueno ' + Math.round(v.p) + '%)</small>';
       else txt = $m(Math.round(base * 0.7)) + ' <small style="color:var(--mut)">+ visto bueno</small>';
-      return fila(esc(p.nombre) + ' <small style="color:var(--mut)">' + pa.toFixed(1) + '%' + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') : '') + '</small>', txt);
+      return fila(esc(p.nombre) + ' <small style="color:var(--mut)">' + pa.toFixed(1) + '%' + (fr > 0 && fr < 1 ? ' · fin de semana ' + Math.round(fr * 100) + '%' : '') + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') : '') + '</small>', txt);
     }).join('') + '</div>';
     /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» de esta vista; el bono de líderes está en 🏆 Bono líderes */
   }
