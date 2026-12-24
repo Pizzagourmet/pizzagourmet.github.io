@@ -189,7 +189,7 @@ var D = null, tab = 'cuadres', pantalla = '', idxConteo = -1, idxCierre = -1, le
 var form = {cajero: ls('pg_sede_cajero'), valores: {}, nota: '', enviando: false, msg: null, sel: {ingredientes: [], insumos: []}};
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-var NIVELES = [[90, 35000, '90–95,9%'], [96, 65000, '96–99,9%'], [100, 130000, '100–110,9%'], [111, 150000, '111% o más']];
+var NIVELES = [[85, 35000, '85–89,9%'], [90, 65000, '90–99,9%'], [100, 130000, '100–119,9%'], [120, 150000, '120% o más']];
 function premio(p){ var m = 0; NIVELES.forEach(function(n){ if (p >= n[0]) m = n[1]; }); return m; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function $m(n){ return '$' + Math.round(n||0).toLocaleString('es-CO'); }
