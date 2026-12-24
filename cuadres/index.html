@@ -182,6 +182,13 @@ td.mal{color:var(--red)} td.med{color:var(--warn)} td.sob{color:var(--ok)}
 .hx-pie svg{flex:none;width:22px;height:22px;color:#cfcfcf}
 .hx-pie b{display:block;white-space:nowrap;color:var(--txt);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .hx-pie em{font-style:normal;color:#cfcfcf}
+/* 24 dic 2026 (Aníbal): presenciales y domicilios debajo de las órdenes, en la sede y en la comparación */
+.hx-pd{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:var(--mut);line-height:1.25;margin-top:3px}
+.hx-pd > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-pd > span + span{border-left:1px solid #2c2c2c;padding-left:12px}
+.hx-pd b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.hx-pd i{font-style:normal}.hx-pd u{text-decoration:none;display:none}
+@media (max-width:560px){.hx-pd{font-size:12px}.hx-pd > span + span{padding-left:7px}.hx-pd i{display:none}.hx-pd u{display:inline}}
 .hx-chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#9b9b9b}
 .aviso{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:16px;line-height:1.45;color:var(--txt)}
 .aviso b{color:var(--yel)}
@@ -659,15 +666,15 @@ function cmpTxt(a, b, et){ if (!b) return '<span class="hx-cmp" style="display:b
   return '<span class="hx-cmp" style="display:block;font-size:12.5px;margin-top:2px;opacity:.9">' + esc(et) + ': <b>' + $m(b) + '</b> <b style="color:' + (up ? '#4ade80' : '#f87171') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(pc) + '%</b></span>'; }
 /* 20 dic 2026 (Aníbal): «Comparar con» también con días de 2025. Las ventas diarias de 2025 (libro Pizza Gourmet General 2025:
    Urabá, Ortíz y Montería; Turbo no tiene) las sirve el worker pg-historico con la misma clave de Cuadres. */
-var H2025 = null, H2025O = null, H2025_PIDIENDO = false;
+var H2025 = null, H2025O = null, H2025M = null, H2025_PIDIENDO = false;
 /* 24 dic 2026 (Aníbal): las órdenes de 2025 no salían donde la copia guardada era vieja (sin órdenes); esa copia ya no se usa y se vuelve a pedir */
-try { var h0 = JSON.parse(localStorage.getItem('pg_c_h2025c') || 'null'); if (h0 && h0.d && h0.o && Object.keys(h0.o).length) { H2025 = h0.d; H2025O = h0.o; } localStorage.removeItem('pg_c_h2025b'); } catch (e) {}
+try { var h0 = JSON.parse(localStorage.getItem('pg_c_h2025d') || 'null'); if (h0 && h0.d && h0.o && Object.keys(h0.o).length && h0.m && Object.keys(h0.m).length) { H2025 = h0.d; H2025O = h0.o; H2025M = h0.m; } localStorage.removeItem('pg_c_h2025b'); localStorage.removeItem('pg_c_h2025c'); } catch (e) {}
 function cargarH2025(){
   if (H2025 || H2025_PIDIENDO || !CLAVE) return; H2025_PIDIENDO = true;
-  fetch('https://pg-historico.soyanibaldiaz.workers.dev/?k=' + encodeURIComponent(CLAVE))
+  fetch('https://pg-historico.soyanibaldiaz.workers.dev/?v=3&k=' + encodeURIComponent(CLAVE))
     .then(function(r){ return r.json(); })
-    .then(function(x){ if (x && x.d){ H2025 = {}; H2025O = {}; Object.keys(x.d).forEach(function(k){ H2025[k] = x.d[k].split(',').map(Number); if (x.o && x.o[k]) H2025O[k] = x.o[k].split(',').map(Number); });
-      try { if (Object.keys(H2025O).length) localStorage.setItem('pg_c_h2025c', JSON.stringify({t: Date.now(), d: H2025, o: H2025O})); } catch (e) {} if (DATOS) pintar(); } })
+    .then(function(x){ if (x && x.d){ H2025 = {}; H2025O = {}; H2025M = {}; Object.keys(x.d).forEach(function(k){ H2025[k] = x.d[k].split(',').map(Number); if (x.o && x.o[k]) H2025O[k] = x.o[k].split(',').map(Number); if (x.m && x.m[k]) H2025M[k] = x.m[k].split(',').map(Number); });
+      try { if (Object.keys(H2025O).length && Object.keys(H2025M).length) localStorage.setItem('pg_c_h2025d', JSON.stringify({t: Date.now(), d: H2025, o: H2025O, m: H2025M})); } catch (e) {} if (DATOS) pintar(); } })
     .catch(function(){ H2025_PIDIENDO = false; });
 }
 function ventaCmp(s, f){
@@ -684,6 +691,15 @@ function ordenesCmp(s, f){
   if (o || !/^2025-/.test(f) || !H2025O || !H2025O[s.id]) return o;
   return H2025O[s.id][diaDe2025(f)] || 0;
 }
+// Domicilios del día a comparar (cierres de la app; si es 2025, órdenes del sistema con domicilio cobrado). null = sin dato
+function domCmp(s, f){
+  var cs = s.todos.filter(function(c){ return c.fecha === f; });
+  if (cs.length && cs.some(function(c){ return c.ordenes; })) return cs.reduce(function(a,c){ return a + (c.dom || 0); }, 0);
+  if (!/^2025-/.test(f) || !H2025M || !H2025M[s.id]) return null;
+  return H2025M[s.id][diaDe2025(f)] || null;
+}
+function pdTxt(ord, dom){ if (!ord || dom == null) return ''; dom = Math.min(dom, ord);
+  return '<span class="hx-pd"><span><b>' + n0(ord - dom) + '</b> <i>presencial</i><u>pres.</u></span><span><b>' + n0(dom) + '</b> <i>domicilios</i><u>dom.</u></span></span>'; }
 /* 20 dic 2026 (Aníbal): la comparación sale AL LADO, en una ficha igual a la de la sede (mismo título y valor), con lo que subió o bajó */
 function fichaCmp(s, venta, cV, cF, ord){
   var d = new Date(cF + 'T12:00:00'), et = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()] + ' ' + cF.slice(8,10) + '/' + cF.slice(5,7) + '/' + cF.slice(0,4);
@@ -691,13 +707,14 @@ function fichaCmp(s, venta, cV, cF, ord){
   if (!cV) return h + '<span class="hx-monto raya"></span><span class="hx-pie"><div><span><em>Sin cierre<br>ese día</em></span></div><div></div></span></div>';
   h += '<span class="hx-monto" style="color:#e8e8e8">' + $m(cV) + '</span>';
   var oC = ordenesCmp(s, cF), pieO = HX.carro + '<span><b>' + (oC ? n0(oC) : '—') + '</b>órdenes</span>';
-  if (!venta) return h + '<span class="hx-cmpl" style="color:var(--mut)">Falta el cierre para comparar</span><span class="hx-pie"><div>' + pieO + '</div><div></div></span></div>';
+  var pdC = pdTxt(oC, domCmp(s, cF));
+  if (!venta) return h + '<span class="hx-cmpl" style="color:var(--mut)">Falta el cierre para comparar</span><span class="hx-pie"><div>' + pieO + '</div><div></div></span>' + pdC + '</div>';
   var dif = venta - cV, pc = Math.round(dif / cV * 100), up = dif >= 0, col = up ? '#4ade80' : '#f87171';
   var difO = '';
   if (oC && ord){ var dO = ord - oC, pO = Math.round(dO / oC * 100), uO = dO >= 0;
     difO = '<span><b style="color:' + (uO ? '#4ade80' : '#f87171') + '">' + (uO ? '▲' : '▼') + ' ' + Math.abs(pO) + '%</b>' + (uO ? '+' : '−') + n0(Math.abs(dO)) + ' órdenes</span>'; }
   return h + '<span class="hx-cmpl" style="color:' + col + '"><b>' + (up ? '▲' : '▼') + ' ' + Math.abs(pc) + '%</b> <span style="white-space:nowrap">' + (up ? '+' : '−') + $m(Math.abs(dif)) + '</span></span>' +
-    '<span class="hx-pie"><div>' + pieO + '</div><div>' + difO + '</div></span></div>';
+    '<span class="hx-pie"><div>' + pieO + '</div><div>' + difO + '</div></span>' + pdC + '</div>';
 }
 function primeraFecha(){ var m = ''; (DATOS||[]).forEach(function(x){ x.todos.forEach(function(c){ if (c.fecha && (!m || c.fecha < m)) m = c.fecha; }); }); return m; }
 function pHoy(){
@@ -709,7 +726,7 @@ function pHoy(){
   DATOS.forEach(function(s){
     var cs = s.todos.filter(function(c){ return c.fecha === op.fecha; });
     var venta = cs.reduce(function(a,c){ return a + c.total; }, 0); total += venta;
-    var est, falta = false, monto, pie1, pie2;
+    var est, falta = false, monto, pie1, pie2, pd = '';
     if (cs.length){
       llegaron++;
       est = '<span class="hx-est ok">' + (cs.length > 1 ? cs.length + ' cierres' : 'Cerró') + '</span>';
@@ -722,6 +739,7 @@ function pHoy(){
       var cV = ventaCmp(s, cF); cTot += cV;
       monto = '<span class="hx-monto">' + $m(venta) + '</span>';
       pie1 = HX.carro + '<span><b>' + n0(ord) + '</b>órdenes</span>';
+      pd = pdTxt(ord, cs.reduce(function(a,c){ return a + (c.dom || 0); }, 0));
       pie2 = HX.reloj + '<span><b>' + (ult ? esc(ult) : '—') + '</b>última orden</span>';
     } else {
       falta = op.anoche || (ahora.h * 60 + ahora.mi) >= (s.cierre * 60 + 45);
@@ -735,7 +753,7 @@ function pHoy(){
     tarjetas += '<div class="hx-par"><button class="hx-sede' + (falta ? ' falta' : '') + '" type="button" data-a="irSede" data-t="' + s.id + '" data-f="' + op.fecha + '">' +
       '<span class="hx-nom"><h3>' + HX.tienda + esc(s.nombre) + '</h3>' + est + '</span>' +
       monto +
-      '<span class="hx-pie"><div>' + pie1 + '</div><div>' + pie2 + '</div></span>' +
+      '<span class="hx-pie"><div>' + pie1 + '</div><div>' + pie2 + '</div></span>' + pd +
       '<span class="hx-chev">' + HX.chev + '</span></button>' + fichaCmp(s, cs.length ? venta : 0, cV, cF, cs.length ? cs.reduce(function(a,c){ return a + (c.ordenes || 0); }, 0) : 0) + '</div>';
   });
   var h = '<div class="dbar"><button type="button" data-a="dia" data-d="-1" aria-label="Día anterior"' + (minF && op.fecha <= minF ? ' disabled' : '') + '>‹</button>' +
@@ -1088,7 +1106,7 @@ function aviso(html, boton){
   document.getElementById('app').innerHTML = '<div class="aviso">' + html + (boton ? '<br><button type="button" data-a="reintentar">' + boton + '</button>' : '') + '</div>';
 }
 // Versión de la página: si en el servidor hay una nueva, se recarga sola
-var VERSION = '202611210533';
+var VERSION = '202612240615';
 var revisandoVersion = false;
 function revisarVersion(){
   if (revisandoVersion) return; revisandoVersion = true;
