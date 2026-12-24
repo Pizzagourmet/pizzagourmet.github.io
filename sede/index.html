@@ -547,7 +547,8 @@ function pCierre(){
 }
 /* 24 dic 2026 (Aníbal): bono de cajeras y líderes de la sede (pg-bono; sin plata, se actualiza a diario) */
 var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_LEE = false, BONO_ERR = '';
-var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
+/* 24 dic 2026 (Aníbal): bloques de las líderes de producción (Marelvis, Yesenia, Diana) */
+var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', calidad:'Calidad del producto', ingredientes:'Ingredientes y vencimientos', higiene:'Higiene (saneamiento)', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
 var BONO_ID = {URABA:'uraba', MONTERIA:'monteria', ORTIZ:'ortiz', TURBO:'turbo'};
 function bonoCargar(){
   if (BONO_LEE) return; BONO_LEE = true;

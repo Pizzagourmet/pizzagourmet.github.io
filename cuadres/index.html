@@ -861,7 +861,8 @@ function histHtml(s){
 }
 /* 24 dic 2026 (Aníbal): ranking del bono de cajeras y líderes por sede (datos de pg-bono, se actualizan a diario). Sin plata para las sedes; en la app familiar se ve el bono */
 var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_CARGANDO = false, BONO_ERR = '';
-var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
+/* 24 dic 2026 (Aníbal): bloques de las líderes de producción (Marelvis, Yesenia, Diana) */
+var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', calidad:'Calidad del producto', ingredientes:'Ingredientes y vencimientos', higiene:'Higiene (saneamiento)', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
 /* 24 dic 2026 (Aníbal): «al ritmo» con cómo se vendió el mes el año pasado (avance de pg-bono; Turbo usa la curva de Ortíz) */
 function pAvance(s, pA, pP){ if (!BONO && !BONO_ERR) cargarBono(); var av = esMesActual() && BONO && BONO.avance && BONO.avance[s.id]; return av > 0.05 ? pA / av : pP; }
 /* 24 dic 2026 (Aníbal): personal solo de fin de semana = parte proporcional a la venta de sáb. y dom. */
