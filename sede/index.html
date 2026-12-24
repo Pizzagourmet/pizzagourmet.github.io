@@ -610,9 +610,9 @@ function pIncentivos(){
   // 4. Las reglas, al final
   h += '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO FUNCIONA?</div>🟡 Según el % de la meta, cada uno gana lo de la tabla de arriba: el <b>70 %</b> por la meta y el <b>30 %</b> según el visto bueno del líder del punto y los jefes en el Analizador de equipo.<br>🟡 El colaborador del mes recibe <b>1 punto</b> más.<br>🟡 Cada falta o llamado de atención quita <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
   // 5. Meses anteriores
-  var hist = D.historial || [];
+  var hist = (D.historial || []).slice(0, 1);   // 24 dic 2026 (Aníbal): solo el mes anterior
   if (hist.length){
-    h += '<div class="sec">Meses anteriores 📅</div>';
+    h += '<div class="sec">Mes anterior 📅</div>';
     h += hist.map(function(x){
       var p = x.mes.split('-'), nom = MESES[+p[1]-1]; nom = nom.charAt(0).toUpperCase() + nom.slice(1) + ' ' + p[0];
       var tieneP = x.pct != null, pr = tieneP ? premio(x.pct) : 0;
