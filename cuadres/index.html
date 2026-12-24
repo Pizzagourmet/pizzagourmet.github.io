@@ -213,6 +213,19 @@ nav button svg{width:26px;height:26px}
 nav button.on{color:var(--yel)}
 .btn-gen{text-decoration:none;margin-top:14px;margin-bottom:10px;box-sizing:border-box;padding:14px;font-size:15px;border-radius:14px}
 .inc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--yel-soft);border:1px solid #3a3210;border-radius:12px;padding:11px;color:var(--yel);font-size:15px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.bn-card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;color:inherit;display:block}
+.bn-top{display:flex;align-items:center;gap:12px}
+.bn-pos{font-size:22px;width:34px;text-align:center}
+.bn-nom{flex:1;min-width:0}.bn-nom b{display:block;font-size:16px}.bn-nom small{color:var(--mut);font-size:12.5px}
+.bn-pts{text-align:right}.bn-pts b{display:block;font-size:24px;color:var(--yel);font-variant-numeric:tabular-nums}.bn-pts small{font-size:12px;color:var(--mut)}
+.bn-niv{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--edge)}
+.bn-niv.Oro{color:#000;background:#F5B400;border-color:#F5B400}.bn-niv.Plata{color:#000;background:#cfd3d8;border-color:#cfd3d8}.bn-niv.Bronce{color:#fff;background:#a0612c;border-color:#a0612c}
+.bn-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:none}.bn-card.open .bn-det{display:block}
+.bn-b{margin:8px 0}.bn-b .t{display:flex;justify-content:space-between;font-size:14px}.bn-b .t b{font-variant-numeric:tabular-nums}
+.bn-bar{height:7px;border-radius:9px;background:var(--card2);overflow:hidden;margin:5px 0 3px}.bn-bar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+.bn-b .d{color:var(--mut);font-size:12.5px;line-height:1.35}.bn-b.pend .t b{color:var(--mut)}
+.bn-tip{margin-top:10px;background:var(--yel-soft);border:1px solid #3a3210;border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--yel)}
+.bn-fal{margin-top:8px;font-size:13px;color:#ff7a7a}
 .nivel{display:flex;flex-direction:column;gap:4px}
 .nivel .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .nivel .sub{color:var(--mut);font-size:14px;line-height:1.4}
@@ -363,6 +376,7 @@ var LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAB5CAMAAAC0l+y3AA
 var actualizado = null, DATOS = null;
 // modo=lista: ventana aparte (app familia) con la lista de pedidos y el saldo de cada sede
 var MODO_LISTA = new URLSearchParams(location.search).get('modo') === 'lista';
+var MODO_BONO = new URLSearchParams(location.search).get('modo') === 'bono';
 // Dentro de la app familiar (iframe) se ve todo; abierta sola (empleados) se ocultan venta y presupuesto en meses anteriores
 var VISTA_FAMILIA = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
 var vista = MODO_LISTA ? {tab:'uraba', pantalla:'inv', idx:null} : {tab:'hoy', pantalla:'hoy', idx:null};
@@ -803,6 +817,7 @@ function pSede(s){
   // En el celular va todo en una columna; en vista ancha: presupuesto y botones a la izquierda, gráfica a la derecha
   h += '<div class="extras"><div>' + bloquePresupuesto(s, r);
   h += '<button class="inc-btn" type="button" data-a="incentivos">🎯 INCENTIVOS ' + esc(s.corto.toUpperCase()) + '</button>';
+  h += '<button class="inc-btn" type="button" data-a="bono" style="margin-top:8px">🏆 BONO ' + esc(s.corto.toUpperCase()) + '</button>';
   h += '<div class="botones3" style="grid-template-columns:1fr"><button type="button" data-a="cuentas"><span>🏦</span>Cuentas</button></div></div>';
   h += '<div>' + grafica(s);
   if (VISTA_FAMILIA) h += '<a class="btn-act btn-gen" href="' + linkGeneral(s) + '" target="_blank" rel="noopener">📖 Abrir Pizza Gourmet General</a>';
@@ -842,6 +857,53 @@ function histHtml(s){
         '<div class="rows">' + (VISTA_FAMILIA ? filaKV('Venta', $m(x.venta)) + (x.pres ? filaKV('Presupuesto', $m(x.pres)) : '') : '') + filaKV('Incentivo por persona', x.pct != null ? (pr ? $m(pr) : '$0') : '—') + filaKV('Fondo para compartir 💰', $m(x.fondo)) + '</div></div>';
     }).join('');
   }
+  return h;
+}
+/* 24 dic 2026 (Aníbal): ranking del bono de cajeras y líderes por sede (datos de pg-bono, se actualizan a diario). Sin plata para las sedes; en la app familiar se ve el bono */
+var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_CARGANDO = false, BONO_ERR = '';
+var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
+function cargarBono(){
+  if (BONO_CARGANDO) return; BONO_CARGANDO = true; BONO_ERR = '';
+  fetch(BONO_API + '?k=' + encodeURIComponent(CLAVE) + '&t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); })
+    .then(function(j){ BONO_CARGANDO = false; if (j.error) BONO_ERR = j.error; else BONO = j; if (vista.pantalla === 'bono') pintar(); })
+    .catch(function(){ BONO_CARGANDO = false; BONO_ERR = 'No pude leer el bono. Revisa el internet.'; if (vista.pantalla === 'bono') pintar(); });
+}
+function pBono(s, todas){
+  if (!todas) setHeader('BONO ' + s.corto.toUpperCase(), true);
+  if (!BONO){ if (!BONO_ERR) cargarBono(); return BONO_ERR ? '<div class="vacio">' + esc(BONO_ERR) + '</div>' : '<div class="cargando"><div class="spin"></div>Leyendo el bono…</div>'; }
+  var gente = (BONO.sedes && BONO.sedes[s.id]) || [];
+  var h = todas ? '<div class="sec">' + esc(s.nombre) + '</div>' : '<div class="eyebrow">RANKING DEL MES</div><div class="sub" style="margin:2px 0 12px;color:var(--mut)">' + esc(BONO.corto || BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '</div>';
+  if (todas) h = h.replace(/<div class="sub" style="margin:2px 0 12px[^]*?<\/div>$/, '');
+  if (!gente.length && todas) return h + '<div class="vacio">Sin personas todavía.</div>';
+  if (!gente.length) return h + '<div class="vacio">Esta sede todavía no tiene personas en el bono.</div>' + pie();
+  var med = ['🥇','🥈','🥉'];
+  gente.forEach(function(p, i){
+    h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span>' + (VISTA_FAMILIA ? '<br><small style="color:var(--txt)">' + $m(p.bono) + '</small>' : '') + '</span></div><div class="bn-det">';
+    Object.keys(BONO_NOM).forEach(function(k){
+      var b = (p.bloques || {})[k]; if (!b) return;
+      var pend = b.p == null;
+      h += '<div class="bn-b' + (pend ? ' pend' : '') + '"><div class="t"><span>' + BONO_NOM[k] + '</span><b>' + (pend ? 'pendiente' : (Math.round(b.p*10)/10) + ' / ' + b.max) + '</b></div>' + (pend ? '' : '<div class="bn-bar"><i style="width:' + Math.max(0, Math.min(100, b.p / b.max * 100)).toFixed(0) + '%"></i></div>') + '<div class="d">' + esc(b.det || '') + '</div></div>';
+    });
+    if (p.consejo) h += '<div class="bn-tip">💡 ' + esc(p.consejo) + '</div>';
+    if (VISTA_FAMILIA && p.faltantes && p.faltantes.length) h += '<div class="bn-fal">Faltantes por aclarar: ' + p.faltantes.map(esc).join(' · ') + '</div>';
+    h += '</div></button>';
+  });
+  if (todas) return h;
+  h += '<div class="box" style="margin-top:6px"><div class="lbl">NIVELES</div><div class="niveles">' + (BONO.niveles || []).map(function(n){ return '<div>' + n.desde + '+<b>' + esc(n.nivel) + '</b>' + (VISTA_FAMILIA ? '<small style="display:block">' + $m(n.bono) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+  if (BONO.nota) h += '<div class="sub" style="margin-top:8px;color:var(--mut);font-size:13px">' + esc(BONO.nota) + '</div>';
+  h += '</div>';
+  if (VISTA_FAMILIA){
+    var tot = 0; Object.keys(BONO.sedes || {}).forEach(function(k){ (BONO.sedes[k] || []).forEach(function(p){ tot += p.bono || 0; }); });
+    h += '<div class="box" style="margin-top:10px"><div class="rows">' + filaKV('Bono de esta sede', $m(gente.reduce(function(a,p){ return a + (p.bono||0); }, 0))) + filaKV('Bono de las 4 sedes', $m(tot)) + '</div></div>';
+  }
+  return h + pie();
+}
+function pBonoTodas(){
+  setHeader('BONO 4 SEDES', false);
+  if (!BONO){ if (!BONO_ERR) cargarBono(); return BONO_ERR ? '<div class="vacio">' + esc(BONO_ERR) + '</div>' : '<div class="cargando"><div class="spin"></div>Leyendo el bono…</div>'; }
+  var tot = 0, h = '<div class="eyebrow">BONO CAJERAS Y LÍDERES</div><div class="sub" style="margin:2px 0 12px;color:var(--mut)">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '</div>';
+  SEDES.forEach(function(s){ h += pBono(s, true); ((BONO.sedes || {})[s.id] || []).forEach(function(p){ tot += p.bono || 0; }); });
+  h += '<div class="box" style="margin-top:10px"><div class="lbl">NIVELES</div><div class="niveles">' + (BONO.niveles || []).map(function(n){ return '<div>' + n.desde + '+<b>' + esc(n.nivel) + '</b><small style="display:block">' + $m(n.bono) + '</small></div>'; }).join('') + '</div><div class="rows" style="margin-top:10px">' + filaKV('Total a pagar (4 sedes)', $m(tot)) + '</div>' + (BONO.nota ? '<div class="sub" style="margin-top:8px;color:var(--mut);font-size:13px">' + esc(BONO.nota) + '</div>' : '') + '</div>';
   return h;
 }
 function pIncentivos(s){
@@ -1094,19 +1156,20 @@ function pintar(){
   if (!DATOS) return;
   var app = document.getElementById('app');
   document.body.classList.toggle('en-hoy', vista.tab === 'hoy');
+  if (MODO_BONO){ app.innerHTML = pBonoTodas(); return; }
   if (MODO_LISTA){ var si = DATOS.filter(function(x){ return x.id === vista.tab; })[0] || DATOS[0]; app.innerHTML = pInventario(si); return; }
   if (vista.tab === 'hoy'){ app.innerHTML = pHoy(); return; }
   if (vista.tab === 'global'){ app.innerHTML = pGlobal(false); return; }
   if (vista.pantalla === 'global'){ app.innerHTML = pGlobal(true); return; }
   var s = DATOS.filter(function(x){ return x.id === vista.tab; })[0];
-  app.innerHTML = vista.pantalla === 'detalle' && s.todos[vista.idx] ? pDetalle(s, s.todos[vista.idx]) : vista.pantalla === 'stats' ? pStats(s) : vista.pantalla === 'incentivos' ? pIncentivos(s) : vista.pantalla === 'saldo' ? pSaldo(s) : vista.pantalla === 'lista' ? pLista(s) : vista.pantalla === 'cuentas' ? pCuentas(s) : pSede(s);
+  app.innerHTML = vista.pantalla === 'detalle' && s.todos[vista.idx] ? pDetalle(s, s.todos[vista.idx]) : vista.pantalla === 'stats' ? pStats(s) : vista.pantalla === 'incentivos' ? pIncentivos(s) : vista.pantalla === 'bono' ? pBono(s) : vista.pantalla === 'saldo' ? pSaldo(s) : vista.pantalla === 'lista' ? pLista(s) : vista.pantalla === 'cuentas' ? pCuentas(s) : pSede(s);
 }
 function aviso(html, boton){
   setHeader('CUADRES', false, true);
   document.getElementById('app').innerHTML = '<div class="aviso">' + html + (boton ? '<br><button type="button" data-a="reintentar">' + boton + '</button>' : '') + '</div>';
 }
 // Versión de la página: si en el servidor hay una nueva, se recarga sola
-var VERSION = '202612240615';
+var VERSION = '202612240745';
 var revisandoVersion = false;
 function revisarVersion(){
   if (revisandoVersion) return; revisandoVersion = true;
@@ -1167,7 +1230,8 @@ document.addEventListener('click', function(ev){
   }
   else if (a === 'det'){ vista.pantalla = 'detalle'; vista.idx = +b.getAttribute('data-i'); pintar(); window.scrollTo(0,0); }
   else if (a === 'stats'){ vista.pantalla = 'stats'; pintar(); window.scrollTo(0,0); }
-  else if (a === 'incentivos' || a === 'saldo' || a === 'lista' || a === 'cuentas'){ vista.pantalla = a; pintar(); window.scrollTo(0,0); }
+  else if (a === 'bonoper'){ b.classList.toggle('open'); }
+  else if (a === 'incentivos' || a === 'bono' || a === 'saldo' || a === 'lista' || a === 'cuentas'){ vista.pantalla = a; pintar(); window.scrollTo(0,0); }
   else if (a === 'global'){ vista.pantalla = 'global'; pintar(); window.scrollTo(0,0); }
   else if (a === 'volver'){ vista.pantalla = vista.tab === 'global' ? 'global' : 'sede'; vista.idx = null; pintar(); }
   else if (a === 'mes'){ var m = periodo.mes + (+b.getAttribute('data-d')), y = periodo.anio; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } periodo = {anio:y, mes:m}; if (vista.pantalla === 'detalle') vista.pantalla = 'sede'; pintar(); }

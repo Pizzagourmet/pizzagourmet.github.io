@@ -43,6 +43,7 @@ html.cel #modo{display:none!important}
     <button type="button" role="tab" data-t="gastos" aria-selected="false">Gastos</button>
     <button type="button" role="tab" data-t="pend" aria-selected="false">Pendientes</button>
     <button type="button" role="tab" data-t="app" aria-selected="false" title="Cuántos instalaron la app del menú">📲 App</button>
+    <button type="button" role="tab" data-t="bono" aria-selected="false" title="Ranking del bono de cajeras y líderes, 4 sedes">🏆 Bono</button>
   </div>
   <button type="button" id="modo" title="Cambiar entre vista vertical y horizontal">🖥️ Ver horizontal</button>
 </div>
@@ -53,6 +54,7 @@ html.cel #modo{display:none!important}
   <iframe id="f-gastos" title="Gastos" hidden allow="camera"></iframe>
   <iframe id="f-pend" title="Pendientes" hidden></iframe>
   <iframe id="f-app" title="App instalada" hidden></iframe>
+  <iframe id="f-bono" title="Bono" hidden></iframe>
 </div>
 <script>
 (function(){
@@ -72,6 +74,8 @@ html.cel #modo{display:none!important}
     if (n === 'gastos') { document.getElementById('f-gastos').src = '../gastos/'; return; }
     /* 23 dic 2026 (Aníbal): contador de instalaciones de la app del menú web (4 sedes) */
     if (n === 'app') { document.getElementById('f-app').src = 'https://pizzerito.soyanibaldiaz.workers.dev/pedir/app?e=ver&t=' + Date.now(); return; }
+    /* 24 dic 2026 (Aníbal): ranking del bono de las 4 sedes (con plata, solo aquí) */
+    if (n === 'bono') { document.getElementById('f-bono').src = '../cuadres/?modo=bono' + (claves.cuadres ? '&k=' + encodeURIComponent(claves.cuadres) : '') + '&t=' + Date.now(); return; }
     if (n === 'pend') { document.getElementById('f-pend').src = '../pendientes/'; return; }
     if (n === 'lista') { document.getElementById('f-lista').src = '../cuadres/?modo=lista' + (claves.cuadres ? '&k=' + encodeURIComponent(claves.cuadres) : ''); return; }
     // 26 nov 2026: el &t= obliga al celular a traer siempre la versión nueva (sin esperar la caché de 10 min)
@@ -79,7 +83,7 @@ html.cel #modo{display:none!important}
   }
   function mostrar(n){
     cargar(n);
-    ['ventas','cuadres','lista','gastos','pend','app'].forEach(function(m){ document.getElementById('f-' + m).hidden = (m !== n); });
+    ['ventas','cuadres','lista','gastos','pend','app','bono'].forEach(function(m){ document.getElementById('f-' + m).hidden = (m !== n); });
     document.querySelectorAll('.switch button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.t === n ? 'true' : 'false'); });
     try { localStorage.setItem('pg_fam_tab', n); } catch (e) {}
   }
@@ -96,7 +100,7 @@ html.cel #modo{display:none!important}
   document.getElementById('modo').addEventListener('click', function(){ modo = modo === 'h' ? 'v' : 'h'; try { localStorage.setItem('pg_fam_modo', modo); } catch (e) {} pintarModo(); });
   pintarModo();
   var inicio = 'ventas'; try { inicio = localStorage.getItem('pg_fam_tab') || 'ventas'; } catch (e) {}
-  mostrar(inicio === 'cuadres' || inicio === 'lista' || inicio === 'gastos' || inicio === 'pend' || inicio === 'app' ? inicio : 'ventas');
+  mostrar(inicio === 'cuadres' || inicio === 'lista' || inicio === 'gastos' || inicio === 'pend' || inicio === 'app' || inicio === 'bono' ? inicio : 'ventas');
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
