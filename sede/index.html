@@ -101,7 +101,7 @@ nav button span{font-size:22px}
 .bn-pts{text-align:right}.bn-pts b{display:block;font-size:24px;color:var(--yel);font-variant-numeric:tabular-nums}.bn-pts small{font-size:12px;color:var(--mut)}
 .bn-niv{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--edge)}
 .bn-niv.Oro{color:#000;background:#F5B400;border-color:#F5B400}.bn-niv.Plata{color:#000;background:#cfd3d8;border-color:#cfd3d8}.bn-niv.Bronce{color:#fff;background:#a0612c;border-color:#a0612c}
-.bn-det{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:none}.bn-card.open .bn-det{display:block}
+.bn-det{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:none}.bn-card.open .bn-det{display:block}.bn-ver{display:block;text-align:center;font-size:12.5px;color:var(--mut);margin-top:6px}.bn-card.open .bn-ver{display:none}.bn-ayuda{color:var(--mut);font-size:13px;margin:0 0 8px}
 .bn-b{margin:8px 0}.bn-b .t{display:flex;justify-content:space-between;font-size:14px}.bn-b .t b{font-variant-numeric:tabular-nums}
 .bn-bar{height:7px;border-radius:9px;background:var(--card2);overflow:hidden;margin:5px 0 3px}.bn-bar i{display:block;height:100%;background:var(--yel);border-radius:9px}
 .bn-b .d{color:var(--mut);font-size:12.5px;line-height:1.35}.bn-b.pend .t b{color:var(--mut)}
@@ -562,7 +562,7 @@ function bonoHtml(){
   var med = ['🥇','🥈','🥉'];
   var h = '<div class="sub" style="margin-top:0">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '. El bono sube o baja según los puntos que lleves. Toca tu nombre para ver el detalle.</div>';
   gente.forEach(function(p, i){
-    h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span>' + (p.bono != null ? '<br><b style="font-size:15px;color:var(--txt)">' + (p.bono ? $m(p.bono) : '$0') + '</b><small style="display:block">lleva de bono</small>' : '') + '</span></div><div class="bn-det">';
+    h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-pos">' + (med[i] || (i+1)) + '</span><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + esc(p.rol || '') + '</small></span><span class="bn-pts"><b>' + p.puntos + '</b><small>puntos</small><br><span class="bn-niv ' + esc(p.nivel) + '">' + esc(p.nivel) + '</span>' + (p.bono != null ? '<br><b style="font-size:15px;color:var(--txt)">' + (p.bono ? $m(p.bono) : '$0') + '</b><small style="display:block">lleva de bono</small>' : '') + '</span></div><span class="bn-ver">▾ Toca para ver cómo se evalúa</span><div class="bn-det">';
     Object.keys(BONO_NOM).forEach(function(k){
       var b = (p.bloques || {})[k]; if (!b) return; var pend = b.p == null;
       h += '<div class="bn-b' + (pend ? ' pend' : '') + '"><div class="t"><span>' + BONO_NOM[k] + '</span><b>' + (pend ? 'pendiente' : (Math.round(b.p*10)/10) + ' / ' + b.max) + '</b></div>' + (pend ? '' : '<div class="bn-bar"><i style="width:' + Math.max(0, Math.min(100, b.p / b.max * 100)).toFixed(0) + '%"></i></div>') + '<div class="d">' + esc(b.det || '') + '</div></div>';
@@ -595,15 +595,20 @@ function pIncentivos(){
   // 3. Cada persona
   if (D.equipo.length){
     var visN = function(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); };
-    h += '<div class="sec">Lo de cada uno</div><div class="box">' + D.equipo.map(function(p){
+    /* 24 dic 2026 (Aníbal): cada nombre se toca y se despliega cómo se evalúa (meta 70 % + visto bueno 30 %) */
+    h += '<div class="sec">Lo de cada uno</div><div class="bn-ayuda">👆 Toca cada nombre para ver cómo se evalúa.</div>' + D.equipo.map(function(p){
       /* 24 dic 2026 (Aníbal): quien trabaja solo fines de semana recibe la parte = venta de sáb. y dom. / venta del mes */
-      var FR = (BONO && BONO.fraccion && BONO.fraccion[BONO_ID[SEDE]]) || {}, fr = FR[visN(p.nombre)];
-      var pa = D.pA + p.puntos, base = premio(PP + p.puntos) * (fr > 0 && fr < 1 ? fr : 1), v = VIS[visN(p.nombre)], txt;
+      var FR = (BONO && BONO.fraccion && BONO.fraccion[BONO_ID[SEDE]]) || {}, fr = FR[visN(p.nombre)], esFr = fr > 0 && fr < 1;
+      var pa = PP + p.puntos, full = premio(pa), base = full * (esFr ? fr : 1), v = VIS[visN(p.nombre)], txt, tieneV = v && v.p != null;
       if (!base) txt = '$0';
-      else if (v && v.p != null) txt = $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' <small style="color:var(--mut)">(visto bueno ' + Math.round(v.p) + '%)</small>';
-      else txt = $m(Math.round(base * 0.7)) + ' <small style="color:var(--mut)">+ visto bueno</small>';
-      return fila(esc(p.nombre) + ' <small style="color:var(--mut)">' + pa.toFixed(1) + '%' + (fr > 0 && fr < 1 ? ' · fin de semana ' + Math.round(fr * 100) + '%' : '') + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') : '') + '</small>', txt);
-    }).join('') + '</div>';
+      else if (tieneV) txt = $m(Math.round(base * (0.7 + 0.3 * v.p / 100)));
+      else txt = $m(Math.round(base * 0.7)); var extra = base && !tieneV ? '<small>+ visto bueno</small>' : '';
+      var bl = function(t, val, pct, d){ return '<div class="bn-b' + (pct == null ? ' pend' : '') + '"><div class="t"><span>' + t + '</span><b>' + val + '</b></div>' + (pct == null ? '' : '<div class="bn-bar"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(0) + '%"></i></div>') + '<div class="d">' + d + '</div></div>'; };
+      var det = bl('Meta de ventas (70 %)', pa.toFixed(1) + '%', Math.min(100, pa), 'La sede va al ' + PP.toFixed(1) + '% si seguimos así' + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') + ' tuyos' : '') + '. ' + (full ? 'Te da ' + $m(Math.round(base * 0.7)) + '.' : 'Desde el 85 % empieza el incentivo.'));
+      det += bl('Visto bueno del líder y los jefes (30 %)', tieneV ? Math.round(v.p) + '%' : 'pendiente', tieneV ? v.p : null, tieneV ? 'Según el Analizador de equipo (' + v.n + ' calificaci' + (v.n === 1 ? 'ón' : 'ones') + '). ' + (base ? 'Te da ' + $m(Math.round(base * 0.3 * v.p / 100)) + ' de ' + $m(Math.round(base * 0.3)) + '.' : '') : 'Todavía no te califican en el Analizador de equipo.' + (base ? ' Vale hasta ' + $m(Math.round(base * 0.3)) + '.' : ''));
+      if (esFr) det += bl('Fin de semana', Math.round(fr * 100) + '%', fr * 100, 'Trabajas sábados y domingos: recibes la parte de la venta de esos días en el mes.');
+      return '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + pa.toFixed(1) + '% si seguimos así' + (esFr ? ' · fin de semana' : '') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + txt + '</b>' + extra + '</span></div><span class="bn-ver">▾ Toca para ver cómo se evalúa</span><div class="bn-det">' + det + '</div></button>';
+    }).join('');
     /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» de esta vista; el bono de líderes está en 🏆 Bono líderes */
   }
   h += '<div class="box" style="text-align:center"><div class="lbl">FONDO PARA COMPARTIR 💰</div><div class="big">' + $m(Math.round((D.fondo || 0) / 2)) + '</div></div>';
