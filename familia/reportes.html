@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reportes de las sedes</title>
+<style>
+/* 24 dic 2026 (Aníbal): pestaña Reportes de la app familiar — lo que las sedes mandan desde su pestaña Reportes */
+:root{--bg:#000;--card:#141414;--edge:#262626;--yel:#f0b90b;--mut:#9b9b9b;--txt:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:20px;margin:4px 0 0}
+.sub{color:var(--mut);font-size:14px;margin:0 0 4px;line-height:1.4}
+.g{color:var(--yel);font-size:13px;font-weight:700;letter-spacing:.4px;margin-top:8px}
+.rep{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;text-decoration:none}
+.rep .ic{font-size:30px;flex:none}
+.rep b{display:block;color:var(--yel);font-size:17px}
+.rep small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.rep .fl{margin-left:auto;color:var(--mut);font-size:22px}
+#vista{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column}
+#vista.on{display:flex}
+#vista .top{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--edge)}
+#vista .top button{background:#161616;border:1px solid #2e2e2e;color:var(--yel);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+#vista .top span{font-weight:700}
+#vista iframe{flex:1;border:0;width:100%;background:var(--bg)}
+</style>
+</head>
+<body>
+<main>
+  <h1>🗂️ Reportes de las sedes</h1>
+  <p class="sub">Lo que mandan las sedes desde su pestaña Reportes. Adentro escoges la sede.</p>
+
+  <div class="g">CALIDAD</div>
+  <button class="rep" type="button" data-u="../saneamiento/" data-t="Saneamiento básico"><span class="ic">🧼</span><span><b>Saneamiento básico</b><small>Limpieza, temperaturas, recepción y mantenimiento de cada sede</small></span><span class="fl">›</span></button>
+  <button class="rep" type="button" data-u="../vencimientos/" data-t="Vencimientos"><span class="ic">⏳</span><span><b>Vencimientos</b><small>Ingredientes registrados y los que están por vencer</small></span><span class="fl">›</span></button>
+
+  <div class="g">INVENTARIO Y NÓMINA (se abren en Tally)</div>
+  <a class="rep" href="https://tally.so/forms/vXe5bd/submissions" target="_blank" rel="noopener"><span class="ic">🧮</span><span><b>Conteo de inventario</b><small>Bebidas en unidades e ingredientes en kilos</small></span><span class="fl">↗</span></a>
+  <a class="rep" href="https://tally.so/forms/6DjEqY/submissions" target="_blank" rel="noopener"><span class="ic">🚚</span><span><b>Traslados entre sedes</b><small>Lo que una sede envía o recibe de otra</small></span><span class="fl">↗</span></a>
+  <a class="rep" href="https://tally.so/forms/gbjQxN/submissions" target="_blank" rel="noopener"><span class="ic">📝</span><span><b>Novedades de nómina</b><small>Incapacidades, permisos, préstamos y demás</small></span><span class="fl">↗</span></a>
+
+  <p class="sub">El saldo diario y las listas de pedidos están en la pestaña Inventario.</p>
+</main>
+<div id="vista"><div class="top"><button type="button" id="volver">← Reportes</button><span id="vt"></span></div><iframe id="vf" title="Reporte"></iframe></div>
+<script>
+document.querySelectorAll('button.rep').forEach(function(b){ b.addEventListener('click', function(){
+  document.getElementById('vt').textContent = b.dataset.t;
+  document.getElementById('vf').src = b.dataset.u + (b.dataset.u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+  document.getElementById('vista').classList.add('on');
+}); });
+document.getElementById('volver').addEventListener('click', function(){ document.getElementById('vista').classList.remove('on'); document.getElementById('vf').src = 'about:blank'; });
+</script>
+</body>
+</html>
