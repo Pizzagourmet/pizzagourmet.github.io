@@ -862,6 +862,8 @@ function histHtml(s){
 /* 24 dic 2026 (Aníbal): ranking del bono de cajeras y líderes por sede (datos de pg-bono, se actualizan a diario). Sin plata para las sedes; en la app familiar se ve el bono */
 var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_CARGANDO = false, BONO_ERR = '';
 var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
+/* 24 dic 2026 (Aníbal): «al ritmo» con cómo se vendió el mes el año pasado (avance de pg-bono; Turbo usa la curva de Ortíz) */
+function pAvance(s, pA, pP){ if (!BONO && !BONO_ERR) cargarBono(); var av = esMesActual() && BONO && BONO.avance && BONO.avance[s.id]; return av > 0.05 ? pA / av : pP; }
 function visN(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
 function visMonto(base, v){ return v && v.p != null ? $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' (visto bueno ' + Math.round(v.p) + '%)' : $m(Math.round(base * 0.7)) + ' + visto bueno (hasta ' + $m(base) + ')'; }
 function cargarBono(){
@@ -906,7 +908,7 @@ function pBonoTodas(){
   var hi = '<div class="eyebrow">INCENTIVO DEL EQUIPO · META DE VENTAS</div><div class="sub" style="margin:2px 0 10px;color:var(--mut)">Toca una sede para ver el detalle completo.</div>';
   SEDES.forEach(function(sd){
     var s = DATOS.filter(function(x){ return x.id === sd.id; })[0]; if (!s) return;
-    var r = resumen(s), pres = s.presupuesto, pA = pct(r.venta, pres), pP = pct(r.posible, pres), rit = premio(pP);
+    var r = resumen(s), pres = s.presupuesto, pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres)), rit = premio(pP);
     hi += '<button type="button" class="bn-card" data-a="incSede" data-t="' + sd.id + '"><div class="bn-top"><span class="bn-nom"><b>' + esc(s.nombre) + '</b><small>' + (pres ? 'Lleva ' + pA.toFixed(1) + '% · al ritmo ' + pP.toFixed(1) + '%' : 'Sin presupuesto cargado') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + (rit ? $m(rit) : '$0') + '</b><small>por persona</small></span></div></button>';
   });
   if (!BONO){ if (!BONO_ERR) cargarBono(); return hi + (BONO_ERR ? '<div class="vacio">' + esc(BONO_ERR) + '</div>' : '<div class="cargando"><div class="spin"></div>Leyendo el bono…</div>'); }
@@ -918,7 +920,7 @@ function pBonoTodas(){
 function pIncentivos(s){
   setHeader('INCENTIVOS ' + s.corto.toUpperCase(), true);
   var hMes = (s.historial || []).filter(function(x){ return x.mes === prefijo(periodo.anio, periodo.mes); })[0];
-  var r = resumen(s), pres = esMesActual() ? s.presupuesto : ((hMes && hMes.pres) || s.presupuesto), pA = pct(r.venta, pres), pP = pct(r.posible, pres);
+  var r = resumen(s), pres = esMesActual() ? s.presupuesto : ((hMes && hMes.pres) || s.presupuesto), pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres));
   var dias = s.diasMes || diasDelMes(), hechos = diasCerrados(), faltan = esMesActual() ? Math.max(dias - hechos, 0) : 0;
   var h = selMes() + '<div class="eyebrow">VENTA MES</div><div class="pill fija">' + $m(r.venta) + '</div>';
   if (!pres) return h + '<div class="vacio">Esta sede no tiene presupuesto cargado en el libro de cuadres.</div>' + histHtml(s) + pie();
@@ -929,7 +931,7 @@ function pIncentivos(s){
   h += '<div class="box nivel"><div class="lbl">INCENTIVO POR PERSONA</div>';
   h += '<div class="big">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">' + (esMesActual() ? 'Si se mantiene el ritmo de venta (' + pP.toFixed(1) + '%).' : 'Resultado del mes (' + pA.toFixed(1) + '%).') + (esMesActual() && hoy !== ritmo ? ' Con lo vendido hasta hoy: ' + $m(hoy) + '.' : '') + '</div>';
   if (sig && esMesActual()){
-    var falta = pres * sig[0] / 100 - r.posible;
+    var falta = pres * sig[0] / 100 - pres * pP / 100;
     h += '<div class="sub">Para subir al nivel de ' + sig[0] + '% (' + $m(sig[1]) + ') faltan <b style="color:var(--yel)">' + $m(falta) + '</b>' + (faltan > 0 ? ', unos <b style="color:var(--yel)">' + $m(falta / faltan) + '</b> más por día.' : '.') + '</div>';
   }
   h += '<div class="niveles">' + NIVELES.map(function(n){ return '<div class="' + (ritmo === n[1] ? 'on' : '') + '">' + n[2] + '<b>' + $m(n[1]) + '</b></div>'; }).join('') + '</div></div>';

@@ -580,19 +580,22 @@ function pIncentivos(){
   var h = '<div class="inc-sw"><button type="button" data-inc="equipo" class="' + (INC_VISTA === 'equipo' ? 'on' : '') + '">👥 Equipo</button><button type="button" data-inc="bono" class="' + (INC_VISTA === 'bono' ? 'on' : '') + '">🏆 Bono líderes</button></div>';
   if (INC_VISTA === 'bono') return h + (bonoHtml() || '<div class="box sub">Todavía no hay bono para esta sede.</div>');
   // 1. Lo principal: cuánto le toca a cada uno si siguen así
-  var ritmo = premio(D.pP);
+  /* 24 dic 2026 (Aníbal): «si seguimos así» se calcula con cómo se vendió el mes el año pasado (Turbo usa la curva de Ortíz), no repartido parejo */
+  if (!BONO && !BONO_LEE && !BONO_ERR) bonoCargar();
+  var AV = BONO && BONO.mes === D.mes && BONO.avance && BONO.avance[BONO_ID[SEDE]], PP = AV > 0.05 ? D.pA / AV : D.pP;
+  var ritmo = premio(PP);
   /* 24 dic 2026 (Aníbal): el incentivo del equipo es 70 % por la meta de ventas y 30 % por el visto bueno del líder del punto y los jefes (Analizador de equipo) */
   if (!BONO && !BONO_LEE && !BONO_ERR) bonoCargar();
   var VIS = (BONO && BONO.visto && BONO.visto[BONO_ID[SEDE]]) || {};
-  h += '<div class="box" style="text-align:center"><div class="lbl">SI SEGUIMOS A ESTE RITMO, CADA UNO GANA HASTA</div><div class="big" style="font-size:38px;color:var(--yel)">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">Vamos al ' + D.pP.toFixed(1) + '% de la meta del mes</div>' + (ritmo ? '<div class="sub">' + $m(Math.round(ritmo * 0.7)) + ' por la meta + hasta ' + $m(Math.round(ritmo * 0.3)) + ' por el visto bueno del líder y los jefes</div>' : '');
+  h += '<div class="box" style="text-align:center"><div class="lbl">SI SEGUIMOS A ESTE RITMO, CADA UNO GANA HASTA</div><div class="big" style="font-size:38px;color:var(--yel)">' + (ritmo ? $m(ritmo) : '$0') + '</div><div class="sub">Vamos al ' + PP.toFixed(1) + '% de la meta del mes</div>' + (ritmo ? '<div class="sub">' + $m(Math.round(ritmo * 0.7)) + ' por la meta + hasta ' + $m(Math.round(ritmo * 0.3)) + ' por el visto bueno del líder y los jefes</div>' : '');
   h += '<div class="niveles">' + NIVELES.map(function(n){ return '<div class="' + (ritmo === n[1] ? 'on' : '') + '">' + n[2] + '<b>' + $m(n[1]) + '</b></div>'; }).join('') + '</div></div>';
   // 2. Cómo vamos
-  h += '<div class="sec">¿Cómo vamos?</div><div class="box" style="display:flex;flex-direction:column;gap:14px">' + barra('Llevamos de la meta', D.pA, false) + barra('Llegamos a fin de mes si seguimos así 💰', D.pP, true) + '<div>' + fila('Día del mes', D.diaNumero) + fila('Días que faltan', D.faltan) + '</div></div>';
+  h += '<div class="sec">¿Cómo vamos?</div><div class="box" style="display:flex;flex-direction:column;gap:14px">' + barra('Llevamos de la meta', D.pA, false) + barra('Llegamos a fin de mes si seguimos así 💰', PP, true) + '<div>' + fila('Día del mes', D.diaNumero) + fila('Días que faltan', D.faltan) + '</div></div>';
   // 3. Cada persona
   if (D.equipo.length){
     var visN = function(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); };
     h += '<div class="sec">Lo de cada uno</div><div class="box">' + D.equipo.map(function(p){
-      var pa = D.pA + p.puntos, base = premio(D.pP + p.puntos), v = VIS[visN(p.nombre)], txt;
+      var pa = D.pA + p.puntos, base = premio(PP + p.puntos), v = VIS[visN(p.nombre)], txt;
       if (!base) txt = '$0';
       else if (v && v.p != null) txt = $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' <small style="color:var(--mut)">(visto bueno ' + Math.round(v.p) + '%)</small>';
       else txt = $m(Math.round(base * 0.7)) + ' <small style="color:var(--mut)">+ visto bueno</small>';
