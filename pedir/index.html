@@ -837,8 +837,8 @@ function cerradoModal(ab, b) {   /* 24 dic 2026 (Aníbal): ventanita sobrepuesta
   const partes = String(SEDE.horarioTxt || "").split(/\s*·\s*/), fest = /^🎄/.test(partes[0] || ""), normal = partes.filter(x => !/^🎄/.test(x));
   const vuelve = (b.h < SEDE.abre ? "hoy " : "mañana ") + h12m(SEDE.abre);
   const d = document.createElement("div"); d.id = "mcer";
-  d.innerHTML = '<div class="mc"><div class="top">' + (fest ? '<div class="ti">🎄</div>' : '<img class="pzc" src="' + ING_DIR.replace("ing/", "") + 'pizzerito.webp" alt="Pizzerito">') + '<h3>' + (fest ? '¡Feliz <span>Nochebuena!</span>' : '¡El horno está <span>descansando!</span>') + '</h3><p>' + (fest ? "Hoy cerramos temprano para compartir en familia" : "Gracias por pensar en nosotros 💛 Arma tu pizza y te la tenemos lista apenas abramos") + '</p></div>' +
-    '<div class="bd"><div class="big">Volvemos a atenderte<b>' + esc(vuelve) + '</b>' + normal.map(esc).join("<br>") + '</div><button class="b1" id="mcerP">Programar mi pedido 🍕</button><button class="b2" id="mcerV">Ver el menú</button></div></div>';
+  d.innerHTML = '<div class="mc"><div class="top">' + (fest ? '<div class="ti">🎄</div>' : '<img class="pzc" src="' + ING_DIR.replace("ing/", "") + 'pizzerito.webp" alt="Pizzerito">') + '<h3>' + (fest ? '¡Feliz <span>Nochebuena!</span>' : '¡El horno está <span>descansando!</span>') + '</h3><p>' + (fest ? "Hoy cerramos temprano para compartir en familia" : "Crea la pizza de tus sueños 💛 y prográmala para cuando abramos") + '</p></div>' +
+    '<div class="bd"><div class="big">Volvemos a atenderte<b>' + esc(vuelve) + '</b>' + normal.map(esc).join("<br>") + '</div><button class="b1" id="mcerP">Programa la pizza de tus sueños 🍕</button><button class="b2" id="mcerV">Ver el menú</button></div></div>';
   document.body.appendChild(d);
   const cerrar = () => { try { sessionStorage.setItem(k, "1"); } catch (e) {} d.remove(); };
   $("mcerP").onclick = cerrar; $("mcerV").onclick = cerrar; d.onclick = e => { if (e.target === d) cerrar(); };
