@@ -663,6 +663,8 @@ body:not(.caja) #hCar .ctkh{display:none}
 #mcer .mc{width:100%;max-width:380px;border-radius:26px;overflow:hidden;background:#fff;text-align:center;box-shadow:0 20px 50px #0009;animation:mcIn .35s ease}
 @keyframes mcIn{from{transform:translateY(30px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 #mcer .top{background:#111;color:#fff;padding:26px 18px 20px;position:relative;background-image:radial-gradient(#ffffff55 1.5px,transparent 2px);background-size:26px 26px}
+#mcer .pzc{height:120px;width:auto;max-width:none;background:none;border:0;border-radius:0;object-fit:contain;box-shadow:none;display:block;margin:-6px auto 0;transform-origin:50% 100%;animation:pzBaile 1.6s ease-in-out infinite}
+@keyframes pzBaile{0%,100%{transform:translateY(0) rotate(-6deg)}25%{transform:translateY(-10px) rotate(0)}50%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-10px) rotate(0)}}
 #mcer .ti{font-size:46px;line-height:1}
 #mcer h3{font-size:25px;font-weight:900;margin:8px 0 0}#mcer h3 span{color:#F5C400}
 #mcer .top p{color:#ddd;font-size:14.5px;margin:6px 0 0}
@@ -835,7 +837,7 @@ function cerradoModal(ab, b) {   /* 24 dic 2026 (Aníbal): ventanita sobrepuesta
   const partes = String(SEDE.horarioTxt || "").split(/\s*·\s*/), fest = /^🎄/.test(partes[0] || ""), normal = partes.filter(x => !/^🎄/.test(x));
   const vuelve = (b.h < SEDE.abre ? "hoy " : "mañana ") + h12m(SEDE.abre);
   const d = document.createElement("div"); d.id = "mcer";
-  d.innerHTML = '<div class="mc"><div class="top"><div class="ti">' + (fest ? "🎄" : "🔥🍕") + '</div><h3>' + (fest ? '¡Feliz <span>Nochebuena!</span>' : '¡El horno está <span>descansando!</span>') + '</h3><p>' + (fest ? "Hoy cerramos temprano para compartir en familia" : "Gracias por pensar en nosotros 💛 Arma tu pizza y te la tenemos lista apenas abramos") + '</p></div>' +
+  d.innerHTML = '<div class="mc"><div class="top">' + (fest ? '<div class="ti">🎄</div>' : '<img class="pzc" src="' + ING_DIR.replace("ing/", "") + 'pizzerito.webp" alt="Pizzerito">') + '<h3>' + (fest ? '¡Feliz <span>Nochebuena!</span>' : '¡El horno está <span>descansando!</span>') + '</h3><p>' + (fest ? "Hoy cerramos temprano para compartir en familia" : "Gracias por pensar en nosotros 💛 Arma tu pizza y te la tenemos lista apenas abramos") + '</p></div>' +
     '<div class="bd"><div class="big">Volvemos a atenderte<b>' + esc(vuelve) + '</b>' + normal.map(esc).join("<br>") + '</div><button class="b1" id="mcerP">Programar mi pedido 🍕</button><button class="b2" id="mcerV">Ver el menú</button></div></div>';
   document.body.appendChild(d);
   const cerrar = () => { try { sessionStorage.setItem(k, "1"); } catch (e) {} d.remove(); };
