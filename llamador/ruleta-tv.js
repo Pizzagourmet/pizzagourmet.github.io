@@ -33,7 +33,7 @@
   try { const pz = document.querySelector(".pz"); if (pz) document.getElementById("rtPz").innerHTML = pz.innerHTML; } catch (e) {}
   /* confeti al ganar */
   function confeti(ms) { const cv = document.getElementById("rtConf"), x = cv.getContext("2d"); cv.width = cv.clientWidth || innerWidth; cv.height = cv.clientHeight || innerHeight; const C = ["#FFD200", "#fff", "#E11D48", "#111", "#F5B800"], ps = [];
-    for (let i = 0; i < 260; i++) ps.push({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .6, w: 6 + Math.random() * 10, h: 8 + Math.random() * 14, vy: 3 + Math.random() * 5, vx: -2 + Math.random() * 4, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: C[i % C.length] });
+    for (let i = 0; i < 110; i++) ps.push({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .6, w: 6 + Math.random() * 10, h: 8 + Math.random() * 14, vy: 3 + Math.random() * 5, vx: -2 + Math.random() * 4, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: C[i % C.length] });
     const t0 = performance.now(); const f = now => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > cv.height + 20 && now - t0 < ms) { p.y = -20; p.x = Math.random() * cv.width; } x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }
       if (now - t0 < ms + 4000) requestAnimationFrame(f); else x.clearRect(0, 0, cv.width, cv.height); }; requestAnimationFrame(f); }
   const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@
   /* 20 dic 2026 (Aníbal, la ruleta se quedó pegada en Nuestro Urabá y tocaba recargar el TV a mano): VIGILANTE. Si una ruleta lleva más de 90 s en pantalla, se cierra sola y el TV se recarga.
      Revisa por tres caminos (intervalo, cada cuadro y cada consulta) porque algunos televisores congelan los temporizadores. */
   function vigia() { try { if (ocupado && INI && Date.now() - INI > 90000) { INI = 0; ov.classList.remove("on", "gana"); ocupado = false; location.reload(); } } catch (e) {} }
-  setInterval(vigia, 5000); (function rv() { vigia(); requestAnimationFrame(rv); })();
+  setInterval(vigia, 5000);   /* 24 dic 2026 (Aníbal: el TV se pegaba después de la ruleta): se quitó la revisión en cada cuadro, que cargaba los televisores */
   const conTope = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("tope")), ms))]);
   async function jugar(ev) {
     ocupado = true; const jn = ++JN; INI = Date.now();
@@ -101,7 +101,9 @@
       if (gano) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => son(f, .3, .12), i * 130));
       await espera(12000);
     } catch (e) { console.log("ruleta tv", e); }
-    finally { ov.classList.remove("on", "gana"); try { document.getElementById("rtPz").classList.remove("salta"); } catch (e) {} ocupado = false; }
+    finally { ov.classList.remove("on", "gana"); try { document.getElementById("rtPz").classList.remove("salta"); } catch (e) {} ocupado = false;
+      /* 24 dic 2026 (Aníbal: después de la ruleta el TV se quedaba pegado): al terminar cada ruleta el TV se recarga limpio y vuelve al turnero (los turnos y las ruletas pendientes los vuelve a traer del servidor) */
+      setTimeout(() => { try { location.reload(); } catch (e) {} }, 800); }
   }
   async function revisar() {
     try {

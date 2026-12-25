@@ -443,7 +443,7 @@ setInterval(dib,1000);var bi=0;setInterval(function(){var C=document.querySelect
  window.pgVoz=function(L){if(!act)return;(L||[]).forEach(function(x){var k=x[0]+'|'+x[2];if(dicho[k])return;dicho[k]=1;var nom=String(x[1]||'').trim(),sal=window.pgSalT?window.pgSalT(nom):'',t=sal?'¡Turno '+x[0]+'! ¡'+sal+', tu pizza está lista!':'¡Turno '+x[0]+(nom?', '+nom:'')+'! Tu pizza está lista'; /* 20 dic 2026 (Aníbal): la voz también dice Querido/Querida */timbre();setTimeout(function(){if(hablar(t))hablar(t)},900)})};
  if(typeof pinta==='function'){var _pv=pinta;pinta=function(nv){_pv(nv);if(nv)try{window.pgVoz(tanda)}catch(e){}}}
 })();</script>
-<script src="ruleta-tv.js"></script><!-- 14 dic 2026 (Aníbal): La Pizza Ruleta en el televisor (archivo aparte) -->
+<script src="ruleta-tv.js?v=20261224b"></script><!-- 14 dic 2026 (Aníbal): La Pizza Ruleta en el televisor (archivo aparte) -->
 <script>
 /* 14 dic 2026 (Aníbal): el nombre siempre completo; si no cabe, la letra se achica */
 function ajustaNom(el,lineas,minPx){if(!el)return;el.style.fontSize='';var f=parseFloat(getComputedStyle(el).fontSize)||40,n=0;
