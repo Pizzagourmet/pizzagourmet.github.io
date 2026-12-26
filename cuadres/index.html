@@ -908,18 +908,45 @@ function pBono(s, todas){
   }
   return h + pie();
 }
+var INC_SEDE = null; try { INC_SEDE = localStorage.getItem('pg_inc_sede') || null; } catch (e) {}
+/* 26 dic 2026 (Aníbal): reclamos de clientes y errores de pizza apuntados a cada persona (10 % del incentivo del equipo), los «no aplica» y los que esperan respuesta */
+function reclamosHtml(veSede){
+  var E = (BONO && BONO.errores) || {}, NA = E.noaplica || {};
+  var h = '<div class="eyebrow" style="margin-top:18px">🔎 RECLAMOS Y ERRORES DE PIZZA</div><div class="sub" style="margin:2px 0 10px;color:var(--mut)">Lo que los clientes reclaman por WhatsApp y lo que apunta la sede. Cada error le quita a la persona una cuarta parte de su 10 %. Se actualiza todos los días a las 9:42 a. m.</div>';
+  if (E.pendientes) h += '<div class="box" style="margin-bottom:8px"><div class="rows">' + filaKV('Esperando respuesta de las sedes', E.pendientes) + '</div></div>';
+  SEDES.forEach(function(s){
+    if (!veSede(s.id)) return;
+    var per = E[s.id] || {}, noms = Object.keys(per), na = NA[s.id] || [];
+    h += '<div class="sec">' + esc(s.nombre) + '</div>';
+    if (!noms.length && !na.length){ h += '<div class="box sub" style="color:var(--mut)">Sin errores ni reclamos apuntados este mes.</div>'; return; }
+    noms.sort(function(a, b){ return (per[b].n || 0) - (per[a].n || 0); }).forEach(function(n){
+      var x = per[n] || {};
+      h += '<div class="box" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>' + esc(n) + '</b><b style="color:var(--yel);white-space:nowrap">' + (x.n || 0) + ' error' + (x.n === 1 ? '' : 'es') + '</b></div>' + (x.det ? '<div class="sub" style="margin-top:6px;color:var(--mut);font-size:13px">' + esc(x.det) + '</div>' : '') + '</div>';
+    });
+    if (na.length){
+      h += '<div class="box" style="margin-bottom:8px"><div class="lbl">NO APLICA (' + na.length + ')</div>' + na.map(function(x){ var f = String(x.fecha || ''); return '<div class="sub" style="margin-top:8px;font-size:13px"><b>' + esc(f.slice(8, 10) + '/' + f.slice(5, 7)) + (x.cliente ? ' · ' + esc(x.cliente) : '') + (x.pub ? ' · ' + esc(x.pub) : '') + '</b><br><span style="color:var(--mut)">' + esc(x.motivo || '') + (x.nota ? ' — La sede dijo: ' + esc(x.nota) : '') + '</span></div>'; }).join('') + '</div>';
+    }
+  });
+  return h;
+}
 function pBonoTodas(){
   setHeader('INCENTIVOS Y BONOS', false);
   // 24 dic 2026 (Aníbal): incentivos del equipo (meta de ventas) de las 4 sedes, y debajo el bono de cajeras y líderes
-  var hi = '<div class="eyebrow">INCENTIVO DEL EQUIPO · META DE VENTAS</div><div class="sub" style="margin:2px 0 10px;color:var(--mut)">Toca una sede para ver el detalle completo.</div>';
+  /* 26 dic 2026 (Aníbal): pestañas por sede arriba, para no ver todo hacia abajo; y la lista de reclamos y errores de pizza */
+  if (!INC_SEDE || (INC_SEDE !== 'todas' && !SEDES.some(function(x){ return x.id === INC_SEDE; }))) INC_SEDE = SEDES[0].id;
+  var veSede = function(id){ return INC_SEDE === 'todas' || INC_SEDE === id; };
+  var hi = '<div style="display:flex;gap:6px;margin:0 0 14px;overflow-x:auto">' + SEDES.concat([{id:'todas', corto:'Todas'}]).map(function(x){ var on = INC_SEDE === x.id; return '<button type="button" data-a="incTab" data-t="' + x.id + '" style="flex:1 0 auto;padding:9px 10px;border-radius:999px;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;border:1px solid ' + (on ? 'var(--yel)' : '#333') + ';background:' + (on ? 'var(--yel)' : 'transparent') + ';color:' + (on ? '#000' : 'var(--txt)') + '">' + esc(x.corto) + '</button>'; }).join('') + '</div>';
+  hi += '<div class="eyebrow">INCENTIVO DEL EQUIPO · META DE VENTAS</div><div class="sub" style="margin:2px 0 10px;color:var(--mut)">Toca la sede para ver lo de cada persona.</div>';
   SEDES.forEach(function(sd){
+    if (!veSede(sd.id)) return;
     var s = DATOS.filter(function(x){ return x.id === sd.id; })[0]; if (!s) return;
     var r = resumen(s), pres = s.presupuesto, pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres)), rit = premio(pP);
     hi += '<button type="button" class="bn-card" data-a="incSede" data-t="' + sd.id + '"><div class="bn-top"><span class="bn-nom"><b>' + esc(s.nombre) + '</b><small>' + (pres ? 'Lleva ' + pA.toFixed(1) + '% · al ritmo ' + pP.toFixed(1) + '%' : 'Sin presupuesto cargado') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + (rit ? $m(rit) : '$0') + '</b><small>por persona</small></span></div></button>';
   });
   if (!BONO){ if (!BONO_ERR) cargarBono(); return hi + (BONO_ERR ? '<div class="vacio">' + esc(BONO_ERR) + '</div>' : '<div class="cargando"><div class="spin"></div>Leyendo el bono…</div>'); }
   var tot = 0, h = hi + '<div class="eyebrow" style="margin-top:18px">🏆 BONO CAJERAS Y LÍDERES</div><div class="sub" style="margin:2px 0 12px;color:var(--mut)">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '</div>';
-  SEDES.forEach(function(s){ h += pBono(s, true); ((BONO.sedes || {})[s.id] || []).forEach(function(p){ tot += p.bono || 0; }); });
+  SEDES.forEach(function(s){ if (veSede(s.id)) h += pBono(s, true); ((BONO.sedes || {})[s.id] || []).forEach(function(p){ tot += p.bono || 0; }); });
+  h += reclamosHtml(veSede);
   h += '<div class="box" style="margin-top:10px"><div class="lbl">NIVELES</div><div class="niveles">' + (BONO.niveles || []).map(function(n){ return '<div>' + n.desde + '+<b>' + esc(n.nivel) + '</b><small style="display:block">' + $m(n.bono) + '</small></div>'; }).join('') + '</div><div class="rows" style="margin-top:10px">' + filaKV('Total a pagar (4 sedes)', $m(tot)) + '</div>' + (BONO.nota ? '<div class="sub" style="margin-top:8px;color:var(--mut);font-size:13px">' + esc(BONO.nota) + '</div>' : '') + '</div>';
   return h;
 }
@@ -1257,6 +1284,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'det'){ vista.pantalla = 'detalle'; vista.idx = +b.getAttribute('data-i'); pintar(); window.scrollTo(0,0); }
   else if (a === 'stats'){ vista.pantalla = 'stats'; pintar(); window.scrollTo(0,0); }
   else if (a === 'bonoper'){ b.classList.toggle('open'); }
+  else if (a === 'incTab'){ INC_SEDE = b.getAttribute('data-t'); try { localStorage.setItem('pg_inc_sede', INC_SEDE); } catch (e) {} pintar(); window.scrollTo(0,0); }
   else if (a === 'incSede'){ MODO_BONO = false; DESDE_INC = true; vista = {tab:b.getAttribute('data-t'), pantalla:'incentivos', idx:null}; pintar(); window.scrollTo(0,0); }
   else if (a === 'incentivos' || a === 'bono' || a === 'saldo' || a === 'lista' || a === 'cuentas'){ vista.pantalla = a; pintar(); window.scrollTo(0,0); }
   else if (a === 'global'){ vista.pantalla = 'global'; pintar(); window.scrollTo(0,0); }
