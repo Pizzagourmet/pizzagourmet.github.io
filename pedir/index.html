@@ -1359,7 +1359,7 @@ function agregar() {
   if (editando >= 0) carrito[editando] = it; else carrito.push(it);
   const ed = editando >= 0; guardar(); cerrar("hProd"); pintarBarra(); if (ed) SND.cambio(); else SND.add();   /* 14 dic 2026: al editar, sonido de «cambio» */
   if (CAJA && window.innerWidth >= 1000 && P && P.t) { const t = P.t; setTimeout(() => abrirArmador(t), 0); }   /* 13 dic 2026: en la caja sigue en la misma pantalla para la siguiente */
-  else if (!CAJA && P && P.t) setTimeout(() => { if ($("hCar").classList.contains("on")) pintarCarrito(); else abrirCarrito(); }, 0);   /* 22 dic 2026 (Aníbal): al agregar la pizza va directo a «Tu pedido» */
+  else if (P && P.t) setTimeout(() => { if ($("hCar").classList.contains("on")) pintarCarrito(); else abrirCarrito(); }, 0);   /* 22 dic 2026 (Aníbal): al agregar la pizza va directo a «Tu pedido» · 26 dic 2026 (Aníbal): también en la caja de contingencia en celular/tablet (antes se devolvía a la portada) */
 }
 
 /* ============ CARRITO ============ */
