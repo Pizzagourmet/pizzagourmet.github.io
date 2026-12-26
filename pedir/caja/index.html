@@ -60,10 +60,12 @@ else{
  /* 16 dic 2026 (Aníbal): link propio de la sede (k=): entra sin clave y queda fijo en la sede */
  var KK="";try{KK=new URLSearchParams(location.search).get("k")||localStorage.getItem("pg_caja_k_"+S)||"";if(!/^[a-z0-9]{20,48}$/.test(KK))KK="";else{localStorage.setItem("pg_caja_k_"+S,KK);localStorage.setItem("pg_caja_clave",KK)}}catch(e){}
  var KQ=KK?"&k="+KK:"",CQ=KK?"&ck="+KK:"";
- document.getElementById("bc").href=base+"?sede="+S+"&caja=1"+CQ;
+ /* 26 dic 2026 (Aníbal): PRUEBA en Montería (Manuel) de la caja de contingencia con los pasos de Odoo. Para devolverlo, dejar PRB vacío. */
+ var PRB=S==="monteria"?"prueba-caja.html":"";
+ document.getElementById("bc").href=base+PRB+"?sede="+S+"&caja=1"+CQ;
  document.getElementById("bw").href="https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel?sede="+S+KQ;
 
- var U={w:"https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel?sede="+S+KQ,c:base+"?sede="+S+"&caja=1"+CQ};
+ var U={w:"https://pizzerito.soyanibaldiaz.workers.dev/pedir/panel?sede="+S+KQ,c:base+PRB+"?sede="+S+"&caja=1"+CQ};
  window.ver=function(t){document.body.classList.add("app");document.getElementById("nav").hidden=false;
   var f=document.getElementById("f"+t);if(!f.src)f.src=U[t];
   ["w","c"].forEach(function(x){document.getElementById("f"+x).classList.toggle("on",x===t);document.getElementById("t"+x).classList.toggle("on",x===t);});
