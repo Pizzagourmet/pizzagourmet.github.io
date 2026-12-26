@@ -764,6 +764,9 @@ const DOBLE = ["Pollo 🐥","Pollo BBQ 🐥","Chicharrón 🐷"];   // se pueden
 const GRATIS = ["Tomate 🍅","Cebolla 🧅","Madurito 🍌","Jalapeño 🌶","Pimentón","Aceitunas","Pico de gallo 🥗","Papa fosforito 🥔"];
 const BORDES = [["Sin borde",0],["Con borde",0],["Borde extra queso",1],["Borde queso y arequipe",1],["Borde queso y bocadillo",1]];
 const ESPECIAS = [["Sal de ajo",0],["Pimienta",0],["Orégano",0],["Lecherita 25 g",1500]];
+/* 26 dic 2026 (Aníbal): especias sin stock por sede (no salen para escoger). Para volver a mostrarla, quitarla de esta lista. */
+const ESP_OFF_SEDE = { ortiz: ["Lecherita 25 g"] };
+const espOff = x => { try { return ((CFG && CFG.espOff) || ESP_OFF_SEDE[SEDE] || []).includes(x); } catch (e) { return false; } };
 /* 14 dic 2026 (Aníbal): especias y mitad como salen en OlaClick: «***** SAL DE AJO *****», «***** MITAD *****» */
 const espOla = x => "***** " + String(x).replace(/\s*\d+\s*g$/i, "").toUpperCase() + " *****";
 const SABORES = { hit: ["Mango","Naranja piña","Mora","Frutas tropicales"], pos5: ["Uva","Manzana","Pepsi","Colombiana"], pos: ["Uva","Colombiana","Manzana"] };
@@ -1169,7 +1172,7 @@ function pintarProd() {
     h += acc("porc", "➗ Porciones", S.porc || "escoge", '<div class="ops">' + T.porc.map(x => '<button class="op' + (S.porc === x ? " on" : "") + '" onclick="S.porc=\'' + x + '\';ABIERTA=\'\';pintarProd()">' + x + "</button>").join("") + "</div>", !!S.porc);
     if (!S.mitad) h += bloqueIng(0, "Escoge tus ingredientes");
     else h += bloqueIng(0, "Ingredientes · mitad 1") + bloqueIng(1, "Ingredientes · mitad 2");
-    h += acc("esp", "🧂 Especias", S.esp.length ? S.esp.join(", ") : "Ninguna · opcional", '<div class="ops">' + ESPECIAS.map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div>", S.esp.length > 0);
+    h += acc("esp", "🧂 Especias", S.esp.length ? S.esp.join(", ") : "Ninguna · opcional", '<div class="ops">' + ESPECIAS.filter(([x]) => !espOff(x)).map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div>", S.esp.length > 0);
   }
   if (!abierta()) { const b = bogota(); h = '<div class="franja">🌙 Cerrado · abre ' + (b.h < SEDE.abre ? "hoy" : "mañana") + " a las " + h12(SEDE.abre) + " · puedes dejar tu pedido <b>programado</b></div>" + h; }
   $("pBody").innerHTML = h; if (LLUVIA) SND.queso((FIN_ING ? FIN_ING + 0.2 : 0) + 0.35); ULTIMO = ""; if (typeof cjLado === "function") cjLado(); volar(); crecer();
@@ -1581,7 +1584,7 @@ function repetirItems(items) {
         if (/queso mozzarella|completa/.test(m)) continue;
         const ing = INGR.find(x => nrm(x) === m); if (ing) { s.m[0].ing[ing] = (s.m[0].ing[ing] || 0) + 1; continue; }
         const gr = GRATIS.find(x => nrm(x) === m); if (gr) { s.m[0].gratis.push(gr); continue; }
-        const es = ESPECIAS.find(x => nrm(x[0]).startsWith(m) || m.startsWith(nrm(x[0]).split(" ")[0])); if (es) { s.esp.push(es[0]); continue; }
+        const es = ESPECIAS.find(x => nrm(x[0]).startsWith(m) || m.startsWith(nrm(x[0]).split(" ")[0])); if (es) { if (!espOff(es[0])) s.esp.push(es[0]); continue; }
       }
       const need = p.n >= 99 ? 0 : p.n - 1, n = cuenta(s.m[0].ing);
       if (need && n !== need) { falla.push(it.nom + " (revisa los ingredientes)"); }
