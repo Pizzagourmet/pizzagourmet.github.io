@@ -1483,7 +1483,7 @@ function pintarCarrito() {
   const dirOk = ped.tipo !== "domicilio" || (String(ped.dir || "").trim().length >= 5 && !!ped.barrio && (ped.barrio !== "__otro" || String(ped.barrioOtro || "").trim().length >= 3));
   const pagoOk = !!ped.pago, progOk = ab || !!ped.prog;
   if (CAB === null) CAB = !datosOk ? "datos" : !dirOk ? "dir" : !pagoOk ? "pago" : !progOk ? "cuando" : "";
-  const sDat = secc("datos", "👤", CAJA ? "Cliente (opcional)" : "Contacto", CAJA ? (esc(String(ped.nombre || "").trim()) || "opcional") : datosOk ? esc(ped.nombre.trim().split(" ").slice(0, 2).join(" ")) + " · " + esc(ped.cel) : "falta", datosOk, '<div class="dos"><div>' + campo("nombre", "Tu nombre", "text", "Nombre y apellido") + "</div><div>" + campo("cel", "Tu WhatsApp", "tel", "300 000 0000") + "</div></div>");
+  const sDat = secc("datos", "👤", CAJA ? "Cliente (opcional)" : "Contacto", CAJA ? ((esc(String(ped.nombre || "").trim()) || "opcional") + (ped.fact ? " · 🧾 factura" : "")) : datosOk ? esc(ped.nombre.trim().split(" ").slice(0, 2).join(" ")) + " · " + esc(ped.cel) : "falta", datosOk, '<div class="dos"><div>' + campo("nombre", "Tu nombre", "text", "Nombre y apellido") + "</div><div>" + campo("cel", "Tu WhatsApp", "tel", "300 000 0000") + "</div></div>" + (CAJA ? '<label style="display:flex;align-items:center;gap:8px;margin:12px 2px 2px;font-weight:800;font-size:15px;cursor:pointer"><input type="checkbox" style="width:22px;height:22px;flex:none;margin:0"' + (ped.fact ? " checked" : "") + ' onchange="cjFact(this.checked)"> 🧾 Factura electrónica</label>' + (ped.fact ? '<div class="dos"><div>' + campo("nit", "Cédula o NIT", "text", "Solo números") + "</div><div>" + campo("correo", "Correo", "email", "correo@ejemplo.com") + "</div></div>" : "") : ""));
   const hCli = bloqueCliente();   /* 13 dic 2026 (Aníbal): Pago va al lado de «Tus datos»; micro pizzas después */
   let hDir = ""; if (ped.tipo === "domicilio") { if (ped.ref) { ped.dir = [ped.dir, ped.ref].filter(Boolean).join(", "); ped.ref = ""; } hDir += campo("dir", "Dirección y referencia", "text", "Calle 104 #20-15, casa azul frente a la tienda"); }   /* 19 dic 2026 (Aníbal): dirección y referencia en un solo campo */
   if (ped.tipo === "domicilio") hDir += "" + (BARRIOS.length ? '<label class="f">Barrio</label><select class="in" onchange="ped.barrio=this.value;pintarCarrito()"><option value="">Escoge tu barrio</option>' + BARRIOS.map(x => '<option' + (x.n === ped.barrio ? " selected" : "") + ' value="' + esc(x.n) + '">' + esc(x.n) + " · " + plata(x.v) + "</option>").join("") + '<option value="__otro"' + (ped.barrio && !barrioSel() ? " selected" : "") + '>Otro barrio (no está en la lista)</option></select>' + (ped.barrio && !barrioSel() ? campo("barrioOtro", "¿Cuál barrio?", "text", "Escribe tu barrio") + '<div class="nota">🛵 Te cobramos ' + plata(DOMI_BASE) + ' de domicilio por ahora; si tu barrio tiene otro valor, te avisamos por WhatsApp.</div>' : "") : campo("barrio", "Barrio", "text", "Barrio"));
@@ -1684,7 +1684,28 @@ function bloqueCliente() {
   }
   return h;
 }
-function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" oninput="ped[\'' + k + '\']=this.value' + (k === "cel" ? ';verCliente()' : "") + '">'; }
+function campo(k, l, t, ph) { return '<label class="f">' + l + '</label><input type="' + t + '" value="' + esc(ped[k] || "") + '" placeholder="' + esc(ph) + '" id="f_' + k + '" oninput="ped[\'' + k + '\']=this.value' + (k === "cel" ? ';verCliente();cjNombreCel()' : k === "nombre" ? ';CJ_NOMAUTO=\'\'' : k === "nit" ? ';cjDatosNit()' : "") + '">'; }
+/* 26 dic 2026 (Aníbal): en la caja, al escribir el WhatsApp del cliente se rellena solo el nombre (si la cajera ya escribió uno, no se lo cambia) */
+var CJ_NOMAUTO = "", CJ_NOMTEL = "", CJ_NITT = 0, CJ_NITV = "";
+/* 26 dic 2026, 7:50 am (Aníbal): con «Factura electrónica» marcada también se rellenan la cédula/NIT y el correo; y si se escribe primero la cédula/NIT, se rellenan nombre, correo y celular */
+function cjPoner(r) {
+  const pon = (k, v) => { if (!v) return; ped[k] = String(v); const i = $("f_" + k); if (i) { i.value = ped[k]; i.style.background = "#fff8d6"; setTimeout(() => { i.style.background = ""; }, 1500); } };
+  if (r.nombre && (!String(ped.nombre || "").trim() || ped.nombre === CJ_NOMAUTO)) { pon("nombre", r.nombre); CJ_NOMAUTO = ped.nombre; }
+  if (ped.fact) { if (r.nit && !String(ped.nit || "").trim()) { pon("nit", r.nit); CJ_NITV = String(r.nit).replace(/\D/g, ""); } if (r.correo && !String(ped.correo || "").trim()) pon("correo", r.correo); if (r.cel && !String(ped.cel || "").trim()) { pon("cel", r.cel); CJ_NOMTEL = String(r.cel); } }
+}
+async function cjNombreCel() {
+  if (!CAJA) return; const tel = String(ped.cel || "").replace(/\D/g, "").slice(-10), kk = tel + (ped.fact ? "f" : "");
+  if (!/^3\d{9}$/.test(tel) || kk === CJ_NOMTEL) return; CJ_NOMTEL = kk;
+  try { const r = await cjFetch("cliente", { sede: SEDE.id, tel, fact: ped.fact ? 1 : 0 });
+    if (!r || String(ped.cel || "").replace(/\D/g, "").slice(-10) !== tel) return; cjPoner(r);
+  } catch (e) { if (CJ_NOMTEL === kk) CJ_NOMTEL = ""; }
+}
+function cjDatosNit() {
+  if (!CAJA) return; clearTimeout(CJ_NITT);
+  CJ_NITT = setTimeout(async () => { const nit = String(ped.nit || "").replace(/\D/g, ""); if (nit.length < 6 || nit === CJ_NITV) return; CJ_NITV = nit;
+    try { const r = await cjFetch("cliente", { sede: SEDE.id, nit, fact: 1 }); if (!r || String(ped.nit || "").replace(/\D/g, "") !== nit) return; cjPoner(Object.assign({}, r, { nit: "" })); } catch (e) { if (CJ_NITV === nit) CJ_NITV = ""; } }, 800);
+}
+function cjFact(on) { ped.fact = on ? 1 : ""; pintarCarrito(); if (on) { CJ_NOMTEL = ""; cjNombreCel(); } }
 function quitar(k) { carrito.splice(k, 1); guardar(); pintarBarra(); pintarCarrito(); }
 /* 16 dic 2026 (Aníbal): quitar el producto que se está editando, sin desmarcar ingredientes */
 function quitarEd() { if (editando < 0) return; const k = editando; editando = -1; P = null; cerrar("hProd"); quitar(k); try { SND.quita(); } catch (x) {}
@@ -1831,7 +1852,7 @@ function cerrarPlano() { cjOv().classList.remove("on"); }
 /* 13 dic 2026 (Aníbal): cada mesa guarda lo que se va armando (pizza a medias, lo agregado, cliente, pago, nota); si se sale y vuelve, sigue ahí — también si recarga la página */
 let CJ_B = {}; try { CJ_B = JSON.parse(localStorage.getItem("pg_cjb_" + SEDE.id) || "{}") || {}; } catch (e) {}
 function cjBorrSave() { try { localStorage.setItem("pg_cjb_" + SEDE.id, JSON.stringify(CJ_B)); } catch (e) {} }
-const CJ_PED = ["nombre", "cel", "dir", "barrio", "barrioOtro", "ref", "nota", "pago", "pagaCon"];
+const CJ_PED = ["nombre", "cel", "dir", "barrio", "barrioOtro", "ref", "nota", "pago", "pagaCon", "fact", "nit", "correo"];
 function cjBorrCar() { if (!MESA) return; const b = CJ_B[MESA.id] || {}; b.car = JSON.parse(JSON.stringify(carrito)); b.ped = {}; for (const k of CJ_PED) b.ped[k] = ped[k] || ""; if (!b.t0) b.t0 = Date.now(); CJ_B[MESA.id] = b; cjBorrLimpia(MESA.id); cjBorrSave(); }
 let CJ_REST = false;
 function cjBorrPz() { if (CJ_REST || !MESA || !P || !P.t || editando >= 0) return; const b = CJ_B[MESA.id] || {}; b.pz = cjVirgen() ? null : { pid: P.id, S: JSON.parse(JSON.stringify(S)), Q }; if (!b.t0) b.t0 = Date.now(); CJ_B[MESA.id] = b; cjBorrLimpia(MESA.id); cjBorrSave(); }
@@ -2026,10 +2047,12 @@ function cjItems() {
                : { id: p.id, producto: p.nom + (i.s.sabor ? " " + i.s.sabor : ""), cantidad: i.q, precio_unitario: i.u, detalle: det }; });
 }
 async function cjEnviar() {
-  if (enviando) return; enviando = true;
+  if (enviando) return;
+  if (ped.fact && String(ped.nit || "").replace(/\D/g, "").length < 6) { alert("Para la factura falta la cédula o el NIT del cliente."); return; }
+  enviando = true;
   $("cPie").innerHTML = '<button class="btn" disabled>🧾 Guardando…</button>';
   const body = { sede: SEDE.id, caja: CJ.caja, mesaId: MESA.id, mesa: MESA.n, piso: MESA.piso, tipo: MESA.tipo, nombre: ped.nombre || "", celular: ped.cel || "", direccion: ped.dir || "", barrio: ped.barrio === "__otro" ? String(ped.barrioOtro || "").trim() : (ped.barrio || ""), referencia: ped.ref || "", domicilio: MESA.tipo === "domicilio" ? domi() : 0, empaque: cjEmp(),
-    pago: ped.pago || "Efectivo", pagado: !!ped.pagado, paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, nota: ped.nota || "", items: cjItems(),
+    pago: ped.pago || "Efectivo", pagado: !!ped.pagado, paga_con: ped.pago === "Efectivo" ? +ped.pagaCon || 0 : 0, nota: ped.nota || "", factura: ped.fact ? { nit: String(ped.nit || "").replace(/[^0-9-]/g, ""), correo: String(ped.correo || "").trim() } : null, items: cjItems(),
     car: JSON.parse(JSON.stringify(carrito)), ped: Object.fromEntries(CJ_PED.map(k => [k, ped[k] || ""])) };
   const corr = (CJ_B[MESA.id] || {}).corrige || ""; if (/^CT-/.test(corr)) body.corrige = corr;
   const tot0 = cjTotal(); let r = null;
@@ -2039,7 +2062,7 @@ async function cjEnviar() {
   enviando = false;
   if (!r || !r.ok) { pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo guardar.") + "</div>"; return; }
   if (/^OF-/.test(corr)) cjLSput(CJ_OFFK, cjLS(CJ_OFFK, []).filter(x => x.off !== corr));   /* corrección de un pedido guardado sin internet */
-  const m = MESA; delete CJ_B[m.id]; cjBorrSave(); carrito = []; guardar(); pintarBarra(); pintarMenu(); MESA = null; ped.nombre = ""; ped.cel = ""; ped.dir = ""; ped.barrio = ""; ped.barrioOtro = ""; ped.ref = ""; ped.nota = ""; ped.pagado = false; ped.pagaCon = "";
+  const m = MESA; delete CJ_B[m.id]; cjBorrSave(); carrito = []; guardar(); pintarBarra(); pintarMenu(); MESA = null; ped.nombre = ""; ped.cel = ""; CJ_NOMTEL = ""; CJ_NOMAUTO = ""; CJ_NITV = ""; ped.fact = ""; ped.nit = ""; ped.correo = ""; ped.dir = ""; ped.barrio = ""; ped.barrioOtro = ""; ped.ref = ""; ped.nota = ""; ped.pagado = false; ped.pagaCon = "";
   $("cBody").innerHTML = '<div style="text-align:center;padding:24px 8px"><div style="font-size:52px">🧾</div><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">PEDIDO GUARDADO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">' + cjIco(m.tipo) + " " + esc(cjNom(m)) + " · " + plata(r.total) + '</h2><div class="nota" style="font-size:15px">' + (r.off ? "📵 <b>Sin internet:</b> quedó guardado en este computador.<br>🖨️ La comanda salió por la impresora de esta caja.<br>⬆️ Sube sola " + (body.pagado ? "<b>ya pagada</b> " : "") + "cuando vuelva el internet." : "🖨️ La comanda sale en la impresora.<br>⏳ Sube sola a la caja " + (body.pagado ? "<b>ya pagada</b> " : "") + "cuando Odoo vuelva.") + (r.prueba ? "<br>🧪 Prueba: sale como «NO PREPARAR»." : "") + "</div></div>";
   $("cPie").innerHTML = '<button class="btn" onclick="cerrar(\'hCar\');abrirPlano()">🍽️ Siguiente pedido</button>';
   cjCargar(false);
