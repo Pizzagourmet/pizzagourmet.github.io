@@ -248,6 +248,7 @@
   </div>
 
   <div class="wrap" id="v-hoy"><div class="cargando"><div class="p">🍕</div><div>Consultando la venta…</div></div></div>
+  <div class="wrap oculto" id="v-ayer"><div class="cargando"><div class="p">🍕</div><div>Consultando la venta de ayer…</div></div></div>
   <div class="wrap oculto" id="v-semana"><div class="cargando"><div class="p">🍕</div><div>Cargando la semana…</div></div></div>
   <div class="wrap oculto" id="v-mes"><div class="cargando"><div class="p">🍕</div><div>Cargando el mes…</div></div></div>
   <div class="wrap oculto" id="v-historial"><div class="cargando"><div class="p">🍕</div><div>Cargando el historial…</div></div></div>
@@ -256,6 +257,7 @@
 
   <nav class="tabs">
     <button class="tab on" data-t="hoy" onclick="ir('hoy')"><span class="ic">🍕</span>Hoy</button>
+    <button class="tab" data-t="ayer" onclick="ir('ayer')"><span class="ic">⏪</span>Ayer</button>
     <button class="tab" data-t="semana" onclick="ir('semana')"><span class="ic">📅</span>Semana</button>
     <button class="tab" data-t="mes" onclick="ir('mes')"><span class="ic">📈</span>Mes</button>
     <button class="tab" data-t="historial" onclick="ir('historial')"><span class="ic">🗓️</span>Historial</button>
@@ -326,17 +328,43 @@
   function ir(t){
     pestana = t;
     document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t')===t); });
-    ['hoy','semana','mes','historial','productos','detalle'].forEach(function(v){ document.getElementById('v-'+v).classList.toggle('oculto', v!==t); });
+    ['hoy','ayer','semana','mes','historial','productos','detalle'].forEach(function(v){ document.getElementById('v-'+v).classList.toggle('oculto', v!==t); });
     document.getElementById('atras').style.display = 'none';
-    document.getElementById('titulo').textContent = {hoy:'VENTA HOY',semana:'SEMANA',mes:'MES',historial:'HISTORIAL',productos:'PRODUCTOS'}[t];
+    document.getElementById('titulo').textContent = {hoy:'VENTA HOY',ayer:'VENTA AYER',semana:'SEMANA',mes:'MES',historial:'HISTORIAL',productos:'PRODUCTOS'}[t];
     document.getElementById('sub').textContent = t==='hoy'&&HOY ? HOY.fecha : '';
     window.scrollTo(0,0);
     if((t==='semana'||t==='mes'||t==='historial') && !RES) cargarResumen();
     if(t==='historial') cargarDiario();
+    if(t==='ayer'){ cargarDiario(); pintarAyer(); }
     if(t==='mes') cargarHoy();
     if(t==='productos'){ pintarProductos(); cargarProductos(prodPer); cargarSabores(prodPer); }
   }
   function cerrarDetalle(){ ir('hoy'); }
+
+  /* ---------- AYER (26 dic 2026, Aníbal): la venta completa del día anterior, igual que «Hoy» ---------- */
+  function ayerKey(){ var d = new Date(); d.setDate(d.getDate()-1); return d.getFullYear()+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate()); }
+  function pintarAyer(){
+    var el = document.getElementById('v-ayer'); if (!el) return;
+    var key = ayerKey(), p = key.split('-'), f = new Date(+p[0], +p[1]-1, +p[2]);
+    if (pestana==='ayer') document.getElementById('sub').textContent = HS_NDIA[(f.getDay()+6)%7] + ' ' + p[2]+'/'+p[1]+'/'+p[0];
+    var S = compDia(key), T = compTk(key);
+    var tot = 0; if (S) HS_SEDES.forEach(function(n){ tot += Number(S[n])||0; });
+    if (!S || !tot){ el.innerHTML = '<div class="card">'+(S ? 'Todavía no aparece la venta de ayer. Toque Actualizar en un momento.' : '<div class="cargando"><div class="p">🍕</div><div>Consultando la venta de ayer…</div></div>')+'</div><button class="btn" onclick="ayerRecargar()">🔄 Actualizar</button>'; return; }
+    var tk = 0; if (T) HS_SEDES.forEach(function(n){ tk += Number(T[n])||0; });
+    var h = '<div class="card"><div class="meta">Total 4 sedes</div><div class="big">'+$(tot)+'</div>'
+          + '<div class="d">'+(tk ? tk+' tickets · Prom. '+$(Math.round(tot/tk)) : 'Día completo')+'</div></div>';
+    var sedes = HS_SEDES.map(function(n){ return {n:n, v:Number(S[n])||0, t:T ? Number(T[n])||0 : 0}; }).sort(function(a,b){ return b.v-a.v; });
+    var mx = sedes[0].v || 1;
+    h += '<div class="card lista"><div style="padding:2px 4px 10px;font-weight:700;font-size:13px">Venta por sede</div>';
+    sedes.forEach(function(x){
+      h += '<div class="it" style="cursor:default"><div class="av">'+inicial(x.n)+'</div><div class="tx"><div class="meta">'+esc(x.n)+'</div><div class="ti">'+$(x.v)+'</div>'
+         + '<div class="d">'+(x.t ? x.t+' tickets · Prom. '+$(Math.round(x.v/x.t)) : Math.round(x.v/tot*100)+'% del total')+'</div>'
+         + '<div style="height:6px;border-radius:3px;background:#2a2a2a;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(x.v/mx*100)+'%;background:#F2B90F"></i></div></div><div class="ch"></div></div>';
+    });
+    h += '</div><button class="btn" onclick="ayerRecargar()">🔄 Actualizar</button><div class="pie">Venta del día completo de ayer.</div>';
+    el.innerHTML = h;
+  }
+  function ayerRecargar(){ var k = ayerKey(); delete VHIST[k]; VHIST_PIDE[k] = 0; cargarDiario(); pintarAyer(); }
 
   /* ---------- HOY ---------- */
   function pintarHoy(d){
@@ -381,7 +409,7 @@
   function compPide(key){
     if (VHIST.hasOwnProperty(key) || VHIST_PIDE[key]) return; VHIST_PIDE[key] = 1;
     fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/ventas/historico?k='+encodeURIComponent(CLAVE)+'&f='+key, {cache:'no-store'})
-      .then(function(r){ return r.json(); }).then(function(x){ VHIST[key] = (x && x.sedes) || null; if (HOY && pestana==='hoy') pintarHoy(HOY); if (RES && pestana==='mes') { clearTimeout(window._cmT); window._cmT = setTimeout(pintarMes, 400); } })
+      .then(function(r){ return r.json(); }).then(function(x){ VHIST[key] = (x && x.sedes) || null; if (pestana==='ayer') pintarAyer(); if (HOY && pestana==='hoy') pintarHoy(HOY); if (RES && pestana==='mes') { clearTimeout(window._cmT); window._cmT = setTimeout(pintarMes, 400); } })
       .catch(function(){ VHIST_PIDE[key] = 0; });
   }
   function compTk(key){   // tickets por sede de ese día (solo de los libros)
@@ -502,7 +530,7 @@
     h += '<button class="btn" onclick="sedeSemSel=\''+esc(corto(s.sede))+'\';ir(\'semana\')">📅 Ver la semana de '+esc(corto(s.sede))+'</button>';
     var v = document.getElementById('v-detalle');
     v.innerHTML = h;
-    ['hoy','semana','mes'].forEach(function(x){ document.getElementById('v-'+x).classList.add('oculto'); });
+    ['hoy','ayer','semana','mes'].forEach(function(x){ document.getElementById('v-'+x).classList.add('oculto'); });
     v.classList.remove('oculto');
     document.getElementById('atras').style.display = 'block';
     document.getElementById('titulo').textContent = corto(s.sede);
@@ -604,7 +632,7 @@
   try { var gD = JSON.parse(localStorage.getItem('pg_v_diario') || 'null'); if (gD && Array.isArray(gD.dias)) DIARIO = gD; } catch (e) {}
   function cargarDiario(){
     if (cargandoDia) return; cargandoDia = true;
-    llamarApi('diario', function(x){ cargandoDia = false; if (x && Array.isArray(x.dias)) { DIARIO = x; pintarHistorial(); if (RES) pintarMes(); if (HOY && pestana==='hoy') pintarHoy(HOY); } },
+    llamarApi('diario', function(x){ cargandoDia = false; if (x && Array.isArray(x.dias)) { DIARIO = x; pintarHistorial(); if (pestana==='ayer') pintarAyer(); if (RES) pintarMes(); if (HOY && pestana==='hoy') pintarHoy(HOY); } },
       function(){ cargandoDia = false; });
   }
   function fechaDe(t){
