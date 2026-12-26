@@ -868,7 +868,10 @@ function pAvance(s, pA, pP){ if (!BONO && !BONO_ERR) cargarBono(); var av = esMe
 /* 24 dic 2026 (Aníbal): personal solo de fin de semana = parte proporcional a la venta de sáb. y dom. */
 function visFr(s, nom){ var f = BONO && BONO.fraccion && BONO.fraccion[s.id] && BONO.fraccion[s.id][visN(nom)]; return f > 0 && f < 1 ? f : 1; }
 function visN(x){ return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
-function visMonto(base, v){ return v && v.p != null ? $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' (visto bueno ' + Math.round(v.p) + '%)' : $m(Math.round(base * 0.7)) + ' + visto bueno (hasta ' + $m(base) + ')'; }
+/* 26 dic 2026 (Aníbal): incentivo del equipo = meta de ventas 50 % + equipo y valores 20 % + puntualidad 20 % + errores en la pizza 10 % */
+function eqPartes(s, nom){ var k = visN(nom), v = ((BONO && BONO.visto && BONO.visto[s.id]) || {})[k], tv = !!(v && v.p != null), PU = BONO && BONO.puntual && BONO.puntual[s.id], pu = PU ? (PU[k] || {p:0, det:'No marca en la app de asistencia'}) : null, tp = !!(pu && pu.p != null), er = ((BONO && BONO.errores && BONO.errores[s.id]) || {})[k], ep = er && er.p != null ? er.p : 100;
+  return {v:v, tv:tv, pu:pu, tp:tp, er:er, ep:ep, fac: 0.5 + 0.2 * (tv ? v.p / 100 : 0) + 0.2 * (tp ? pu.p / 100 : 0) + 0.1 * ep / 100}; }
+function visMontoViejo(base, v){ return v && v.p != null ? $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' (visto bueno ' + Math.round(v.p) + '%)' : $m(Math.round(base * 0.7)) + ' + visto bueno (hasta ' + $m(base) + ')'; }
 function cargarBono(){
   if (BONO_CARGANDO) return; BONO_CARGANDO = true; BONO_ERR = '';
   fetch(BONO_API + '?k=' + encodeURIComponent(CLAVE) + '&t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); })
@@ -939,7 +942,7 @@ function pIncentivos(s){
   }
   h += '<div class="niveles">' + NIVELES.map(function(n){ return '<div class="' + (ritmo === n[1] ? 'on' : '') + '">' + n[2] + '<b>' + $m(n[1]) + '</b></div>'; }).join('') + '</div></div>';
   // Personal
-  /* 24 dic 2026 (Aníbal): 70 % por la meta y 30 % por el visto bueno del líder del punto y los jefes (Analizador de equipo) */
+  /* 26 dic 2026 (Aníbal): ventas 50, equipo y valores 20, puntualidad 20, errores 10 */
   if (!BONO && !BONO_ERR) cargarBono();
   var VIS = (BONO && BONO.visto && BONO.visto[s.id]) || {};
   if (s.equipo.length){
@@ -949,10 +952,13 @@ function pIncentivos(s){
       /* 24 dic 2026 (Aníbal): cada nombre se toca y se despliega cómo se evalúa */
       var mm = esMesActual() ? pp : pa, full = premio(mm), fr = visFr(s, p.nombre), base = full * fr, v = VIS[visN(p.nombre)], tv = v && v.p != null;
       var bl = function(t, val, pc, d){ return '<div class="bn-b' + (pc == null ? ' pend' : '') + '"><div class="t"><span>' + t + '</span><b>' + val + '</b></div>' + (pc == null ? '' : '<div class="bn-bar"><i style="width:' + Math.max(0, Math.min(100, pc)).toFixed(0) + '%"></i></div>') + '<div class="d">' + d + '</div></div>'; };
-      var det = bl('Meta de ventas (70 %)', mm.toFixed(1) + '%', Math.min(100, mm), 'Lleva ' + pa.toFixed(1) + '%' + (esMesActual() ? ' · al ritmo ' + pp.toFixed(1) + '%' : '') + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') : '') + '. ' + (full ? 'Le da ' + $m(Math.round(base * 0.7)) + '.' : 'Desde el 85 % empieza el incentivo.'));
-      det += bl('Visto bueno del líder y los jefes (30 %)', tv ? Math.round(v.p) + '%' : 'pendiente', tv ? v.p : null, tv ? 'Analizador de equipo (' + v.n + ' calificaci' + (v.n === 1 ? 'ón' : 'ones') + ').' + (base ? ' Le da ' + $m(Math.round(base * 0.3 * v.p / 100)) + ' de ' + $m(Math.round(base * 0.3)) + '.' : '') : 'Todavía no lo califican en el Analizador de equipo.' + (base ? ' Vale hasta ' + $m(Math.round(base * 0.3)) + '.' : ''));
+      var Q = eqPartes(s, p.nombre), pu = Q.pu, tp = Q.tp, er = Q.er, ep = Q.ep;
+      var det = bl('Meta de ventas (50 %)', mm.toFixed(1) + '%', Math.min(100, mm), 'Lleva ' + pa.toFixed(1) + '%' + (esMesActual() ? ' · al ritmo ' + pp.toFixed(1) + '%' : '') + (p.puntos ? ' · ' + (p.puntos > 0 ? '+' : '') + p.puntos + ' punto' + (Math.abs(p.puntos) === 1 ? '' : 's') : '') + '. ' + (full ? 'Le da ' + $m(Math.round(base * 0.5)) + '.' : 'Desde el 85 % empieza el incentivo.'));
+      det += bl('Equipo y valores (20 %)', tv ? Math.round(v.p) + '%' : 'pendiente', tv ? v.p : null, tv ? 'Analizador de equipo (' + v.n + ' calificaci' + (v.n === 1 ? 'ón' : 'ones') + ').' + (base ? ' Le da ' + $m(Math.round(base * 0.2 * v.p / 100)) + ' de ' + $m(Math.round(base * 0.2)) + '.' : '') : 'Todavía no lo califican en el Analizador de equipo.' + (base ? ' Vale hasta ' + $m(Math.round(base * 0.2)) + '.' : ''));
+      det += bl('Puntualidad (20 %)', tp ? Math.round(pu.p) + '%' : 'pendiente', tp ? pu.p : null, tp ? esc(pu.det || '') + '.' + (base ? ' Le da ' + $m(Math.round(base * 0.2 * pu.p / 100)) + ' de ' + $m(Math.round(base * 0.2)) + '.' : '') : 'Se mide con la app de asistencia.' + (base ? ' Vale hasta ' + $m(Math.round(base * 0.2)) + '.' : ''));
+      det += bl('Errores en la pizza (10 %)', Math.round(ep) + '%', ep, (er && er.n ? er.n + ' error' + (er.n === 1 ? '' : 'es') + ' de pizza a su nombre este mes.' : 'Sin pizzas dobles, equivocadas o dañadas a su nombre.') + (base ? ' Le da ' + $m(Math.round(base * 0.1 * ep / 100)) + ' de ' + $m(Math.round(base * 0.1)) + '.' : ''));
       if (fr < 1) det += bl('Fin de semana', Math.round(fr * 100) + '%', fr * 100, 'Solo sábados y domingos: recibe la parte de la venta de esos días.');
-      h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + mm.toFixed(1) + '%' + (fr < 1 ? ' · fin de semana' : '') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + (base ? $m(Math.round(base * (tv ? 0.7 + 0.3 * v.p / 100 : 0.7))) : '$0') + '</b>' + (base && !tv ? '<small>+ visto bueno</small>' : '') + '</span></div><span class="bn-ver">▾ Toca para ver cómo se evalúa</span><div class="bn-det">' + det + '</div></button>';
+      h += '<button type="button" class="bn-card" data-a="bonoper"><div class="bn-top"><span class="bn-nom"><b>' + esc(p.nombre) + '</b><small>' + mm.toFixed(1) + '%' + (fr < 1 ? ' · fin de semana' : '') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + (base ? $m(Math.round(base * Q.fac)) : '$0') + '</b>' + (base && (!tv || !tp) ? '<small>+ lo pendiente</small>' : '') + '</span></div><span class="bn-ver">▾ Toca para ver cómo se evalúa</span><div class="bn-det">' + det + '</div></button>';
     });
     h += '</div>';
     /* 24 dic 2026 (Aníbal): se quitó la lista «Líderes 😎🏁» del incentivo del equipo */
@@ -962,7 +968,7 @@ function pIncentivos(s){
   h += '<div class="box"><div class="lbl">FONDO PARA COMPARTIR 💰</div><div class="val" style="font-size:24px;font-weight:700;margin-top:4px">' + $m(r.venta * 0.0005) + '</div></div>'; /* 24 dic 2026 (Aníbal): fondo en 0,05 % como la hoja General; sin mostrar el porcentaje */
   h += histHtml(s);
   h += '<div class="box reglas"><div class="lbl" style="margin-bottom:6px">¿CÓMO ES LA DINÁMICA?</div>' + NIVELES.map(function(n){ return '🟡 ' + n[2] + ' del presupuesto = <b>' + $m(n[1]) + '</b>'; }).join('<br>') +
-    '<br>🟡 Cada uno recibe el <b>70 %</b> por la meta y el <b>30 %</b> según el visto bueno del líder del punto y los jefes (Analizador de equipo).<br>🟡 El colaborador del mes recibe <b>1 punto</b> adicional que suma al promedio.<br>🟡 Por cada falta o llamado de atención se descuenta <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
+    '<br>🟡 Cada uno recibe <b>50 %</b> por la meta de ventas, <b>20 %</b> por equipo y valores (Analizador de equipo), <b>20 %</b> por puntualidad (app de asistencia; quien no marca no suma) y <b>10 %</b> por no tener errores en la pizza.<br>🟡 El colaborador del mes recibe <b>1 punto</b> adicional que suma al promedio.<br>🟡 Por cada falta o llamado de atención se descuenta <b>1 punto</b>.<br>🟡 Cada capacitación suma <b>1 punto</b>, y <b>2 puntos</b> si viene personal externo.</div>';
   return h + pie();
 }
 /* ---------- Saldo, Lista y Cuentas (vienen de Glide / las hojas) ---------- */
