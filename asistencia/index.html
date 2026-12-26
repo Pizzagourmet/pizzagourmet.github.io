@@ -216,13 +216,17 @@ async function cargarRanking() {
       '<td style="padding:6px 4px;text-align:right">' + x.p + '</td><td style="padding:6px 4px;text-align:right">' + x.r + '</td></tr>').join("") +
     '</table></div>').join("");
 }
+// 26 dic 2026 (Aníbal, caso Yesika Urabá): el aviso rojo «No estás en el Wi-Fi» se quedaba pegado después de conectarse y marcar bien. Ahora se actualiza al marcar y al volver a la app.
+function pintarSub() { if (!est || !est.conocido) return; $("#sub").innerHTML = (est.wifi ? "📍 " + est.sede : '<span class="bad">📶 No estás en el Wi-Fi de la sede</span>') + (est.turno ? " · Entrada " + hora12(est.turno) : ""); }
+let visT = 0;
+document.addEventListener("visibilitychange", async () => { if (document.hidden || !est || !est.conocido || est.wifi || Date.now() - visT < 8000) return; visT = Date.now(); try { const x = await api("estado?c=" + encodeURIComponent(guarda.get("asis_c") || "")); if (x && x.wifi) { est.wifi = true; if (x.sede) est.sede = x.sede; pintarSub(); } } catch (e) {} });
 async function cargar(msg) {
   $("#tit").textContent = guarda.get("asis_nom") ? "Hola, " + guarda.get("asis_nom").split(" ")[0] : "Asistencia";
   const c = guarda.get("asis_c") || "";
   try { est = await api("estado?c=" + encodeURIComponent(c)); } catch { $("#sub").textContent = "Sin internet. Revisa el Wi-Fi."; return; }
   if (!est.conocido) { $("#sub").textContent = "Este celular todavía no está registrado"; $("#vista").innerHTML = '<div class="card pasos">Abre primero el <b>link de registro de tu sede</b> (te lo manda la cajera o Aníbal) para amarrar tu huella a este celular.</div>' + ayudaInstalar(); return; }
   $("#tit").textContent = "Hola, " + est.nombre.split(" ")[0];
-  $("#sub").innerHTML = (est.wifi ? "📍 " + est.sede : '<span class="bad">📶 No estás en el Wi-Fi de la sede</span>') + (est.turno ? " · Entrada " + hora12(est.turno) : "");
+  pintarSub();
   pintar(est, msg);
 }
 function avisoLocal(v, k) {
@@ -242,7 +246,7 @@ async function marcar(k) {
       const r = await api("marcar", { pedido: k, id: guarda.get("asis_cred"), pin: pin.trim() });
       if (!r.ok) { const m = '<span class="bad">' + r.error + "</span>"; if (r.hoy) { est = Object.assign(est || {}, r); pintar(est, m); } else { $("#msg").innerHTML = m; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); } return; }
       guarda.set("asis_c", r.id); guarda.set("asis_nom", r.nombre);
-      est = Object.assign(est || {}, r); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>"); if (navigator.vibrate) navigator.vibrate(120); return;
+      est = Object.assign(est || {}, r); est.wifi = true; pintarSub(); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>"); if (navigator.vibrate) navigator.vibrate(120); return;
     }
     if (!est || !est.ch) est = Object.assign(est || {}, await api("estado?c=" + encodeURIComponent(guarda.get("asis_c") || "")));
     const opt = { challenge: b64.dec(est.ch), rpId: location.hostname, userVerification: "required", timeout: 60000 };
@@ -254,7 +258,7 @@ async function marcar(k) {
     est.ch = null;
     if (!r.ok) { const m = '<span class="bad">' + r.error + "</span>"; if (r.hoy) { est = Object.assign(est, r); pintar(est, m); } else { $("#msg").innerHTML = m; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); } return; }
     guarda.set("asis_c", r.id); guarda.set("asis_cred", body.id); guarda.set("asis_nom", r.nombre);
-    est = Object.assign(est, r); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>");
+    est = Object.assign(est, r); est.wifi = true; pintarSub(); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>");
     if (navigator.vibrate) navigator.vibrate(120);
   } catch (e) { $("#msg").innerHTML = '<span class="bad">' + (e.name === "NotAllowedError" ? "No se reconoció la huella o se canceló. Intenta otra vez." : (e.message || e)) + "</span>"; if (est) est.ch = null; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); }
 }
