@@ -15,7 +15,8 @@
   var tp = document.querySelector("#hProd .top"); pone(tp, tp && tp.querySelector(".x"));
   var tip = document.createElement("div"); tip.id = "vzT"; tip.setAttribute("aria-live", "polite"); tip.innerHTML = '<img src="pizzerito.webp" alt=""><b role="button" aria-label="Cerrar">✕</b><span></span>';
   document.body.appendChild(tip);
-  var tm = 0, vz = null;
+  var tm = 0, vz = null, tT = 0;
+  document.addEventListener("pointerdown", function (e) { try { if (tip.classList.contains("on") && Date.now() - tT > 700 && !tip.contains(e.target)) tip.classList.remove("on"); } catch (x) {} }, true);
   function rot() { BT.forEach(function (b) { b.className = on ? "vzR si" : "vzR"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "Pizzerito te está hablando. Toca para apagar la voz" : "Que Pizzerito me ayude con voz"); b.firstChild.textContent = on ? "🔊" : "🔈"; }); }
   function elige() { try { var L = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), pr = ["es-CO", "es-US", "es-MX", "es-419", "es"]; for (var i = 0; i < pr.length; i++) { var f = L.filter(function (v) { return v.lang.replace("_", "-").indexOf(pr[i]) === 0; }); if (f.length) { vz = f[0]; return; } } vz = L[0] || null; } catch (e) {} }
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
@@ -26,7 +27,7 @@
   function calla() { try { speechSynthesis.cancel(); } catch (e) {} try { if (au) { au.onerror = null; au.pause(); } } catch (e) {} }
   function di(t, k) {
     try {
-      tip.querySelector("span").textContent = t; tip.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 9000);
+      tip.querySelector("span").textContent = t; tip.classList.add("on"); tT = Date.now(); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 20000);   /* 27 dic 2026 (Aníbal): la ayuda escrita se queda hasta que el cliente toque otra cosa (o 20 s), para que alcance a leerla sin que estorbe */
       if (!on) return; calla();
       if (k && VF[k]) { if (!au) au = new Audio(); var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
       celu(t);
