@@ -22,19 +22,24 @@
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
   /* 27 dic 2026 (Aníbal): 5 frases fijas suenan con la voz de Pizzerito (audios guardados en el worker); si el audio no carga, habla la voz del celular */
-  var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo2: "¡Listo, ya tienes tus ingredientes! El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío." }, au = null;
+  var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo2: "¡Listo, ya tienes tus ingredientes! El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío.",
+    /* 27 dic 2026 (Aníbal): audios completos para montarlo: cada momento del pedido tiene su frase con la voz de Pizzerito */
+    ing2: "Escoge dos ingredientes. El queso ya va incluido.", ing3: "Escoge tres ingredientes. El queso ya va incluido.", ing4: "Escoge cuatro ingredientes. El queso ya va incluido.", ingfull: "Escoge todos los ingredientes que quieras.",
+    listo0: "¡Listo, ya tienes tus ingredientes!", listo3: "¡Listo, ya tienes tus ingredientes! Puedes sumarle dos sin costo. El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", listo4: "¡Listo, ya tienes tus ingredientes! Puedes sumarle dos sin costo.",
+    yaesc: "Ya escogiste todos tus ingredientes. Quita uno para cambiarlo.", max2: "Máximo dos sin costo.", faltaing: "Todavía te faltan ingredientes por escoger.", sabor: "Escoge el sabor.",
+    sug: "¡Buena elección! Esta pizza ya viene armada. Si quieres, cámbiale lo que gustes.", carrito: "Este es tu pedido. Elige si es a domicilio o para recoger, y completa tus datos.", repetir: "¡Listo! Te cargué tu último pedido. Revísalo y envíalo.", enviado: "¡Pedido recibido! Toca el botón para recibir la confirmación por WhatsApp." }, au = null, tD = 0;
   function celu(t) { try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; speechSynthesis.speak(u); } catch (e) {} }
   function calla() { try { speechSynthesis.cancel(); } catch (e) {} try { if (au) { au.onerror = null; au.pause(); } } catch (e) {} }
   function di(t, k) {
     try {
-      tip.querySelector("span").textContent = t; tip.classList.add("on"); tT = Date.now(); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 20000);   /* 27 dic 2026 (Aníbal): la ayuda escrita se queda hasta que el cliente toque otra cosa (o 20 s), para que alcance a leerla sin que estorbe */
+      tip.querySelector("span").textContent = t; tip.classList.add("on"); tT = tD = Date.now(); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 20000);   /* 27 dic 2026 (Aníbal): la ayuda escrita se queda hasta que el cliente toque otra cosa (o 20 s), para que alcance a leerla sin que estorbe */
       if (!on) return; calla();
       if (k && VF[k]) { if (!au) au = new Audio(); var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
       celu(t);
     } catch (e) {}
   }
   tip.querySelector("b").onclick = function () { tip.classList.remove("on"); calla(); };
-  function cambia() { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { ["ing", "listo2", "beber", "agregada"].forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); }
+  function cambia() { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { Object.keys(VF).filter(function (k) { return k !== "hola"; }).forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); }
   rot();
   try { if (!on && !localStorage.getItem("pg_voz_tip")) { localStorage.setItem("pg_voz_tip", "1"); setTimeout(function () { di("Toca mi carita, arriba, y te ayudo a armar tu pizza con voz."); }, 1500); } } catch (e) {}
   function env(nombre, antes, despues) {
@@ -43,15 +48,22 @@
   }
   function mas() { try { var L = pizzasDe(P.t).filter(function (p) { return !p.combo && p.n > P.n; }).sort(function (x, y) { return x.n - y.n; }); if (L.length && L[0].pr > P.pr) return " Por " + pl(L[0].pr - P.pr) + " más la llevas " + (L[0].n >= 99 ? "full ingredientes" : "de " + L[0].n + " ingredientes") + "."; } catch (e) {} return ""; }
   function intro() { var need = necesarios(); return P.nom + ". " + (need ? "Escoge " + need + (need === 1 ? " ingrediente" : " ingredientes") + "; el queso ya va incluido." : "Escoge todos los ingredientes que quieras.") + mas(); }
-  env("abrirProd", null, function () { if (P && P.t) di(intro(), "ing"); });
-  env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) di(intro(), "ing"); });
+  function kIng() { var n = necesarios(); return n === 2 ? "ing2" : n === 3 ? "ing3" : n === 4 ? "ing4" : n === 0 ? "ingfull" : "ing"; }
+  env("abrirProd", null, function () { if (!P) return; if (P.t) di(intro(), kIng()); else if (P.sab) di(VF.sabor, "sabor"); });
+  env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) di(intro(), kIng()); });
   env("tIng", function () { return falta(); }, function (a) {
     if (!P || !P.t) return; var f = falta();
-    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!"; if (T.sinCosto && !(S.m[0].gratis || []).length) t += " Puedes sumarle 2 sin costo."; if (T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")) t += " El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe o queso y bocadillo por " + pl(T.borde) + " más."; di(t, "listo2"); }   /* 27 dic 2026 (Aníbal): no se dice «borde relleno»: el borde de queso lo traen todas */
+    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!", g = !!(T.sinCosto && !(S.m[0].gratis || []).length), bo = !!(T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")); if (g) t += " Puedes sumarle 2 sin costo."; if (bo) t += " El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe o queso y bocadillo por " + pl(T.borde) + " más."; di(t, g && bo ? "listo3" : bo ? "listo2" : g ? "listo4" : "listo0"); }   /* 27 dic 2026 (Aníbal): no se dice «borde relleno»: el borde de queso lo traen todas */
   });
-  env("aviso", null, function (a, args) { if (args && args[0]) di(String(args[0])); });
-  env("agregar", function () { return carrito.length; }, function (a) {
-    if (carrito.length <= a) return; var hayBeb = carrito.some(function (i) { var p = prodPorId(i.id); return p && (!p.t || p.combo); });
+  env("aviso", null, function (a, args) { if (args && args[0]) { var t = String(args[0]); di(t, /^Ya escogiste/.test(t) ? "yaesc" : /^Máximo 2/.test(t) ? "max2" : ""); } });
+  env("agregar", function () { var f = ""; try { f = falta(); } catch (e) {} return { n: carrito.length, f: f }; }, function (a) {
+    if (a && a.f) { di(a.f + ".", P && P.t ? "faltaing" : P && P.sab ? "sabor" : ""); return; }
+    if (!a || carrito.length <= a.n) return; var hayBeb = carrito.some(function (i) { var p = prodPorId(i.id); return p && (!p.t || p.combo); });
     di(hayBeb ? VF.agregada : VF.beber, hayBeb ? "agregada" : "beber");
   });
+  env("abrirSug", null, function () { if (P && P.t) di(VF.sug, "sug"); });
+  env("abrirCarrito", function () { return Date.now() - tD; }, function (a) { if (carrito.length && a > 3000) di(VF.carrito, "carrito"); });
+  env("repetir", null, function () { if (carrito.length) di(VF.repetir, "repetir"); });
+  env("pedirDeNuevo", null, function () { if (carrito.length) di(VF.repetir, "repetir"); });
+  env("waPedido", null, function () { di(VF.enviado, "enviado"); });
 })();
