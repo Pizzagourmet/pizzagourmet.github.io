@@ -172,4 +172,4 @@ body.co #lista td:first-child .est{display:flex!important;width:max-content;marg
 body.co #lista td:first-child .org,body.co #lista td:first-child .prb{display:inline-block;margin:8px 0 0 8px!important;vertical-align:middle}
 body.co #lista td:first-child .est+.org,body.co #lista td:first-child .est+.prb{margin-left:0!important}
 body.co #lista .tp{display:inline-flex!important;align-items:center;gap:10px;white-space:nowrap}
-body.co #lista .tp .rid{background:#F4F4F5!important;border:1px solid var(--bd)!important;border-radius:8px;padding:3px 9px!important;font-weight:600!important;font-size:13px!important;color:var(--tx)!important}
+body.co #lista .tp .rid{background:rgba(127,127,127,.13)!important;border:1px solid var(--bd)!important;border-radius:8px;padding:3px 9px!important;font-weight:600!important;font-size:13px!important;color:var(--tx)!important}
