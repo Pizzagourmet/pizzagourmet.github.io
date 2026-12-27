@@ -163,3 +163,13 @@ html.dk .eBar i u{background:#A1A1AA}html.dk .eBar.top i u{background:var(--y)}
 body.co.est{display:block;min-width:0}#eFil .ch{max-width:100%;overflow-x:auto}#eFil select{max-width:100%}
 @media (max-width:760px){#eFil>span[style*="flex:1"]{display:none}#eFil button,#eFil select,#eFil input{height:40px;font-size:13.5px;padding:0 10px}}
 @media (max-width:760px){.eG.c4 .eC>div:nth-child(2),.eG.c3 .eC>div:nth-child(2){font-size:21px!important}.eG.c4{gap:12px}}
+/* 27 dic 2026 (Aníbal): la celda del pedido (código, sede, estado) y la de entrega (domicilio + domiciliario) se veían apretadas */
+body.co #lista td{padding:14px 12px!important;vertical-align:middle}
+body.co #lista td:first-child{min-width:230px;white-space:nowrap}
+body.co #lista td:first-child .num{display:inline-block;margin-right:10px;font-size:15px}
+body.co #lista td:first-child .sdn{display:inline-block;vertical-align:middle}
+body.co #lista td:first-child .est{display:flex!important;width:max-content;margin:8px 0 0 0!important}
+body.co #lista td:first-child .org,body.co #lista td:first-child .prb{display:inline-block;margin:8px 0 0 8px!important;vertical-align:middle}
+body.co #lista td:first-child .est+.org,body.co #lista td:first-child .est+.prb{margin-left:0!important}
+body.co #lista .tp{display:inline-flex!important;align-items:center;gap:10px;white-space:nowrap}
+body.co #lista .tp .rid{background:#F4F4F5!important;border:1px solid var(--bd)!important;border-radius:8px;padding:3px 9px!important;font-weight:600!important;font-size:13px!important;color:var(--tx)!important}
