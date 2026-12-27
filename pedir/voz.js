@@ -18,15 +18,20 @@
   function elige() { try { var L = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), pr = ["es-CO", "es-US", "es-MX", "es-419", "es"]; for (var i = 0; i < pr.length; i++) { var f = L.filter(function (v) { return v.lang.replace("_", "-").indexOf(pr[i]) === 0; }); if (f.length) { vz = f[0]; return; } } vz = L[0] || null; } catch (e) {} }
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
-  function di(t) {
+  /* 27 dic 2026 (Aníbal): 5 frases fijas suenan con la voz de Pizzerito (audios guardados en el worker); si el audio no carga, habla la voz del celular */
+  var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo: "¡Listo, ya tienes tus ingredientes! ¿Le ponemos borde relleno?", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío." }, au = null;
+  function celu(t) { try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; speechSynthesis.speak(u); } catch (e) {} }
+  function calla() { try { speechSynthesis.cancel(); } catch (e) {} try { if (au) { au.onerror = null; au.pause(); } } catch (e) {} }
+  function di(t, k) {
     try {
       tip.querySelector("span").textContent = t; tip.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 9000);
-      if (!on || !("speechSynthesis" in window)) return;
-      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; speechSynthesis.speak(u);
+      if (!on) return; calla();
+      if (k && VF[k]) { if (!au) au = new Audio(); var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
+      celu(t);
     } catch (e) {}
   }
-  tip.querySelector("b").onclick = function () { tip.classList.remove("on"); try { speechSynthesis.cancel(); } catch (e) {} };
-  bOn.onclick = function () { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) di("¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando."); else { try { speechSynthesis.cancel(); } catch (e) {} } };
+  tip.querySelector("b").onclick = function () { tip.classList.remove("on"); calla(); };
+  bOn.onclick = function () { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { ["ing", "listo", "beber", "agregada"].forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); };
   rot();
   function env(nombre, antes, despues) {
     var f = window[nombre]; if (typeof f !== "function") return;
@@ -34,15 +39,15 @@
   }
   function mas() { try { var L = pizzasDe(P.t).filter(function (p) { return !p.combo && p.n > P.n; }).sort(function (x, y) { return x.n - y.n; }); if (L.length && L[0].pr > P.pr) return " Por " + pl(L[0].pr - P.pr) + " más la llevas " + (L[0].n >= 99 ? "full ingredientes" : "de " + L[0].n + " ingredientes") + "."; } catch (e) {} return ""; }
   function intro() { var need = necesarios(); return P.nom + ". " + (need ? "Escoge " + need + (need === 1 ? " ingrediente" : " ingredientes") + "; el queso ya va incluido." : "Escoge todos los ingredientes que quieras.") + mas(); }
-  env("abrirProd", null, function () { if (P && P.t) di(intro()); });
-  env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) di(intro()); });
+  env("abrirProd", null, function () { if (P && P.t) di(intro(), "ing"); });
+  env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) di(intro(), "ing"); });
   env("tIng", function () { return falta(); }, function (a) {
     if (!P || !P.t) return; var f = falta();
-    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!"; if (T.sinCosto && !(S.m[0].gratis || []).length) t += " Puedes sumarle 2 sin costo."; if (T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")) t += " ¿Le ponemos borde relleno? Vale " + pl(T.borde) + " más."; di(t); }
+    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!"; if (T.sinCosto && !(S.m[0].gratis || []).length) t += " Puedes sumarle 2 sin costo."; if (T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")) t += " ¿Le ponemos borde relleno? Vale " + pl(T.borde) + " más."; di(t, "listo"); }
   });
   env("aviso", null, function (a, args) { if (args && args[0]) di(String(args[0])); });
   env("agregar", function () { return carrito.length; }, function (a) {
     if (carrito.length <= a) return; var hayBeb = carrito.some(function (i) { var p = prodPorId(i.id); return p && (!p.t || p.combo); });
-    di(hayBeb ? "¡Agregada! Revisa tu pedido y completa tus datos para el envío." : "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.");
+    di(hayBeb ? VF.agregada : VF.beber, hayBeb ? "agregada" : "beber");
   });
 })();

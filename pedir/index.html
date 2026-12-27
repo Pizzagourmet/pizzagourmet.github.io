@@ -2271,6 +2271,6 @@ function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createEl
   h.innerHTML = '<div class="bx"><h3>' + t + '</h3><button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>'; h.classList.add("on"); }
 </script>
 <!-- 27 dic 2026 (Aníbal): PRUEBA de voz de Pizzerito. Solo se carga con el link de prueba (?voz=1); sin esa marca esta línea no hace nada. -->
-<script>try{if(/[?&]voz=1\b/.test(location.search))sessionStorage.setItem("pg_voz","1");if(sessionStorage.getItem("pg_voz")==="1"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=1";document.body.appendChild(vzs)}}catch(e){}</script>
+<script>try{if(/[?&]voz=1\b/.test(location.search))sessionStorage.setItem("pg_voz","1");if(sessionStorage.getItem("pg_voz")==="1"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=2";document.body.appendChild(vzs)}}catch(e){}</script>
 </body>
 </html>
