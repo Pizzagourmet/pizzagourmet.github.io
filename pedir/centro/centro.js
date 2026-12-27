@@ -14,7 +14,7 @@ var ADM=!new URLSearchParams(location.search).get("sede");
 /* estados con el nombre limpio (solo en esta vista) */
 try{EST.programado="Programado";EST.cocina="En preparación";EST.asignado="Con domiciliario";EST.cobrado="Cobrado";EST.camino="En camino";EST.entregado="Entregado";EST.anulado="Anulado";EST.noentro="No entró a la caja";EST.cola="En cola"}catch(e){}
 /* ---------- menú lateral ---------- */
-var NAV=[["res","Resumen"],["ped","Pedidos web"],["dom","Domicilios"],["ent","Entregados y ruleta"],["go","Pizzerito Go",1],["caja","Caja de contingencia"],["est","Estadísticas",1]];
+var NAV=[["res","Resumen"],["ped","Pedidos web"],["dom","Domicilios"],["ent","Entregados y ruleta"],["go","Pizzerito Go",1],["caja","Caja de contingencia"],["est","Estadísticas"]];
 var side=el("aside",{id:"coSide"},'<div class="lg" title="Encoger o abrir el menú"><img src="https://pizzagourmet.github.io/pedir/logo.png" alt="Pizza Gourmet"><b>Pizza Gourmet<small>Centro de Operaciones</small></b></div><nav>'+NAV.map(function(n){return '<button class="nv" data-v="'+n[0]+'" title="'+n[1]+'">'+svg(IC[n[0]])+'<span>'+n[1]+'</span>'+(n[2]?'<em>Pronto</em>':'')+'</button>'}).join("")+'</nav><div class="pie"><div id="coCfg"></div><button class="nv" data-v="cfg" title="Configuración">'+svg(IC.cfg)+'<span>Configuración</span></button><div class="us"><i id="coAv">PG</i><div><b id="coUs">Pizza Gourmet</b><small id="coRol">Caja</small></div></div></div>');
 document.body.appendChild(side);
 var vista="ped";
@@ -23,7 +23,8 @@ function toast(t){var e=q("coToast");e.textContent=t;e.classList.add("on");clear
 function ir(v){
  if(v==="cfg"){q("coCfg").classList.toggle("on");return}
  if(v==="go"){toast("Pizzerito Go: los premios del juego salen en la columna «Pizzerito Go!» y en «Entregados y ruleta». La vista propia viene pronto.");return}
- if(v==="est"){toast("Estadísticas: módulo en construcción.");return}
+ if(v==="est"){if(!ADM){toast("Estadísticas es de la vista de dirección.");return}eAbre();return}
+ document.body.classList.remove("est");
  if(v==="ent"){marca(v);verEnt();return}
  if(v==="caja"){marca(v);cerrarEnt();verCaja();return}
  cerrarEnt();cerrarCaja();marca(v);
@@ -92,5 +93,102 @@ marca("ped");
 setInterval(function(){var o=q("coOn"),hist=false;try{hist=rango()[1]!==hoyF()}catch(e){}if(hist){o.className="his";o.textContent="Fechas anteriores"}else if(ult&&Date.now()-ult>50000){o.className="off";o.textContent="Sin conexión"}else{o.className="";o.textContent="En línea"}if(ult&&q("app").style.display!=="none"&&!document.hidden){try{document.querySelectorAll("#lista .cot").forEach(function(c){c.remove()});coPinta()}catch(e){}}},30000);
 /* Pizzerito IAsistente */
 var fab=el("button",{id:"coFab",title:"Pizzerito IAsistente"},'<img src="https://pizzagourmet.github.io/pedir/pizzerito.webp" alt="Pizzerito IAsistente">');document.body.appendChild(fab);fab.onclick=function(){toast("Pizzerito IAsistente: muy pronto vas a poder preguntarle desde aquí.")};
+/* ================= ESTADÍSTICAS (26 dic 2026, Aníbal) — fase 1 =================
+   Sale SOLO de los pedidos reales del panel (menú web y Pizzerito). No inventa nada: lo que todavía no
+   tiene conexión con la caja (Odoo) lo dice claro. Solo se ve en la vista de dirección (sin ?sede). */
+var E={k:"7",d:"",h:"",sede:"",mod:"",tab:"gen",act:[],ant:[],ok:false,cargando:false,ord:"v"};
+var eBox=el("section",{id:"coEst"},'<p class="sub">Pedidos web · Vista de dirección</p><div id="eFil"></div><div id="eTabs"></div><div id="eCont"></div>');
+wrap.parentNode.insertBefore(eBox,wrap);
+var ETAB=[["gen","General"],["sed","Sedes"],["cli","Clientes"],["pro","Productos"],["dom","Domicilios"],["hor","Horarios"],["fid","Fidelización"],["ia","Pizzerito IA"]];
+var ERAP=[["hoy","Hoy"],["ayer","Ayer"],["7","Últimos 7 días"],["30","Últimos 30 días"],["mes","Este mes"],["mesa","Mes pasado"],["otro","Elegir fechas"]];
+var esc2=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+function eSum(f,n){var d=new Date(f+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function eDias(a,b){return Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5)+1}
+function eRango(){var h=hoyF();if(E.k==="hoy")return[h,h];if(E.k==="ayer")return[eSum(h,-1),eSum(h,-1)];if(E.k==="7")return[eSum(h,-6),h];if(E.k==="30")return[eSum(h,-29),h];if(E.k==="mes")return[h.slice(0,8)+"01",h];if(E.k==="mesa"){var f=eSum(h.slice(0,8)+"01",-1);return[f.slice(0,8)+"01",f]}var a=E.d||h,b=E.h||h;if(a>b){var t=a;a=b;b=t}if(b>h)b=h;if(eDias(a,b)>62)a=eSum(b,-61);return[a,b]}
+function eAnt(){var r=eRango(),n=eDias(r[0],r[1]);return[eSum(r[0],-n),eSum(r[0],-1)]}
+function eCorta(f){var m=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];return (+f.slice(8))+" "+m[+f.slice(5,7)-1]}
+function eBog(t){return new Date((+t||0)-5*36e5)}
+function eMod(x){var t=String(x.tipo||"");return t.indexOf("dom")===0?"dom":t.indexOf("recog")===0?"rec":"sede"}
+var EMOD={dom:"Domicilio",rec:"Recoger en sede",sede:"Consumo en sede"};
+function eFiltra(L){var vp=(q("vpr")||{}).checked;return (L||[]).filter(function(x){return (vp||!x.prueba)&&(!E.sede||x.sede===E.sede)&&(!E.mod||eMod(x)===E.mod)})}
+function eRes(L){var v=L.filter(function(x){return x.est!=="anulado"}),tot=v.reduce(function(a,x){return a+(+x.total||0)},0);return {val:v,ventas:tot,n:v.length,anu:L.length-v.length,tk:v.length?tot/v.length:0}}
+function ePct(a,b){if(!b)return null;return (a-b)/b*100}
+function eVar(a,b){var p=ePct(a,b);if(p==null)return '<span style="color:var(--t2)">sin dato anterior</span>';return '<span class="'+(p>=0?"up":"dn")+'">'+(p>=0?"▲ ":"▼ ")+Math.abs(p).toFixed(1).replace(".",",")+'%</span>'}
+async function eTrae(r){var res=await fetch("/pedir/panel/datos?sede="+SED.join(",")+"&desde="+r[0]+"&hasta="+r[1],{headers:{"x-clave":clave}});var j=await res.json();if(!j||!j.ok)throw new Error((j&&j.error)||"error");return j.pedidos||[]}
+async function eCarga(){if(E.cargando)return;E.cargando=true;E.ok=false;ePinta();var r=eRango(),a=eAnt();
+ try{E.act=await eTrae(r);E.antOk=eDias(a[0],hoyF())<=62+eDias(r[0],r[1]);try{E.ant=await eTrae(a)}catch(e){E.ant=[];E.antOk=false}E.ok=true;E.err=""}catch(e){E.err="No se pudieron cargar los datos. Revise la conexión y toque «Actualizar».";E.act=[];E.ant=[]}
+ E.cargando=false;ePinta()}
+function eFilHtml(){var r=eRango(),varias=false;try{varias=SED.length>1}catch(e){}
+ return '<select id="eK">'+ERAP.map(function(x){return '<option value="'+x[0]+'"'+(E.k===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'+
+ (E.k==="otro"?'<input type="date" id="eD" value="'+r[0]+'" max="'+hoyF()+'"><input type="date" id="eH" value="'+r[1]+'" max="'+hoyF()+'">':'<span style="color:var(--t2);font-weight:600">'+(r[0]===r[1]?eCorta(r[0]):eCorta(r[0])+" al "+eCorta(r[1]))+'</span>')+
+ (varias?'<select id="eS"><option value="">Todas las sedes</option>'+SK.filter(function(k){return SED.indexOf(k)>=0}).map(function(k){return '<option value="'+k+'"'+(E.sede===k?" selected":"")+'>'+esc2(SN[k]||k)+'</option>'}).join("")+'</select>':'')+
+ '<span class="ch">'+[["","Todo"],["dom","Domicilio"],["rec","Recoger"],["sede","En sede"]].map(function(m){return '<button data-m="'+m[0]+'" class="'+(E.mod===m[0]?"on":"")+'">'+m[1]+'</button>'}).join("")+'</span><span style="flex:1"></span><button id="eAct">Actualizar</button><button id="eCsv">Descargar Excel</button><button id="ePdf" class="pr">Imprimir / PDF</button>'}
+function eBarras(F,fmt,vacio){if(!F.length)return '<div class="eVac">'+(vacio||"No hay datos en estas fechas.")+'</div>';var mx=Math.max.apply(null,F.map(function(f){return f[1]}))||1;return F.map(function(f,i){return '<div class="eBar'+(i===0?" top":"")+'"><span>'+esc2(f[0])+'</span><i><u style="width:'+Math.max(2,f[1]/mx*100).toFixed(1)+'%"></u></i><b>'+fmt(f[1])+'</b></div>'}).join("")}
+function eDona(P){var tot=P.reduce(function(a,p){return a+p[1]},0);if(!tot)return '<div class="eVac">No hay datos en estas fechas.</div>';var C=["#FFCC00","#18181B","#A1A1AA","#E4E4E7"],a0=-Math.PI/2,s="";P.forEach(function(p,i){var f=p[1]/tot;if(f<=0)return;if(f>=0.9999){s+='<circle cx="60" cy="60" r="42" fill="none" stroke="'+C[i%4]+'" stroke-width="20"/>';return}var a1=a0+f*2*Math.PI,x0=60+42*Math.cos(a0),y0=60+42*Math.sin(a0),x1=60+42*Math.cos(a1),y1=60+42*Math.sin(a1);s+='<path d="M'+x0.toFixed(2)+' '+y0.toFixed(2)+' A42 42 0 '+(f>0.5?1:0)+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+'" fill="none" stroke="'+C[i%4]+'" stroke-width="20"/>';a0=a1});
+ return '<div class="eDo"><svg viewBox="0 0 120 120">'+s+'</svg><div class="lg">'+P.map(function(p,i){return '<div><i style="background:'+C[i%4]+'"></i>'+esc2(p[0])+'<b>'+(p[1]/tot*100).toFixed(1).replace(".",",")+'%</b></div>'}).join("")+'</div></div>'}
+function eAgr(L,fk,fv){var m={};L.forEach(function(x){var k=fk(x);if(k==null||k==="")return;m[k]=(m[k]||0)+(fv?fv(x):1)});return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(a,b){return b[1]-a[1]})}
+function eCel(x){var c=String(x.cel||"").replace(/\D/g,"").replace(/^57/,"");return c.length===10?c:""}
+function eNec(t,que){return '<div class="eNec"><b>'+t+'</b><br>'+que+'</div>'}
+function eKpis(A,B){var hayB=E.antOk;return '<div class="eG c4">'+[["Ventas",plataC(A.ventas),hayB?eVar(A.ventas,B.ventas):""],["Pedidos",A.n,hayB?eVar(A.n,B.n):""],["Ticket promedio",plataC(A.tk),hayB?eVar(A.tk,B.tk):""],["Anulados",A.anu,""]].map(function(k){return '<div class="eC"><div style="color:var(--t2);font-weight:600;font-size:14px">'+k[0]+'</div><div style="font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0">'+k[1]+'</div><div style="font-size:13px">'+k[2]+(k[2]?' <span style="color:var(--t2)">vs. periodo anterior</span>':'')+'</div></div>'}).join("")+'</div>'}
+function eVista(){var L=eFiltra(E.act),P=eFiltra(E.ant),A=eRes(L),B=eRes(P),V=A.val,h="";
+ if(!L.length&&E.tab!=="fid"&&E.tab!=="ia")return '<div class="eC eVac">No hay pedidos web en estas fechas'+(E.sede?" para esta sede":"")+'.</div>';
+ var porSede=eAgr(V,function(x){return SN[x.sede]||x.sede},function(x){return +x.total||0});
+ var porHora=eAgr(V,function(x){return eBog(x.t).getUTCHours()},function(x){return 1});
+ if(E.tab==="gen"){
+  var prod=eAgr(V.reduce(function(a,x){return a.concat((x.items||[]).map(function(i){return {n:String(i.n||"").replace(/[^\wáéíóúñü°+().,\/ -]/gi,"").trim(),q:+i.q||0}}))},[]),function(i){return i.n},function(i){return i.q});
+  var hp=porHora[0],ms=porSede[0],obs=[];
+  if(ms)obs.push(esc2(ms[0])+" es la sede con más venta por pedidos web: "+plataC(ms[1])+" ("+(A.ventas?(ms[1]/A.ventas*100).toFixed(0):0)+"% del total).");
+  if(hp)obs.push("La hora con más pedidos es de "+eH(hp[0])+" a "+eH(+hp[0]+1)+" ("+hp[1]+" pedidos).");
+  if(prod[0])obs.push("El producto más pedido es "+esc2(prod[0][0])+" ("+prod[0][1]+" unidades).");
+  if(E.antOk&&B.ventas){var pv=ePct(A.ventas,B.ventas);obs.push("Frente al periodo anterior, la venta por pedidos web "+(pv>=0?"subió ":"bajó ")+Math.abs(pv).toFixed(1).replace(".",",")+"%.")}
+  h=eKpis(A,B)+'<div class="eG c2"><div class="eC"><h3>Ventas por sede</h3>'+eBarras(porSede,plataC)+'</div><div class="eC ia"><h3>Lo más importante</h3><ul>'+(obs.length?obs.map(function(o){return "<li>"+o+"</li>"}).join(""):"<li>Todavía no hay suficientes pedidos para sacar conclusiones.</li>")+'</ul><div class="eMini" style="color:#52525B">Son cuentas sacadas de los pedidos reales de estas fechas. No son recomendaciones automáticas.</div></div></div>'+
+   '<div class="eG c2b"><div class="eC"><h3>Cómo piden</h3>'+eDona(["dom","rec","sede"].map(function(m){return [EMOD[m],V.filter(function(x){return eMod(x)===m}).length]}))+'</div><div class="eC"><h3>Ventas por día</h3>'+eBarras(eAgr(V,function(x){return eBog(x.t).toISOString().slice(0,10)},function(x){return +x.total||0}).sort(function(a,b){return a[0]<b[0]?-1:1}).slice(-14).map(function(f){return [eCorta(f[0]),f[1]]}),plataC).replace(/eBar top/g,"eBar")+'</div></div>'+
+   eNec("Falta para tener toda la venta","Aquí salen solo los pedidos web (menú web y Pizzerito). La venta de las cajas, OlaClick y la separación por canal (Caja, Menú web propio, WhatsApp, OlaClick), las ventas digitales y el porcentaje de independencia digital necesitan la conexión con la caja (Odoo). Es la segunda parte.");
+ }
+ else if(E.tab==="sed"){
+  var F=SK.filter(function(k){return SED.indexOf(k)>=0&&(!E.sede||E.sede===k)}).map(function(k){var a=eRes(L.filter(function(x){return x.sede===k})),b=eRes(P.filter(function(x){return x.sede===k}));return {k:k,a:a,b:b}}).sort(function(x,y){return y.a.ventas-x.a.ventas});
+  h='<div class="eG c2"><div class="eC"><h3>Ranking de sedes</h3>'+F.map(function(f,i){return '<div class="eRk'+(i===0&&f.a.ventas?" top":"")+'"><span>'+(i+1)+'.</span>'+esc2(SN[f.k]||f.k)+'<b>'+plataC(f.a.ventas)+'</b></div>'}).join("")+'</div><div class="eC"><h3>Participación</h3>'+eDona(F.map(function(f){return [SN[f.k]||f.k,f.a.ventas]}))+'</div></div>'+
+   '<div class="eC"><h3>Comparativo por sede</h3><div style="overflow-x:auto"><table class="eT"><tr><th>Sede</th><th class="n">Ventas</th><th class="n">Pedidos</th><th class="n">Ticket</th><th class="n">Domicilios</th><th class="n">Anulados</th><th class="n">Periodo anterior</th><th class="n">Cambio</th></tr>'+F.map(function(f){return '<tr><td><b>'+esc2(SN[f.k]||f.k)+'</b></td><td class="n">'+plataC(f.a.ventas)+'</td><td class="n">'+f.a.n+'</td><td class="n">'+plataC(f.a.tk)+'</td><td class="n">'+f.a.val.filter(function(x){return eMod(x)==="dom"}).length+'</td><td class="n">'+f.a.anu+'</td><td class="n">'+(E.antOk?plataC(f.b.ventas):"—")+'</td><td class="n">'+(E.antOk?eVar(f.a.ventas,f.b.ventas):"—")+'</td></tr>'}).join("")+'</table></div></div>';
+ }
+ else if(E.tab==="cli"){
+  var C={};V.forEach(function(x){var c=eCel(x),nom=nrm(x.cliente||"");if(!c||/consumidor final|^mesa\b/.test(nom))return;var o=C[c]||(C[c]={c:c,n:x.cliente||"",p:0,v:0});o.p++;o.v+=(+x.total||0)});
+  var LC=Object.keys(C).map(function(k){return C[k]}),ant={};eRes(P).val.forEach(function(x){var c=eCel(x);if(c)ant[c]=1});
+  var rec=LC.filter(function(c){return c.p>1}).length,vuel=LC.filter(function(c){return ant[c.c]}).length;
+  h='<div class="eG c3">'+[["Clientes identificados",LC.length,"con celular, sin Consumidor final ni Mesa"],["Pidieron más de una vez",rec,LC.length?(rec/LC.length*100).toFixed(0)+"% de los clientes":""],["También pidieron en el periodo anterior",E.antOk?vuel:"—",E.antOk&&LC.length?(vuel/LC.length*100).toFixed(0)+"% de los clientes":""]].map(function(k){return '<div class="eC"><div style="color:var(--t2);font-weight:600;font-size:14px">'+k[0]+'</div><div style="font-size:30px;font-weight:800;margin:4px 0">'+k[1]+'</div><div class="eMini">'+k[2]+'</div></div>'}).join("")+'</div>'+
+   '<div class="eC"><h3>Clientes que más compraron</h3><div style="overflow-x:auto"><table class="eT"><tr><th>#</th><th>Cliente</th><th>Celular</th><th class="n">Pedidos</th><th class="n">Compras</th><th class="n">Ticket</th></tr>'+LC.sort(function(a,b){return b.v-a.v}).slice(0,25).map(function(c,i){return '<tr><td>'+(i+1)+'</td><td><b>'+esc2(c.n||"—")+'</b></td><td>'+c.c+'</td><td class="n">'+c.p+'</td><td class="n">'+plataC(c.v)+'</td><td class="n">'+plataC(c.v/c.p)+'</td></tr>'}).join("")+'</table></div></div>'+
+   eNec("Falta para tener todos los clientes","Clientes nuevos de verdad (primera compra en la historia), clientes que dejaron de comprar y los clientes de las cajas necesitan la conexión con la caja (Odoo). Aquí no se manda ningún mensaje a los clientes.");
+ }
+ else if(E.tab==="pro"){
+  var IT={};V.forEach(function(x){(x.items||[]).forEach(function(i){var n=String(i.n||"").replace(/[^\wáéíóúñü°+().,\/ -]/gi,"").trim();if(!n)return;var o=IT[n]||(IT[n]={n:n,q:0,v:0});o.q+=(+i.q||0);o.v+=(+i.u||0)*(+i.q||0)})});
+  var LP=Object.keys(IT).map(function(k){return IT[k]});
+  h='<div class="eG c2b"><div class="eC"><h3>Más pedidos (unidades)</h3>'+eBarras(LP.slice().sort(function(a,b){return b.q-a.q}).slice(0,10).map(function(p){return [p.n,p.q]}),function(n){return n+" und"})+'</div><div class="eC"><h3>Más venta ($)</h3>'+eBarras(LP.slice().sort(function(a,b){return b.v-a.v}).slice(0,10).map(function(p){return [p.n,p.v]}),plataC)+'</div></div>'+
+   '<div class="eC"><h3>Todos los productos</h3><div style="overflow-x:auto"><table class="eT"><tr><th>Producto</th><th class="n">Unidades</th><th class="n">Venta</th></tr>'+LP.sort(function(a,b){return b.v-a.v}).map(function(p){return '<tr><td>'+esc2(p.n)+'</td><td class="n">'+p.q+'</td><td class="n">'+plataC(p.v)+'</td></tr>'}).join("")+'</table></div><div class="eMini">La venta por producto es el precio del producto por la cantidad; no incluye domicilio ni empaque.</div></div>';
+   }
+ else if(E.tab==="dom"){
+  var D=V.filter(function(x){return eMod(x)==="dom"}),vd=D.reduce(function(a,x){return a+(+x.total||0)},0),env=D.reduce(function(a,x){return a+(x.extras||[]).filter(function(e){return /domicilio/i.test(e.n||"")}).reduce(function(s,e){return s+(+e.v||0)*(+e.q||1)},0)},0);
+  if(!D.length)return '<div class="eC eVac">No hay domicilios en estas fechas.</div>';
+  h='<div class="eG c3">'+[["Domicilios",D.length,A.n?(D.length/A.n*100).toFixed(0)+"% de los pedidos web":""],["Venta por domicilio",plataC(vd),"ticket "+plataC(vd/D.length)],["Cobrado por envío",plataC(env),"suma del valor del domicilio"]].map(function(k){return '<div class="eC"><div style="color:var(--t2);font-weight:600;font-size:14px">'+k[0]+'</div><div style="font-size:30px;font-weight:800;margin:4px 0">'+k[1]+'</div><div class="eMini">'+k[2]+'</div></div>'}).join("")+'</div>'+
+   '<div class="eG c2b"><div class="eC"><h3>Barrios con más domicilios</h3>'+eBarras(eAgr(D,function(x){return String(x.barrio||"").trim()||"Sin barrio"}).slice(0,12),function(n){return n+""})+'</div><div class="eC"><h3>Domiciliarios</h3>'+eBarras(eAgr(D,function(x){return String(x.rider||"").trim()||"Sin asignar"}).slice(0,12),function(n){return n+""})+'</div></div>'+
+   eNec("Falta: tiempos de entrega","El tiempo de entrega de cada domicilio y los demorados salen hoy en «Entregados y ruleta», día por día. Para verlos aquí por rango de fechas hay que guardar ese dato cada noche. Es la segunda parte.");
+ }
+ else if(E.tab==="hor"){
+  var DS=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],G={},mx=0,hs={};V.forEach(function(x){var d=eBog(x.t),dw=(d.getUTCDay()+6)%7,hh=d.getUTCHours(),k=dw+"|"+hh;G[k]=(G[k]||0)+1;if(G[k]>mx)mx=G[k];hs[hh]=1});
+  var HS=Object.keys(hs).map(Number).sort(function(a,b){return a-b});if(HS.length){var h0=HS[0],h1=HS[HS.length-1];HS=[];for(var i=h0;i<=h1;i++)HS.push(i)}
+  h='<div class="eC" style="margin-bottom:18px"><h3>Pedidos por hora</h3>'+eBarras(porHora.slice().sort(function(a,b){return a[0]-b[0]}).map(function(f){return [eH(f[0])+" – "+eH(+f[0]+1),f[1]]}),function(n){return n+""}).replace(/eBar top/g,"eBar")+'</div>'+
+   '<div class="eC"><h3>Día y hora</h3><div class="eHm" style="grid-template-columns:54px repeat('+HS.length+',minmax(38px,1fr))"><div></div>'+HS.map(function(x){return '<div class="h">'+eH(x)+'</div>'}).join("")+DS.map(function(dn,di){return '<div class="h">'+dn+'</div>'+HS.map(function(hh){var n=G[di+"|"+hh]||0,a=mx?n/mx:0;return '<div class="c" style="'+(n?"background:rgba(255,204,0,"+(0.15+a*0.85).toFixed(2)+");color:#18181B":"")+'">'+(n||"")+'</div>'}).join("")}).join("")+'</div><div class="eMini">Entre más amarillo, más pedidos. Hora de Colombia.</div></div>';
+ }
+ else if(E.tab==="fid")h=eNec("Fidelización: falta la conexión","Las tarjetas de micro pizzas, las tarjetas regalo, los cupones y los premios de Pizzerito Go están en la caja (Odoo). Para mostrarlos aquí sin inventar cifras hay que conectar esa información. Es la segunda parte.");
+ else h=eNec("Pizzerito IA: falta la conexión","Para medir lo que vende Pizzerito por WhatsApp frente a los otros canales hay que marcar cada pedido con su canal de origen y cruzarlo con la caja (Odoo), sin duplicar ventas. Es la segunda parte. Desde aquí no se manda ningún mensaje automático.");
+ return h}
+function eH(h){h=((+h%24)+24)%24;return (h%12||12)+(h<12?" am":" pm")}
+function ePinta(){if(vista!=="est")return;q("eFil").innerHTML=eFilHtml();q("eTabs").innerHTML=ETAB.map(function(t){return '<button data-t="'+t[0]+'" class="'+(E.tab===t[0]?"on":"")+'">'+t[1]+'</button>'}).join("");
+ q("eCont").innerHTML=E.cargando?'<div class="eC eVac">Cargando…</div>':E.err?'<div class="eC eVac">'+E.err+'</div>':E.ok?eVista():""}
+function eCsv(){var L=eFiltra(E.act),r=eRango(),f=function(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ var rows=[["Fecha","Hora","Sede","Pedido","Cliente","Celular","Modalidad","Barrio","Domiciliario","Estado","Total"]].concat(L.map(function(x){var d=eBog(x.t).toISOString();return [d.slice(0,10),d.slice(11,16),SN[x.sede]||x.sede,x.code,x.cliente||"",eCel(x),EMOD[eMod(x)],x.barrio||"",x.rider||"",x.est||"",Math.round(+x.total||0)]}));
+ var b=new Blob(["\ufeff"+rows.map(function(r){return r.map(f).join(";")}).join("\r\n")],{type:"text/csv;charset=utf-8"}),a=el("a",{href:URL.createObjectURL(b),download:"pedidos-web-"+r[0]+"-a-"+r[1]+".csv"});document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+eBox.addEventListener("change",function(e){var t=e.target;if(t.id==="eK"){E.k=t.value;if(E.k==="otro"){var r=eRango();E.d=E.d||eSum(hoyF(),-6);E.h=E.h||hoyF()}eCarga()}else if(t.id==="eD"){E.d=t.value;eCarga()}else if(t.id==="eH"){E.h=t.value;eCarga()}else if(t.id==="eS"){E.sede=t.value;ePinta()}});
+eBox.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="eAct")eCarga();else if(b.id==="eCsv"){if(E.ok)eCsv()}else if(b.id==="ePdf")window.print();else if(b.hasAttribute("data-m")){E.mod=b.getAttribute("data-m");ePinta()}else if(b.hasAttribute("data-t")){E.tab=b.getAttribute("data-t");ePinta()}});
+function eAbre(){cerrarEnt();cerrarCaja();marca("est");q("coTit").textContent="Estadísticas";document.body.classList.add("est");window.scrollTo(0,0);if(!E.ok)eCarga();else ePinta()}
+if(!ADM){var bE=side.querySelector('button.nv[data-v="est"]');if(bE)bE.style.display="none"}
 try{if(typeof datos!=="undefined"&&datos&&datos.length)pintar()}catch(e){}
 })();
