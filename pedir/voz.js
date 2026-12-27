@@ -6,14 +6,17 @@
   try { if (typeof CAJA !== "undefined" && CAJA) return; } catch (e) {}
   var on = false; try { on = localStorage.getItem("pg_voz_on") === "1"; } catch (e) {}
   var st = document.createElement("style");
-  st.textContent = "#vzB{position:fixed;left:10px;bottom:88px;z-index:99990;display:flex;flex-direction:column;gap:8px;align-items:flex-start}#vzB button{font:800 14px system-ui,sans-serif;border:0;border-radius:999px;padding:11px 15px;box-shadow:0 4px 14px rgba(0,0,0,.35);text-decoration:none;cursor:pointer}#vzOn{background:#111;color:#fff}#vzOn.si{background:#FFD200;color:#111}#vzT{position:fixed;left:10px;right:10px;top:10px;z-index:99991;background:#111;color:#fff;border:2px solid #FFD200;border-radius:16px;padding:12px 36px 12px 62px;font:700 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none;min-height:60px;max-width:560px;margin:0 auto}#vzT.on{display:block}#vzT img{position:absolute;left:10px;top:9px;width:42px;height:42px;border-radius:50%;background:#FFD200;object-fit:cover}#vzT b{position:absolute;right:8px;top:4px;font-size:18px;padding:4px 8px;cursor:pointer;color:#aaa}";
+  st.textContent = ".vzR{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:2px solid #555;background:#FFD200 url(pizzerito.webp) center/cover;padding:0;cursor:pointer;margin-left:6px}.vzR.si{border-color:#FFD200;box-shadow:0 0 0 3px rgba(255,210,0,.35)}.vzR i{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font:normal 11px/20px system-ui;text-align:center}.vzR.si i{background:#FFD200;color:#111}#vzT{position:fixed;left:10px;right:10px;top:66px;z-index:99991;background:#111;color:#fff;border:2px solid #FFD200;border-radius:16px;padding:12px 36px 12px 62px;font:700 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none;min-height:60px;max-width:560px;margin:0 auto}#vzT.on{display:block}#vzT img{position:absolute;left:10px;top:9px;width:42px;height:42px;border-radius:50%;background:#FFD200;object-fit:cover}#vzT b{position:absolute;right:8px;top:4px;font-size:18px;padding:4px 8px;cursor:pointer;color:#aaa}";
   document.head.appendChild(st);
-  var box = document.createElement("div"); box.id = "vzB";
-  box.innerHTML = '<button id="vzOn" aria-pressed="false"></button>';   /* 27 dic 2026 (Aníbal): se quitó el botón «Pedir por audio» que mandaba a WhatsApp: sobra */
+  /* 27 dic 2026 (Aníbal): el botón de Pizzerito queda fijo y sin estorbar: una carita redonda arriba, junto a los botones del encabezado, y otra en la barra de la pizza que se está armando (al lado de la ✕). Ya no flota sobre el menú. */
+  var BT = [];
+  function pone(donde, antes) { try { if (!donde) return; var b = document.createElement("button"); b.className = "vzR"; b.type = "button"; b.innerHTML = "<i></i>"; b.onclick = cambia; if (antes && antes.parentNode === donde) donde.insertBefore(b, antes); else donde.appendChild(b); BT.push(b); } catch (e) {} }
+  pone(document.querySelector("header"), null);
+  var tp = document.querySelector("#hProd .top"); pone(tp, tp && tp.querySelector(".x"));
   var tip = document.createElement("div"); tip.id = "vzT"; tip.setAttribute("aria-live", "polite"); tip.innerHTML = '<img src="pizzerito.webp" alt=""><b role="button" aria-label="Cerrar">✕</b><span></span>';
-  document.body.appendChild(box); document.body.appendChild(tip);
-  var bOn = document.getElementById("vzOn"), tm = 0, vz = null;
-  function rot() { bOn.textContent = on ? "🔊 Pizzerito te habla" : "🔈 Que Pizzerito me ayude"; bOn.className = on ? "si" : ""; bOn.setAttribute("aria-pressed", on ? "true" : "false"); }
+  document.body.appendChild(tip);
+  var tm = 0, vz = null;
+  function rot() { BT.forEach(function (b) { b.className = on ? "vzR si" : "vzR"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "Pizzerito te está hablando. Toca para apagar la voz" : "Que Pizzerito me ayude con voz"); b.firstChild.textContent = on ? "🔊" : "🔈"; }); }
   function elige() { try { var L = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), pr = ["es-CO", "es-US", "es-MX", "es-419", "es"]; for (var i = 0; i < pr.length; i++) { var f = L.filter(function (v) { return v.lang.replace("_", "-").indexOf(pr[i]) === 0; }); if (f.length) { vz = f[0]; return; } } vz = L[0] || null; } catch (e) {} }
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
@@ -30,8 +33,9 @@
     } catch (e) {}
   }
   tip.querySelector("b").onclick = function () { tip.classList.remove("on"); calla(); };
-  bOn.onclick = function () { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { ["ing", "listo2", "beber", "agregada"].forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); };
+  function cambia() { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { ["ing", "listo2", "beber", "agregada"].forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); }
   rot();
+  try { if (!on && !localStorage.getItem("pg_voz_tip")) { localStorage.setItem("pg_voz_tip", "1"); setTimeout(function () { di("Toca mi carita, arriba, y te ayudo a armar tu pizza con voz."); }, 1500); } } catch (e) {}
   function env(nombre, antes, despues) {
     var f = window[nombre]; if (typeof f !== "function") return;
     window[nombre] = function () { var a = null, r; try { a = antes ? antes.apply(null, arguments) : null; } catch (e) {} r = f.apply(this, arguments); try { despues(a, arguments); } catch (e) {} return r; };
