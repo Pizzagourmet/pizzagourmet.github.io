@@ -18,7 +18,7 @@
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
   /* 27 dic 2026 (Aníbal): 5 frases fijas suenan con la voz de Pizzerito (audios guardados en el worker); si el audio no carga, habla la voz del celular */
-  var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo: "¡Listo, ya tienes tus ingredientes! ¿Le ponemos borde relleno?", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío." }, au = null;
+  var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo2: "¡Listo, ya tienes tus ingredientes! El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío." }, au = null;
   function celu(t) { try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; speechSynthesis.speak(u); } catch (e) {} }
   function calla() { try { speechSynthesis.cancel(); } catch (e) {} try { if (au) { au.onerror = null; au.pause(); } } catch (e) {} }
   function di(t, k) {
@@ -30,7 +30,7 @@
     } catch (e) {}
   }
   tip.querySelector("b").onclick = function () { tip.classList.remove("on"); calla(); };
-  bOn.onclick = function () { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { ["ing", "listo", "beber", "agregada"].forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); };
+  bOn.onclick = function () { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { ["ing", "listo2", "beber", "agregada"].forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); };
   rot();
   function env(nombre, antes, despues) {
     var f = window[nombre]; if (typeof f !== "function") return;
@@ -42,7 +42,7 @@
   env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) di(intro(), "ing"); });
   env("tIng", function () { return falta(); }, function (a) {
     if (!P || !P.t) return; var f = falta();
-    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!"; if (T.sinCosto && !(S.m[0].gratis || []).length) t += " Puedes sumarle 2 sin costo."; if (T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")) t += " ¿Le ponemos borde relleno? Vale " + pl(T.borde) + " más."; di(t, "listo"); }
+    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!"; if (T.sinCosto && !(S.m[0].gratis || []).length) t += " Puedes sumarle 2 sin costo."; if (T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")) t += " El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe o queso y bocadillo por " + pl(T.borde) + " más."; di(t, "listo2"); }   /* 27 dic 2026 (Aníbal): no se dice «borde relleno»: el borde de queso lo traen todas */
   });
   env("aviso", null, function (a, args) { if (args && args[0]) di(String(args[0])); });
   env("agregar", function () { return carrito.length; }, function (a) {
