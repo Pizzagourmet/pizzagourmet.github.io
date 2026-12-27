@@ -191,6 +191,51 @@ function eCsv(){var L=eFiltra(E.act),r=eRango(),f=function(v){v=String(v==null?"
 eBox.addEventListener("change",function(e){var t=e.target;if(t.id==="eK"){E.k=t.value;if(E.k==="otro"){var r=eRango();E.d=E.d||eSum(hoyF(),-6);E.h=E.h||hoyF()}eCarga()}else if(t.id==="eD"){E.d=t.value;eCarga()}else if(t.id==="eH"){E.h=t.value;eCarga()}else if(t.id==="eS"){E.sede=t.value;ePinta()}else if(t.id==="eP"){E.pago=t.value;ePinta()}});
 eBox.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="eAct")eCarga();else if(b.id==="eCsv"){if(E.ok)eCsv()}else if(b.id==="ePdf")window.print();else if(b.hasAttribute("data-m")){E.mod=b.getAttribute("data-m");ePinta()}else if(b.hasAttribute("data-t")){E.tab=b.getAttribute("data-t");ePinta()}});
 function eAbre(){cerrarEnt();cerrarCaja();marca("est");q("coTit").textContent="Estadísticas";document.body.classList.add("est");window.scrollTo(0,0);if(!E.ok)eCarga();else ePinta()}
+/* ================= HISTORIAL DE OLACLICK (27 dic 2026, Aníbal) =================
+   Solo en la vista de dirección. Se escoge la sede y el Excel de ventas que se descarga de OlaClick; el navegador lo lee y lo manda
+   por partes a /pedir/panel/histola, que lo guarda en la base propia. Subir el mismo archivo dos veces no duplica. */
+function hLimpia(s){s=String(s==null?"":s);try{s=s.normalize("NFKC")}catch(e){}return s.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u2B00-\u2BFF]/gu,"").replace(/\s+/g," ").trim()}
+function hFecha(s){var m=/(\d\d)\/(\d\d)\/(\d{4})\s*\|\s*(\d\d):(\d\d)/.exec(String(s||""));return m?m[3]+"-"+m[2]+"-"+m[1]+" "+m[4]+":"+m[5]:""}
+function hCol(o,ini){for(var k in o)if(k.indexOf(ini)===0)return o[k];return ""}
+function olaLeer(wb,X){
+ var hoja=function(n){var w=wb.Sheets[n];return w?X.utils.sheet_to_json(w,{raw:false,defval:""}):null};
+ var P=hoja("Pedidos"),D=hoja("Detalles")||[],G=hoja("Pagos")||[];
+ if(!P||!P.length||!("Id único del pedido" in P[0])||!("Fecha de creación" in P[0]))return{error:"Este archivo no es el de ventas de OlaClick (no trae la hoja «Pedidos»)."};
+ var met={};G.forEach(function(g){var id=g["Id único del pedido"],m=hCol(g,"Método de pago");if(!id||!m)return;(met[id]=met[id]||[]);if(met[id].indexOf(m)<0)met[id].push(m)});
+ var CAN={WEB:"OlaClick menú",API:"WhatsApp Pizzerito",POS:"OlaClick caja"},peds=[],malos=0,tot=0,tels={},fmin="",fmax="";
+ P.forEach(function(p){var id=String(p["Id único del pedido"]||"").trim(),fe=hFecha(p["Fecha de creación"]);if(!id||!fe){malos++;return}
+  var t=String(p["Teléfono"]||"").replace(/\D/g,"").slice(-10);if(!/^3\d{9}$/.test(t))t="";
+  var x={id:id,fecha:fe,canal:CAN[p["Origen"]]||String(p["Origen"]||""),tipo:p["Tipo de servicio"]||"",estado:p["Estado del pedido"]||"",cliente:String(p["Cliente"]||"").replace(/\s+/g," ").trim(),tel:t,dir:String(p["Dirección"]||"").trim(),rider:p["Repartidor"]||"",pago:p["Estado de pago"]||"",metodo:(met[id]||[]).join(" + "),sub:+p["Subtotal productos"]||0,descu:+p["Total descuentos"]||0,dom:+p["Precio del entrega"]||0,emp:+p["Precio de embalaje"]||0,total:+p["Total"]||0,prop:+p["Total propina"]||0};
+  peds.push(x);if(x.estado!=="Cancelado"){tot+=x.total;if(t)tels[t]=1}if(!fmin||fe<fmin)fmin=fe;if(!fmax||fe>fmax)fmax=fe});
+ var cnt={},items=[];D.forEach(function(d){var id=String(d["Id único del pedido"]||"").trim();if(!id)return;var n=cnt[id]=(cnt[id]==null?0:cnt[id]+1);
+  items.push({id:id,n:n,cat:hLimpia(d["Categoría"]),prod:hLimpia(hCol(d,"Nombre del producto")),mods:String(hCol(d,"Nombre del modificador")||"").split("\n").map(hLimpia).filter(Boolean).join(" · "),cant:+d["Cantidad"]||0,total:+hCol(d,"Total (Precio")||0})});
+ return{pedidos:peds,items:items,malos:malos,total:tot,clientes:Object.keys(tels).length,desde:fmin.slice(0,10),hasta:fmax.slice(0,10)};
+}
+
+if(ADM){(function(){
+ var SN4={uraba:"Nuestro Urabá",ortiz:"Ortíz",monteria:"Montería",turbo:"Turbo"};
+ var bt=el("button",{id:"coHist"},"Subir historial de OlaClick");q("coCfg").appendChild(bt);
+ var md=el("div",{id:"coHm"},'<div class="hc"><h3>Subir historial de OlaClick</h3><p>Descargue en OlaClick el Excel de <b>ventas</b> de la sede y súbalo aquí. Queda guardado en la base de Pizza Gourmet. Si sube el mismo archivo dos veces, no se duplica.</p><label>Sede del archivo</label><select id="hSede"><option value="">Escoja la sede…</option>'+Object.keys(SN4).map(function(k){return '<option value="'+k+'">'+SN4[k]+'</option>'}).join("")+'</select><label>Archivo de OlaClick (.xlsx)</label><input type="file" id="hFile" accept=".xlsx"><div id="hInfo"></div><div class="hb"><button id="hCerrar">Cerrar</button><button id="hSubir" class="p" disabled>Subir</button></div><div id="hYa"></div></div>');
+ document.body.appendChild(md);
+ var leido=null,ocup=false;
+ function info(t,c){var e=q("hInfo");e.className=c||"";e.innerHTML=t}
+ function plata(n){try{return plataC(n)}catch(e){return "$"+Math.round(n).toLocaleString("es-CO")}}
+ function listo(){q("hSubir").disabled=ocup||!leido||!q("hSede").value}
+ function ya(){fetch("/pedir/panel/histola",{headers:{"x-clave":clave}}).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)return;q("hYa").innerHTML=r.sedes.length?"<b>Ya guardado:</b><br>"+r.sedes.map(function(x){return (SN4[x.sede]||x.sede)+": "+x.n+" pedidos, del "+String(x.desde||"").slice(0,10)+" al "+String(x.hasta||"").slice(0,10)+" · "+plata(x.total||0)+" · "+x.clientes+" clientes"}).join("<br>"):"Todavía no hay historial guardado."}).catch(function(){})}
+ function libX(){return new Promise(function(ok,no){if(window.XLSX)return ok(window.XLSX);var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=function(){ok(window.XLSX)};sc.onerror=function(){no(new Error("No se pudo cargar el lector de Excel. Revise el internet."))};document.head.appendChild(sc)})}
+ bt.onclick=function(){q("coCfg").classList.remove("on");md.classList.add("on");ya()};
+ q("hCerrar").onclick=function(){if(ocup)return;md.classList.remove("on")};
+ q("hSede").onchange=listo;
+ q("hFile").onchange=function(){leido=null;listo();var f=this.files&&this.files[0];if(!f)return;info("Leyendo el archivo…");
+  libX().then(function(X){return f.arrayBuffer().then(function(b){var r=olaLeer(X.read(b,{type:"array"}),X);if(r.error){info(r.error,"mal");return}leido=r;info("<b>"+r.pedidos.length+" pedidos</b>, del "+r.desde+" al "+r.hasta+"<br>"+plata(r.total)+" en ventas · "+r.clientes+" clientes con celular"+(r.malos?"<br>"+r.malos+" filas sin fecha o sin número de pedido no se suben.":"")+"<br>Revise que la sede escogida sea la de este archivo.");listo()})}).catch(function(e){info(String(e&&e.message||e),"mal")})};
+ q("hSubir").onclick=function(){var sede=q("hSede").value;if(!leido||!sede||ocup)return;if(!confirm("¿Subir "+leido.pedidos.length+" pedidos a la sede "+SN4[sede]+"?"))return;
+  ocup=true;listo();var P=leido.pedidos,porId={};leido.items.forEach(function(i){(porId[i.id]=porId[i.id]||[]).push(i)});var i=0,ok=0,T=50;
+  function sig(){if(i>=P.length){ocup=false;leido=null;q("hFile").value="";listo();info("✅ Listo: "+ok+" pedidos de "+SN4[sede]+" guardados.","bien");ya();return}
+   var lote=P.slice(i,i+T),its=[];lote.forEach(function(p){(porId[p.id]||[]).forEach(function(x){its.push(x)})});if(its.length>550&&T>5){T=Math.max(5,Math.floor(T/2));return sig()}
+   info("Subiendo… "+Math.min(i+T,P.length)+" de "+P.length);
+   fetch("/pedir/panel/histola",{method:"POST",headers:{"x-clave":clave,"content-type":"application/json"},body:JSON.stringify({sede:sede,pedidos:lote,items:its})}).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"No se pudo guardar");ok+=r.pedidos;i+=lote.length;sig()}).catch(function(e){ocup=false;listo();info("⚠️ Se detuvo en el pedido "+i+" de "+P.length+": "+String(e&&e.message||e)+"<br>Puede volver a tocar «Subir»: lo que ya subió no se duplica.","mal")})}
+  sig()};
+})()}
 if(!ADM){var bE=side.querySelector('button.nv[data-v="est"]');if(bE)bE.style.display="none"}
 try{if(typeof datos!=="undefined"&&datos&&datos.length)pintar()}catch(e){}
 })();
