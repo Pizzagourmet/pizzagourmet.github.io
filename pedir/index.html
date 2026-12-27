@@ -2270,6 +2270,14 @@ async function instalarApp() {
 function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createElement("div"); h.id = "instHoja"; h.onclick = ev => { if (ev.target === h) h.classList.remove("on"); }; document.body.appendChild(h); }
   h.innerHTML = '<div class="bx"><h3>' + t + '</h3><button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>'; h.classList.add("on"); }
 </script>
+<!-- 27 dic 2026 (Aníbal): medir en qué paso se queda el cliente (abre, arma, sugerencia, repetir, llega a «Tu pedido», envía). Cuenta una vez por celular y por día; no manda nombre, celular ni dirección. No cambia nada de lo que ve el cliente. En la caja no cuenta. -->
+<script>(function(){try{
+  if(CAJA)return;
+  function paso(e){try{if(CAJA||!SEDE||!SEDE.id||(e==="abre"&&ELEGIR))return;var hoy=bogota().fecha,k="pg_paso_"+e+"_"+SEDE.id;if(localStorage.getItem(k)===hoy)return;var d=localStorage.getItem("pg_dev")||"";if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"");localStorage.setItem("pg_dev",d)}localStorage.setItem(k,hoy);fetch("https://pizzerito.soyanibaldiaz.workers.dev/pedir/paso?e="+e+"&s="+SEDE.id+"&d="+d,{keepalive:true}).catch(function(){})}catch(x){}}
+  function tras(n,e,cond){var f=window[n];if(typeof f!=="function")return;window[n]=function(){var r=f.apply(this,arguments);try{if(!cond||cond())paso(e)}catch(x){}return r}}
+  tras("abrirProd","arma",function(){return P&&P.t});tras("abrirSug","sug");tras("repetir","rep");tras("pedirDeNuevo","rep");tras("abrirCarrito","carrito",function(){return carrito.length>0});tras("waPedido","envia");
+  window.addEventListener("load",function(){setTimeout(function(){paso("abre")},3000)});
+}catch(x){}})();</script>
 <!-- 27 dic 2026 (Aníbal): PRUEBA de voz de Pizzerito. Solo se carga con el link de prueba (?voz=1); sin esa marca esta línea no hace nada. -->
 <script>try{if(/[?&]voz=1\b/.test(location.search))sessionStorage.setItem("pg_voz","1");if(sessionStorage.getItem("pg_voz")==="1"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=2";document.body.appendChild(vzs)}}catch(e){}</script>
 </body>
