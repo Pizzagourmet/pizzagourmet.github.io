@@ -7,17 +7,18 @@
   var on = false; try { on = localStorage.getItem("pg_voz_on") === "1"; } catch (e) {}
   var st = document.createElement("style");
   st.textContent = ".vzR{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:2px solid #555;background:#FFD200 url(pizzerito.webp) center/cover;padding:0;cursor:pointer;margin-left:6px}.vzR.si{border-color:#FFD200;box-shadow:0 0 0 3px rgba(255,210,0,.35)}.vzR i{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font:normal 11px/20px system-ui;text-align:center}.vzR.si i{background:#FFD200;color:#111}#vzT{position:fixed;left:10px;right:10px;top:66px;z-index:99991;background:#111;color:#fff;border:2px solid #FFD200;border-radius:16px;padding:12px 36px 12px 62px;font:700 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none;min-height:60px;max-width:560px;margin:0 auto}#vzT.on{display:block}#vzT img{position:absolute;left:10px;top:9px;width:42px;height:42px;border-radius:50%;background:#FFD200;object-fit:cover}#vzT b{position:absolute;right:8px;top:4px;font-size:18px;padding:4px 8px;cursor:pointer;color:#aaa}";
+  st.textContent += "#vzC{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}#vzC.on{display:flex}.vzcB{width:100%;max-width:560px;height:74vh;height:74dvh;max-height:620px;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;font:15px/1.4 system-ui,sans-serif;color:#111}.vzcH{display:flex;align-items:center;gap:8px;background:#111;color:#fff;padding:10px 12px}.vzcH img{width:36px;height:36px;border-radius:50%;background:#FFD200;object-fit:cover}.vzcH b{flex:1;font-size:15px}.vzcV{border:1px solid #555;background:#222;color:#fff;border-radius:999px;padding:6px 10px;font:700 12px system-ui;cursor:pointer}.vzcV.si{background:#FFD200;color:#111;border-color:#FFD200}.vzcX{border:0;background:#333;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer}.vzcM{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f6f6f4}.vzcm{max-width:86%;padding:9px 12px;border-radius:14px;word-wrap:break-word}.vzcm.pz{align-self:flex-start;background:#fff;border:1px solid #e3e3e0;border-bottom-left-radius:4px}.vzcm.yo{align-self:flex-end;background:#FFD200;border-bottom-right-radius:4px;font-weight:600}.vzcm i{color:#777}.vzcm b{display:inline!important;font-weight:800}.vzcw{align-self:flex-start;background:#25D366;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:9px 14px;font-size:14px}.vzcQ{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-top:1px solid #eee}.vzcQ button{flex:none;border:1px solid #ddd;background:#fafafa;border-radius:999px;padding:7px 11px;font:600 13px system-ui;color:#111;cursor:pointer;white-space:nowrap}.vzcF{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee}.vzcF input{flex:1;min-width:0;border:1.5px solid #ccc;border-radius:999px;padding:10px 14px;font:16px system-ui;outline:none}.vzcF input:focus{border-color:#111}.vzcF button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#FFD200;color:#111;font-size:18px;font-weight:900;cursor:pointer}";
   document.head.appendChild(st);
   /* 27 dic 2026 (Aníbal): el botón de Pizzerito queda fijo y sin estorbar: una carita redonda arriba, junto a los botones del encabezado, y otra en la barra de la pizza que se está armando (al lado de la ✕). Ya no flota sobre el menú. */
   var BT = [];
-  function pone(donde, antes) { try { if (!donde) return; var b = document.createElement("button"); b.className = "vzR"; b.type = "button"; b.innerHTML = "<i></i>"; b.onclick = cambia; if (antes && antes.parentNode === donde) donde.insertBefore(b, antes); else donde.appendChild(b); BT.push(b); } catch (e) {} }
+  function pone(donde, antes) { try { if (!donde) return; var b = document.createElement("button"); b.className = "vzR"; b.type = "button"; b.innerHTML = "<i></i>"; b.onclick = function () { abreChat(); }; if (antes && antes.parentNode === donde) donde.insertBefore(b, antes); else donde.appendChild(b); BT.push(b); } catch (e) {} }
   pone(document.querySelector("header"), null);
   var tp = document.querySelector("#hProd .top"); pone(tp, tp && tp.querySelector(".x"));
   var tip = document.createElement("div"); tip.id = "vzT"; tip.setAttribute("aria-live", "polite"); tip.innerHTML = '<img src="pizzerito.webp" alt=""><b role="button" aria-label="Cerrar">✕</b><span></span>';
   document.body.appendChild(tip);
   var tm = 0, vz = null, tT = 0;
   document.addEventListener("pointerdown", function (e) { try { if (tip.classList.contains("on") && Date.now() - tT > 700 && !tip.contains(e.target)) tip.classList.remove("on"); } catch (x) {} }, true);
-  function rot() { BT.forEach(function (b) { b.className = on ? "vzR si" : "vzR"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "Pizzerito te está hablando. Toca para apagar la voz" : "Que Pizzerito me ayude con voz"); b.firstChild.textContent = on ? "🔊" : "🔈"; }); }
+  function rot() { BT.forEach(function (b) { b.className = on ? "vzR si" : "vzR"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", "Pregúntale a Pizzerito"); b.firstChild.textContent = on ? "🔊" : "💬"; }); try { if (cV) { cV.textContent = on ? "🔊 Voz prendida" : "🔈 Que me hable"; cV.className = on ? "vzcV si" : "vzcV"; } } catch (e) {} }
   function elige() { try { var L = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), pr = ["es-CO", "es-US", "es-MX", "es-419", "es"]; for (var i = 0; i < pr.length; i++) { var f = L.filter(function (v) { return v.lang.replace("_", "-").indexOf(pr[i]) === 0; }); if (f.length) { vz = f[0]; return; } } vz = L[0] || null; } catch (e) {} }
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
@@ -42,8 +43,45 @@
   }
   tip.querySelector("b").onclick = function () { tip.classList.remove("on"); calla(); };
   function cambia() { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { Object.keys(VF).filter(function (k) { return k !== "hola"; }).forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); }
+  /* 28 dic 2026 (Aníbal): AYUDA — al tocar la carita se abre un chat: el cliente escribe su pregunta y Pizzerito responde ahí mismo (el mismo cerebro del WhatsApp).
+     Solo responde preguntas; para pedir sigue siendo el menú. La voz se prende y se apaga desde aquí adentro. Tope de preguntas en el servidor. */
+  var cW = null, cM = null, cI = null, cV = null, cH = [], cOc = false, cAb = false;
+  var CQ = ["¿Cuánto vale el domicilio?", "¿Hasta qué hora atienden?", "¿Qué trae la pizza de 3 ingredientes?", "¿Cómo gano una micro pizza?"];
+  function hx(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*([^*\n]{1,80})\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
+  function cMsg(q, t, html) { var d = document.createElement("div"); d.className = "vzcm " + q; d.innerHTML = html || hx(t); cM.appendChild(d); cM.scrollTop = cM.scrollHeight; return d; }
+  function cWa(txt) { try { var a = document.createElement("a"); a.className = "vzcw"; a.target = "_blank"; a.rel = "noopener"; a.href = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent("Hola 👋 Tengo una pregunta: " + (txt || "")); a.textContent = "📲 Escribir al WhatsApp de la sede"; cM.appendChild(a); cM.scrollTop = cM.scrollHeight; } catch (e) {} }
+  function cEnv(q) {
+    q = String(q || "").trim().slice(0, 300); if (q.length < 2 || cOc) return; cOc = true; cI.value = ""; cMsg("yo", q);
+    var esp = cMsg("pz", "", "<i>Pizzerito está escribiendo…</i>"), fin = function () { cOc = false; try { esp.remove(); } catch (e) {} };
+    var ac = null, tA = 0; try { ac = new AbortController(); tA = setTimeout(function () { ac.abort(); }, 30000); } catch (e) {}
+    fetch(VB.replace("/pedir/vozmenu/", "/pedir/pregunta"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sede: SEDE.id, q: q, hist: cH.slice(-6) }), signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
+      .then(function (x) { clearTimeout(tA); fin(); var j = x.j || {};
+        if (x.st === 429 || j.tope) { cMsg("pz", "Por ahora ya te respondí varias preguntas seguidas 😅 Si necesitas algo más, escríbenos por WhatsApp y te atendemos."); cWa(q); return; }
+        if (!j.ok || !j.r || !j.r.length) { cMsg("pz", "Uy, se me enredó la señal 😅 Intenta otra vez, o escríbenos por WhatsApp."); cWa(q); return; }
+        var todo = j.r.join("\n\n"); j.r.forEach(function (m) { cMsg("pz", m); }); cH.push({ r: "u", t: q }); cH.push({ r: "a", t: todo }); if (j.wa) cWa(q);
+        if (on) { calla(); celu(todo.replace(/\*/g, "")); } })
+      .catch(function () { clearTimeout(tA); fin(); cMsg("pz", "No pude responder ahora 😅 Revisa tu internet e intenta otra vez, o escríbenos por WhatsApp."); cWa(q); });
+  }
+  function cierraChat() { if (cW) cW.classList.remove("on"); cAb = false; }
+  function abreChat() {
+    try {
+      if (!cW) {
+        cW = document.createElement("div"); cW.id = "vzC";
+        cW.innerHTML = '<div class="vzcB"><div class="vzcH"><img src="pizzerito.webp" alt=""><b>Pregúntale a Pizzerito</b><button type="button" class="vzcV"></button><button type="button" class="vzcX" aria-label="Cerrar">✕</button></div><div class="vzcM"></div><div class="vzcQ"></div><form class="vzcF"><input type="text" maxlength="300" placeholder="Escribe tu pregunta…" enterkeyhint="send" autocomplete="off"><button type="submit" aria-label="Enviar">➤</button></form></div>';
+        document.body.appendChild(cW); cM = cW.querySelector(".vzcM"); cI = cW.querySelector("input"); cV = cW.querySelector(".vzcV");
+        cW.addEventListener("click", function (e) { if (e.target === cW) cierraChat(); });
+        cW.querySelector(".vzcX").onclick = cierraChat; cV.onclick = function () { cambia(); };
+        cW.querySelector("form").onsubmit = function (e) { e.preventDefault(); cEnv(cI.value); };
+        var Q = cW.querySelector(".vzcQ"); CQ.forEach(function (t) { var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = function () { cEnv(t); }; Q.appendChild(b); });
+        cMsg("pz", "¡Hola! Soy Pizzerito 🍕 Pregúntame lo que quieras: precios, tamaños, domicilios, horarios o premios. Para pedir, arma tu pizza aquí mismo en el menú.");
+        rot();
+      }
+      tip.classList.remove("on"); cW.classList.add("on"); cAb = true;
+    } catch (e) {}
+  }
   rot();
-  try { if (!on && !localStorage.getItem("pg_voz_tip")) { localStorage.setItem("pg_voz_tip", "1"); setTimeout(function () { di("Toca mi carita, arriba, y te ayudo a armar tu pizza con voz."); }, 1500); } } catch (e) {}
+  try { if (!on && !localStorage.getItem("pg_voz_tip")) { localStorage.setItem("pg_voz_tip", "1"); setTimeout(function () { di("Toca mi carita, arriba, y pregúntame lo que quieras. También te ayudo con voz."); }, 1500); } } catch (e) {}
   function env(nombre, antes, despues) {
     var f = window[nombre]; if (typeof f !== "function") return;
     window[nombre] = function () { var a = null, r; try { a = antes ? antes.apply(null, arguments) : null; } catch (e) {} r = f.apply(this, arguments); try { despues(a, arguments); } catch (e) {} return r; };
