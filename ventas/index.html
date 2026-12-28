@@ -493,12 +493,38 @@
       + '<select id="crdB" onchange="compRDCambiar(document.getElementById(\'crdA\').value, this.value)" style="font:inherit;padding:4px 6px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit">' + selDias(d, dB) + '</select>'
       + (rango ? '<button onclick="compRDQuitar()" style="font:inherit;font-size:12px;padding:4px 9px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit;cursor:pointer">1 a hoy</button>' : '') + '</div>'
       + '<div class="d" style="padding:0 4px 8px">Días '+dA+' a '+dB+' de este mes contra los mismos días de '+esc(MC[tm]+' '+ty)+(pend?' · cargando '+pend+' días…':'')+'</div>';
-    return { C: C, N: hayN ? N : null, TA: hayTA ? TA : null, A: A, etA: MC[m] + ' ' + dA + '–' + dB, et: et, barra: barra };
+    return { C: C, N: hayN ? N : null, TA: hayTA ? TA : null, A: A, etA: MC[m] + ' ' + dA + '–' + dB, et: et, barra: barra, rd: y + '-' + dd(m + 1) + '-' + dd(dA), rh: y + '-' + dd(m + 1) + '-' + dd(dB) };
+  }
+  /* 28 dic 2026 (Aníbal): tickets del Mes partidos en PRESENCIALES y DOMICILIOS.
+     Domicilios = pedidos con cobro de domicilio en Odoo (el mismo conteo de la pestaña Productos); presenciales = el resto (incluye los que recogen). */
+  var DOMR = {}, DOMR_PIDE = {};
+  function domRango(d, h){
+    var k = d + '_' + h;
+    if (DOMR[k]) return DOMR[k];
+    if (DOMR_PIDE[k] || !CLAVE) return null;
+    DOMR_PIDE[k] = 1;
+    fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/ventas/rango?d=' + d + '&h=' + h + '&k=' + encodeURIComponent(CLAVE), {cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(x){
+        if (!x || !x.ok || !x.P || !x.P.sedes) return;
+        var o = {}; Object.keys(x.P.sedes).forEach(function(sd){ var q = x.P.sedes[sd]; o[corto(sd)] = +(q && q.domicilios && q.domicilios.q) || 0; });
+        DOMR[k] = o; if (pestana === 'mes') pintarMes();
+      }).catch(function(){});
+    return null;
+  }
+  function tkPartido(CP, n, t){
+    try {
+      if (!CP || !CP.rd || !t) return '';
+      var D = domRango(CP.rd, CP.rh); if (!D) return '';
+      var q = 0; if (n) q = D[n] || 0; else HS_SEDES.forEach(function(k){ q += D[k] || 0; });
+      if (!q || q > t) return '';
+      return '<div class="d">🏠 Presenciales <b>' + (t - q).toLocaleString('es-CO') + '</b> · 🛵 Domicilios <b>' + q.toLocaleString('es-CO') + '</b> (' + Math.round(q / t * 100) + '%)</div>';
+    } catch (e) { return ''; }
   }
   function tkActual(CP, n, venta){
     if (!CP || !CP.TA) return '';
     var t = 0; if (n) t = Number(CP.TA[n]) || 0; else Object.keys(CP.TA).forEach(function(k){ t += Number(CP.TA[k]) || 0; });
-    return t ? '<div class="d">'+t.toLocaleString('es-CO')+' tickets · Prom. '+$(Math.round(venta/t))+'</div>' : '';
+    return t ? '<div class="d">'+t.toLocaleString('es-CO')+' tickets · Prom. '+$(Math.round(venta/t))+'</div>' + tkPartido(CP, n, t) : '';
   }
   function selDias(max, sel){ var o = ''; for (var i = 1; i <= max; i++) o += '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i+'</option>'; return o;
   }
