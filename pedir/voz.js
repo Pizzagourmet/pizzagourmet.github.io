@@ -27,6 +27,8 @@
     ing2: "Escoge dos ingredientes. El queso ya va incluido.", ing3: "Escoge tres ingredientes. El queso ya va incluido.", ing4: "Escoge cuatro ingredientes. El queso ya va incluido.", ingfull: "Escoge todos los ingredientes que quieras.",
     listo0: "¡Listo, ya tienes tus ingredientes!", listo3: "¡Listo, ya tienes tus ingredientes! Puedes sumarle dos sin costo. El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", listo4: "¡Listo, ya tienes tus ingredientes! Puedes sumarle dos sin costo.",
     yaesc: "Ya escogiste todos tus ingredientes. Quita uno para cambiarlo.", max2: "Máximo dos sin costo.", faltaing: "Todavía te faltan ingredientes por escoger.", sabor: "Escoge el sabor.",
+    /* 28 dic 2026 (Aníbal): la voz también dice cuántos faltan */
+    falta1: "Te falta un ingrediente.", falta2: "Te faltan dos ingredientes.", falta3: "Te faltan tres ingredientes.", falta4: "Te faltan cuatro ingredientes.", falta5: "Te faltan cinco ingredientes.", falta6: "Te faltan seis ingredientes.",
     sug: "¡Buena elección! Esta pizza ya viene armada. Si quieres, cámbiale lo que gustes.", carrito: "Este es tu pedido. Elige si es a domicilio o para recoger, y completa tus datos.", repetir: "¡Listo! Te cargué tu último pedido. Revísalo y envíalo.", enviado: "¡Pedido recibido! Toca el botón para recibir la confirmación por WhatsApp." }, au = null, tD = 0;
   function celu(t) { try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; speechSynthesis.speak(u); } catch (e) {} }
   function calla() { try { speechSynthesis.cancel(); } catch (e) {} try { if (au) { au.onerror = null; au.pause(); } } catch (e) {} }
@@ -52,7 +54,8 @@
   /* 28 dic 2026 (Aníbal): al cambiar de tamaño (o al abrir una pizza que ya trae ingredientes) Pizzerito no vuelve a decir «escoge 2 ingredientes» si ya están escogidos:
      si ya están completos dice «¡Listo!», si faltan algunos dice cuántos faltan, y solo si no hay ninguno dice cuántos escoger. */
   function listo() { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!", g = !!(T.sinCosto && !(S.m[0].gratis || []).length), bo = !!(T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")); if (g) t += " Puedes sumarle 2 sin costo."; if (bo) t += " El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe o queso y bocadillo por " + pl(T.borde) + " más."; di(t, g && bo ? "listo3" : bo ? "listo2" : g ? "listo4" : "listo0"); }   /* 27 dic 2026 (Aníbal): no se dice «borde relleno»: el borde de queso lo traen todas */
-  function guia() { var f = "", ten = 0; try { f = falta(); ten = cuenta(S.m[0].ing) + (S.mitad ? cuenta(S.m[1].ing) : 0); } catch (e) { di(intro(), kIng()); return; } if (!ten) di(intro(), kIng()); else if (!f) listo(); else di(P.nom + ". " + f + ".", "faltaing"); }
+  function kFalta(f) { var m = /faltan? (\d+) ingrediente/.exec(String(f || "")), k = m ? "falta" + m[1] : ""; return VF[k] ? k : "faltaing"; }
+  function guia() { var f = "", ten = 0; try { f = falta(); ten = cuenta(S.m[0].ing) + (S.mitad ? cuenta(S.m[1].ing) : 0); } catch (e) { di(intro(), kIng()); return; } if (!ten) di(intro(), kIng()); else if (!f) listo(); else di(P.nom + ". " + f + ".", kFalta(f)); }
   env("abrirProd", null, function () { if (!P) return; if (P.t) guia(); else if (P.sab) di(VF.sabor, "sabor"); });
   env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) guia(); });
   env("tIng", function () { return falta(); }, function (a) {
@@ -61,7 +64,7 @@
   });
   env("aviso", null, function (a, args) { if (args && args[0]) { var t = String(args[0]); di(t, /^Ya escogiste/.test(t) ? "yaesc" : /^Máximo 2/.test(t) ? "max2" : ""); } });
   env("agregar", function () { var f = ""; try { f = falta(); } catch (e) {} return { n: carrito.length, f: f }; }, function (a) {
-    if (a && a.f) { di(a.f + ".", P && P.t ? "faltaing" : P && P.sab ? "sabor" : ""); return; }
+    if (a && a.f) { di(a.f + ".", P && P.t ? kFalta(a.f) : P && P.sab ? "sabor" : ""); return; }
     if (!a || carrito.length <= a.n) return; var hayBeb = carrito.some(function (i) { var p = prodPorId(i.id); return p && (!p.t || p.combo); });
     di(hayBeb ? VF.agregada : VF.beber, hayBeb ? "agregada" : "beber");
   });

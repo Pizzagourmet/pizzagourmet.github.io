@@ -2279,6 +2279,6 @@ function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createEl
   window.addEventListener("load",function(){setTimeout(function(){paso("abre")},3000)});
 }catch(x){}})();</script>
 <!-- 27 dic 2026 (Aníbal): PRUEBA de voz de Pizzerito. Solo se carga con el link de prueba (?voz=1); sin esa marca esta línea no hace nada. -->
-<script>/* 28 dic 2026 (Aníbal): la ayuda de Pizzerito (escrita, y con voz si el cliente la prende) ya va en el menú de todos los clientes. La voz empieza apagada. Para apagarla toda en una emergencia: ?voz=0 */try{if(/[?&]voz=0\b/.test(location.search))sessionStorage.setItem("pg_voz","0");if(sessionStorage.getItem("pg_voz")!=="0"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=8";document.body.appendChild(vzs)}}catch(e){}</script>
+<script>/* 28 dic 2026 (Aníbal): la ayuda de Pizzerito (escrita, y con voz si el cliente la prende) ya va en el menú de todos los clientes. La voz empieza apagada. Para apagarla toda en una emergencia: ?voz=0 */try{if(/[?&]voz=0\b/.test(location.search))sessionStorage.setItem("pg_voz","0");if(sessionStorage.getItem("pg_voz")!=="0"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=9";document.body.appendChild(vzs)}}catch(e){}</script>
 </body>
 </html>
