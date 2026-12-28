@@ -454,7 +454,7 @@
     var tk = (n && b) ? '<div class="d">'+n+' tickets · Prom. '+$(Math.round(b/n))+'</div>' : (b ? '' : '<div class="d">sin venta</div>');
     var pc = b ? Math.round((a-b)/b*100) : null;
     return '<div class="cmpc" style="text-align:right;margin-left:auto;padding-left:8px;white-space:nowrap">'
-      + (CP.A ? '<div class="meta">'+esc(CP.etA)+'</div><div style="font-weight:800;font-size:15px;color:var(--amarillo,#f5c518)">'+$(a)+'</div>' : '')
+      + (CP.A ? '<div class="meta">'+esc(CP.etA)+'</div><div style="font-weight:900;font-size:19px;line-height:1.25;color:var(--bien,#2ecc71)">'+$(a)+'</div>' : '')
       + '<div class="meta">'+esc(CP.et)+'</div><div style="font-weight:800;font-size:15px">'+$(b)+'</div>' + tk + (CP.cd && n && b ? tkPartidoR(CP.cd, CP.ch, sd || null, n) : '')
       + (pc===null?'':'<span class="pill '+(pc>=0?'p-bien':'p-mal')+'">'+(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'%</span>')+'</div>';
   }
