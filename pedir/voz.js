@@ -36,7 +36,7 @@
     try {
       tip.querySelector("span").textContent = t; tip.classList.add("on"); tT = tD = Date.now(); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 20000);   /* 27 dic 2026 (Aníbal): la ayuda escrita se queda hasta que el cliente toque otra cosa (o 20 s), para que alcance a leerla sin que estorbe */
       if (!on) return; calla();
-      if (k && VF[k]) { if (!au) au = new Audio(); var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
+      if (k && VF[k]) { if (!au) { au = new Audio(); au.addEventListener("play", function () { if (window.pgMusBaja) window.pgMusBaja(1); }); ["ended", "pause", "error"].forEach(function (e) { au.addEventListener(e, function () { if (window.pgMusBaja) window.pgMusBaja(0); }); }); } var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
       celu(t);
     } catch (e) {}
   }
