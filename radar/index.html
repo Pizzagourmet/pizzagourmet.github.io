@@ -494,6 +494,7 @@ function registroHTML(){
 // ❌ La plata llegó pero no tiene orden → la cajera la cruza con su orden 🔎. 🔎 Orden sin plata → soporte por WhatsApp a Pizzerito.
 function accionesP(p){
   var h='';
+  if(p.estado==='ok'&&p.sug&&p.oid&&p.id){h+='<div class="acc"><b>🟡 Cruce sugerido</b> <small>(coincide el valor, no el nombre)</small><br><button class="opc" onclick="event.stopPropagation();cruzar(\''+esc(p.id)+'\',\''+esc(p.oid)+'\',\'banco\',\''+esc(p._k||'')+'\')">✔ Sí, es de la orden '+esc(ordenCorta(p.orden))+'</button></div>'}
   if(p.estado==='sin'&&p.id&&p.medio!=='Wompi'){
     var tb=p.tabla||(p.medio==='Nequi'?'nequi':'banco');
     var c=listaActual().filter(function(o){return o.estado==='verificar'&&!o.rev&&o.id&&(o.tabla||'')===tb&&o._k===p._k});
@@ -643,6 +644,7 @@ function entrar(){S.pin=$('pin').value;try{localStorage.setItem('pg_radar_pin',S
 // Cada cuadro crece solo hacia abajo a medida que entran pagos. En el celular sigue la vista de tarjetas.
 // 28 nov 2026 (Aníbal): el cruce a mano también queda en VERDE (chip y renglón), solo dice «A MANO».
 function estadoChip(p){
+  if(p.estado==='ok'&&p.sug)return ['SUGERIDO','eAmb','xRev']; // 27 dic 2026 (Aníbal): verde solo con certeza; valor exacto sin el nombre = sugerido
   if(p.estado==='ok'&&p.acept)return ['DIF. ACEPTADA','eOk','xOk'];
   if(p.estado==='ok')return /a mano/i.test(p.nota||'')?['A MANO','eOk','xOk']:(/por Pizzerito/i.test(p.nota||'')?['POR PIZZERITO','eOk','xOk']:['CON ORDEN','eOk','xOk']);
   // 28 nov 2026 (Aníbal): si pagó DE MÁS la plata entró: renglón verde (el cuadrito PAGÓ DISTINTO se queda). De menos sigue amarillo.
