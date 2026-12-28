@@ -24,7 +24,6 @@ header img{height:44px}
 .pdfbtn{margin-left:auto;flex:none;border:1px solid #fff;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;height:32px;display:flex;align-items:center}
 header .sede{flex:1;min-width:0}
 @media (max-width:440px){.pdfbtn{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;font-size:18px}.pdfbtn .t{display:none}header{gap:8px}}
-#musBtn{width:34px;height:34px;font-size:16px;background:rgba(255,255,255,.14);box-shadow:none;animation:none}
 .instbtn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#FFD200;color:#111;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:instl 2.4s ease-in-out 3}
 @keyframes instl{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 #instHoja{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
@@ -622,6 +621,8 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
 .tabs2{gap:0!important;padding:0 8px!important;border-bottom:1px solid #2a2a2a!important}
 .tabs2 button{border:0!important;border-radius:0!important;background:transparent!important;color:#bbb!important;padding:9px 4px 7px!important;font-size:14px!important;border-bottom:3px solid transparent!important}
 .tabs2 button.on{color:#FFD200!important;border-bottom-color:#FFD200!important}
+.tabs2 #musBtn,.tabs2 #admBtn{flex:0 0 40px!important;font-size:16px!important;padding:9px 0 7px!important;opacity:.85}
+.tabs2 #admBtn{color:#FFD200!important;font-size:18px!important}
 .chips{flex-wrap:nowrap!important;overflow-x:auto!important;padding:7px 10px!important;gap:6px!important;background:#fff!important;border-bottom:1px solid #e4e4e4!important}
 .chips .chip{background:#f0f0f0!important;color:#222!important;border-color:#e6e6e6!important;padding:6px 11px!important;font-size:13px!important}
 .chips .chip.on{background:#111!important;color:#FFD200!important;border-color:#111!important}
@@ -692,12 +693,9 @@ body:not(.caja) #hCar .ctkh{display:none}
   <a href="https://pizzagourmet.github.io/menu/Menu-Pizza-Gourmet.pdf" target="_blank" rel="noopener" class="pdfbtn" aria-label="Menú en PDF">📄<span class="t"> Menú en PDF</span></a>
   <!-- 23 dic 2026 (Aníbal): botón redondo para instalar la app (hace lo de «⋮ → Instalar» de Chrome) -->
   <button id="instBtn" class="instbtn" aria-label="Instalar la app" onclick="instalarApp()" style="display:none">📲</button>
-  <!-- 28 dic 2026 (Aníbal): música de fondo, la canción de Pizza Gourmet (la misma de Pizzerito Go!), muy bajita; este botón la apaga o la prende -->
-  <button id="musBtn" class="instbtn" aria-label="Música" onclick="pgMusBoton()" style="display:none">🔊</button>
-  <button id="admBtn" class="admbtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button>
 </header>
 <div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos</b><button onclick="cerrarPedAdm()">← Volver al menú</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
-<nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button><button id="t2o" onclick="abrirPedAdm()" style="display:none">📋 Pedidos</button></nav>
+<nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button><button id="t2o" onclick="abrirPedAdm()" style="display:none">📋 Pedidos</button><!-- 28 dic 2026 (Aníbal): música de fondo (la canción de Pizza Gourmet, muy bajita); el botón va aquí y no arriba, para no amontonar el encabezado --><button id="musBtn" aria-label="Música" onclick="pgMusBoton()" style="display:none">🔊</button><button id="admBtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button></nav>
 <div id="banner"></div>
 <nav class="chips" id="chips"></nav>
 <main id="menu"></main>
