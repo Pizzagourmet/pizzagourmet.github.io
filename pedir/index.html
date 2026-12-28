@@ -84,6 +84,7 @@ h2{font-size:19px;font-weight:900;margin:22px 0 10px;color:var(--yel)}
 .acc.ab .ah{background:rgba(255,210,0,.16)}
 .acc .ac-b{padding:2px 12px 12px}
 .acc .ac-b .ops{margin-top:8px}
+.bebmas{display:block;margin:10px 0 2px;padding:6px 0;background:none;border:0;font:inherit;font-weight:700;font-size:13px;text-decoration:underline;color:inherit;cursor:pointer}
 .ops.g.g3{grid-template-columns:repeat(3,1fr);gap:6px}
 .ops.g.g3 .op{flex-direction:column;gap:2px;padding:6px 3px;min-height:58px;font-size:12px;line-height:1.15}
 .ops.g.g3 .op .ic{width:30px;height:30px}
@@ -963,6 +964,28 @@ function pintarMenu() {
     '<button class="prod" onclick="abrirProd(\'' + p.id + '\')"><div class="ph" style="' + (fotoDe(p) ? "background-image:url(" + fotoDe(p) + ")" : "") + '">' + (fotoDe(p) ? "" : (p.t ? "🍕" : "🥤")) + '</div><div class="tx"><div class="nm">' + esc(p.nom) + '</div>' + (p.desc ? '<div class="ds">' + esc(p.desc) + "</div>" : "") + '<div class="pr">' + plata(p.pr) + "</div></div></button>").join("")).join("");
 }
 let BEBAB = false;
+/* 28 dic 2026 (Aníbal): la bebida se escoge al armar la pizza, en una pestaña más («🥤 Bebida»); así en «Tu pedido» solo quedan los datos */
+let BEBSEL = null, BEBTODAS = false;
+const BEB_TAM = { micro: ["coca250"], mini: ["coca250"], junior: ["coca400", "pos500"], estandar: ["coca600", "coca400"], mediana: ["coca15", "pos15"], grande: ["coca15", "pos15"], familiar: ["coca25", "pos25"] };
+function bebEnPizza() { return !(typeof CAJA !== "undefined" && CAJA) && (CFG.impulso || {}).bebida !== false; }
+function bebLista() { if (!BEBSEL) return null; const b = prodPorId(BEBSEL.id); if (!b) return null; return b.sab && SABORES[b.sab] && !BEBSEL.sabor ? null : b; }
+function tBeb(id) { BEBSEL = id && !(BEBSEL && BEBSEL.id === id) ? { id, sabor: null } : null; const b = id && BEBSEL && prodPorId(id); if (!BEBSEL || !(b && b.sab && SABORES[b.sab])) { ABIERTA = ""; } pintarProd(); }
+function tBebSab(x) { if (BEBSEL) { BEBSEL.sabor = x; ABIERTA = ""; pintarProd(); } }
+function bloqueBeb() {
+  const todas = ((MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items || []).map(b => prodPorId(b.id)).filter(b => b && b.id && b.nom);
+  if (!todas.length) return "";
+  const sug = (BEB_TAM[P.t] || ["coca400"]).map(prodPorId).filter(Boolean), ids = sug.map(b => b.id);
+  const lista = BEBTODAS ? sug.concat(todas.filter(b => !ids.includes(b.id))) : sug.concat(BEBSEL && !ids.includes(BEBSEL.id) ? [prodPorId(BEBSEL.id)].filter(Boolean) : []);
+  const ya = carrito.filter(i => { const pp = prodPorId(i.id); return pp && !pp.t && todas.some(b => b.id === i.id); }).map(i => prodPorId(i.id).nom);
+  const sel = BEBSEL && prodPorId(BEBSEL.id), ok = bebLista();
+  let inner = '<div class="nota">' + (ya.length ? "Ya llevas <b>" + esc(ya.join(", ")) + "</b>. ¿Otra más? " : "¿Con qué la acompañas? ") + 'Es opcional.</div><div class="ops g bebg">'
+    + lista.map(b => '<button class="op' + (BEBSEL && BEBSEL.id === b.id ? " on" : "") + '" onclick="tBeb(\'' + b.id + '\')"><span class="nm">' + esc(b.nom) + ' <small>+' + plata(b.pr) + '</small></span></button>').join("")
+    + '<button class="op' + (!BEBSEL ? " on" : "") + '" onclick="tBeb(\'\')"><span class="nm">Sin bebida</span></button></div>';
+  if (sel && sel.sab && SABORES[sel.sab]) inner += '<div class="nota" style="margin-top:8px">Escoge el sabor de tu <b>' + esc(sel.nom) + '</b>:</div><div class="ops">' + SABORES[sel.sab].map(x => '<button class="op' + (BEBSEL.sabor === x ? " on" : "") + '" onclick="tBebSab(\'' + esc(x) + '\')">' + esc(x) + '</button>').join("") + '</div>';
+  if (!BEBTODAS && todas.length > lista.length) inner += '<button class="bebmas" onclick="BEBTODAS=true;pintarProd()">Ver todas las bebidas ›</button>';
+  const res = ok ? ok.nom + (BEBSEL.sabor ? " " + BEBSEL.sabor : "") : sel ? "escoge el sabor" : ya.length ? "Ya llevas " + ya[0] : "Sin bebida · opcional";
+  return acc("beb", "🥤 Bebida", esc(res), inner, !!ok);
+}
 function filaBeb(b) { const fb = fotoDe(b); return '<div class="upb">' + (fb ? '<img src="' + fb + '" alt="">' : '<span class="em">🥤</span>') + '<div class="ub"><b>' + esc(b.nom) + '</b>' + (b.sab && SABORES[b.sab] ? '<span>' + plata(b.pr) + ' · toca el sabor</span><div class="sabs">' + SABORES[b.sab].map(x => '<button onclick="sugerirSab(\'' + b.id + '\',\'' + esc(x) + '\')">+ ' + esc(x) + '</button>').join("") + '</div></div>' : '<span>' + plata(b.pr) + '</span></div><button onclick="sugerir(\'' + b.id + '\')">+ Agregar</button>') + '</div>'; }
 function sugerirSab(id, sabor) { const p = prodPorId(id); carrito.push({ id, s: { sabor }, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
 function sugerir(id) { const p = prodPorId(id); carrito.push({ id, s: {}, q: 1, u: p.pr }); guardar(); pintarBarra(); pintarCarrito(); SND.add(); }
@@ -981,7 +1004,7 @@ function nuevoEstado(p) {
   return { mitad: false, m: [{ ing: {}, gratis: [] }, { ing: {}, gratis: [] }], borde: "Con borde", porc: T.porc[0], esp: [] };
 }
 function abrirProd(id, idx) {
-  P = prodPorId(id); editando = idx == null ? -1 : idx; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null;
+  P = prodPorId(id); editando = idx == null ? -1 : idx; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null; BEBSEL = null; BEBTODAS = false;
   S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
   Q = editando >= 0 ? carrito[editando].q : 1;
   $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; ABIERTA = "ing0"; CAE = !!P.t; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
@@ -1172,7 +1195,7 @@ function pintarProd() {
     h += acc("porc", "➗ Porciones", S.porc || "escoge", '<div class="ops">' + T.porc.map(x => '<button class="op' + (S.porc === x ? " on" : "") + '" onclick="S.porc=\'' + x + '\';ABIERTA=\'\';pintarProd()">' + x + "</button>").join("") + "</div>", !!S.porc);
     if (!S.mitad) h += bloqueIng(0, "Escoge tus ingredientes");
     else h += bloqueIng(0, "Ingredientes · mitad 1") + bloqueIng(1, "Ingredientes · mitad 2");
-    h += acc("esp", "🧂 Especias", S.esp.length ? S.esp.join(", ") : "Ninguna · opcional", '<div class="ops">' + ESPECIAS.filter(([x]) => !espOff(x)).map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div>", S.esp.length > 0);
+    h += acc("esp", "🧂 Especias", S.esp.length ? S.esp.join(", ") : "Ninguna · opcional", '<div class="ops">' + ESPECIAS.filter(([x]) => !espOff(x)).map(([x, c]) => '<button class="op' + (S.esp.includes(x) ? " on" : "") + '" onclick="tEsp(\'' + x + '\')">' + x + (c ? " <small>+" + plata(c) + "</small>" : "") + "</button>").join("") + "</div>", S.esp.length > 0);    if (editando < 0 && bebEnPizza()) h += bloqueBeb();
   }
   if (!abierta()) { const b = bogota(); h = '<div class="franja">🌙 Cerrado · abre ' + (b.h < SEDE.abre ? "hoy" : "mañana") + " a las " + h12(SEDE.abre) + " · puedes dejar tu pedido <b>programado</b></div>" + h; }
   $("pBody").innerHTML = h; if (LLUVIA) SND.queso((FIN_ING ? FIN_ING + 0.2 : 0) + 0.35); ULTIMO = ""; if (typeof cjLado === "function") cjLado(); volar(); crecer();
@@ -1180,7 +1203,7 @@ function pintarProd() {
   { const li = document.querySelector(".pz .tk .li"); if (li) { li.scrollTop = li.scrollHeight; const f = () => li.classList.toggle("mas", li.scrollTop > 2); li.addEventListener("scroll", f, { passive: true }); f(); } }   /* 12 dic 2026 (Aníbal): la comanda se puede subir y bajar con el dedo; arranca mostrando lo último */
   const err = falta(); $("pQ").textContent = Q;
   $("pAdd").disabled = !!err;
-  $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q);
+  $("pAdd").innerHTML = err ? esc(err) : (editando >= 0 ? "Guardar cambios · " : "Agregar · ") + plata(precioUnit(P, S) * Q + (P.t && editando < 0 && bebEnPizza() && bebLista() ? bebLista().pr : 0));
   { const pd = $("pDel"); if (pd) pd.style.display = editando >= 0 ? "" : "none"; }   /* 16 dic 2026 (Aníbal): al editar un producto se puede quitar del pedido con un toque */
   /* 16 dic 2026 (Aníbal): en la pizza, la cantidad y «Te faltan» van en las esquinas de abajo; la barra de Agregar sale solo cuando la pizza está completa */
   { const cli = P.t && !(typeof CAJA !== "undefined" && CAJA), hp = $("hProd"), w = document.querySelector("#pBody .pz .pzw");
@@ -1324,7 +1347,7 @@ function tIng(k, x) {
   const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
   if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
-  else { m.ing[x] = q + 1; if (need && cuenta(m.ing) === need) { ABIERTA = S.mitad && k === 0 ? "ing1" : ""; ABRIO = !!ABIERTA; } }   /* 12 dic 2026: completó → se cierra y abre la siguiente */
+  else { m.ing[x] = q + 1; if (need && cuenta(m.ing) === need) { ABIERTA = S.mitad && k === 0 ? "ing1" : (editando < 0 && bebEnPizza() && !BEBSEL && !carrito.some(i => { const pp = prodPorId(i.id); return pp && !pp.t; }) ? "beb" : ""); ABRIO = !!ABIERTA; } }   /* 12 dic 2026: completó → se cierra y abre la siguiente */
   ((m.ing[x] || 0) > q ? SND.ing : SND.quita)();
   pintarProd();
 }
@@ -1358,8 +1381,10 @@ function ingsDe(s) { const r = []; (s.mitad ? [0, 1] : [0]).forEach(k => { const
 function extraDe(s) { return [s.sug ? "⭐ " + s.sug : "", s.borde, s.porc, s.esp.length ? "Especias: " + s.esp.join(", ") : ""].filter(Boolean).join(" · "); }
 function agregar() {
   if (falta()) return;
+  if (editando < 0 && P.t && bebEnPizza() && BEBSEL && !bebLista()) { ABIERTA = "beb"; ABRIO = true; pintarProd(); return aviso("Escoge el sabor de la bebida, o toca «Sin bebida»."); }
   const it = { id: P.id, s: S, q: Q, u: precioUnit(P, S) };
   if (editando >= 0) carrito[editando] = it; else carrito.push(it);
+  if (editando < 0 && P.t && bebEnPizza()) { const b = bebLista(); if (b) carrito.push({ id: b.id, s: BEBSEL.sabor ? { sabor: BEBSEL.sabor } : {}, q: 1, u: b.pr }); BEBSEL = null; }
   const ed = editando >= 0; guardar(); cerrar("hProd"); pintarBarra(); if (ed) SND.cambio(); else SND.add();   /* 14 dic 2026: al editar, sonido de «cambio» */
   if (CAJA && window.innerWidth >= 1000 && P) { let t = P.t; if (!t) { for (let k = carrito.length - 1; k >= 0 && !t; k--) { const pp = prodPorId(carrito[k].id); if (pp && pp.t) t = pp.t; } } setTimeout(() => abrirArmador(t), 0); }   /* 13 dic 2026: en la caja sigue en la misma pantalla para la siguiente · 26 dic 2026 (Aníbal): en computador también con bebidas y combos, para que el pedido siga a la vista (antes volvía al menú) */
   else if (P && P.t) setTimeout(() => { if ($("hCar").classList.contains("on")) pintarCarrito(); else abrirCarrito(); }, 0);   /* 22 dic 2026 (Aníbal): al agregar la pizza va directo a «Tu pedido» · 26 dic 2026 (Aníbal): también en la caja de contingencia en celular/tablet (antes se devolvía a la portada) */
@@ -1449,7 +1474,7 @@ function pintarCarrito() {
   /* 12 dic 2026 (Aníbal, opción A): pedido compacto; el detalle se abre con «Ver detalle» */
   /* 14 dic 2026 (Aníbal): la bebida sugerida va en un rectángulo amarillo encajado debajo de la foto de la primera pizza */
   let SUGB = null, SUGK = -1; { const piz = carrito.filter(i => prodPorId(i.id)?.t), beb = carrito.some(i => !prodPorId(i.id)?.t);
-    if (piz.length && !beb && (CFG.impulso || {}).bebida !== false) { const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1; SUGB = prodPorId(grande ? "coca15" : "coca400"); if (SUGB) SUGK = carrito.findIndex(i => prodPorId(i.id)?.t); } }
+    if (CAJA && piz.length && !beb && (CFG.impulso || {}).bebida !== false) {   /* 28 dic 2026 (Aníbal): al cliente ya se le ofrece la bebida al armar la pizza; en «Tu pedido» queda solo «Más bebidas» */ const grande = piz.some(i => ["mediana", "grande", "familiar"].includes(prodPorId(i.id).t)) || piz.length > 1; SUGB = prodPorId(grande ? "coca15" : "coca400"); if (SUGB) SUGK = carrito.findIndex(i => prodPorId(i.id)?.t); } }
   let h = carrito.map((i, k) => { const p = prodPorId(i.id), d = String(detalle(p, i.s) || ""), ls = d.split("\n").filter(Boolean), corto = ls.length > 1 ? ls[ls.length - 1] : d, ab2 = DET_AB.has(k);
     /* 13 dic 2026 (Aníbal, opción A): plato negro + etiquetas */
     /* 13 dic 2026 (Aníbal): que se entienda cómo va armada: una fila por mitad, los «sin costo» aparte y borde/porciones/especias en una línea */
