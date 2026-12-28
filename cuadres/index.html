@@ -503,7 +503,14 @@ function leerSede(v, s, gastos, cajeros, cuadresSis){
     };
     // Si el sistema ya cuadró esta caja, el efectivo entregado sale de su cuadre (ventas en efectivo + diferencia − gastos):
     // el sistema ya descuenta los gastos registrados, y sin esto se restaban dos veces.
-    var kq = cuadresSis && (s.clave + '|' + c.fecha + '|' + c.cajaPos);
+    // 28 dic 2026 (Aníbal): día vendido a mano (ej. 1 dic 2026 en Nuestro Urabá, sin sistema). El puente vuelve a escribir la fila con lo poco
+    // que quedó en el sistema, pero deja la NOTA: si la nota trae «#manual cajaPos|transf|nequi|wompi|efectivo|gastos», mandan esos valores.
+    var mMan = /#manual\s+(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)/.exec(c.nota);
+    if (mMan){
+      c.cajaPos = +mMan[1]; c.transf = c.bancoPos = +mMan[2]; c.nequi = c.nequiPos = +mMan[3]; c.wompi = c.wompiPos = +mMan[4]; c.efectivo = +mMan[5]; c.gastos = +mMan[6];
+      c.manual = true; c.nota = c.nota.replace(mMan[0], '').replace(/\s+$/, '');
+    }
+    var kq = !mMan && cuadresSis && (s.clave + '|' + c.fecha + '|' + c.cajaPos);
     if (kq && cuadresSis.hasOwnProperty(kq)){ c.efectivo = c.cajaPos + cuadresSis[kq] - c.gastos; c.cuadreSistema = true; }
     // Igual que Glide: efectivo del sistema + lo que reporta el cajero en banco
     c.total = c.cajaPos + c.transf + c.nequi + c.wompi;

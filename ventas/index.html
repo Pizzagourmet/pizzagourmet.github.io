@@ -430,6 +430,13 @@
     var v = VHIST[key]; if (!v) return null;
     var o2 = {}; Object.keys(v).forEach(function(n){ o2[n] = Array.isArray(v[n]) ? Number(v[n][0]) || 0 : Number(v[n]) || 0; }); return o2;
   }
+  /* 28 dic 2026 (Aníbal): para sumar los días de ESTE mes manda el libro General cuando el día ya está anotado ahí
+     (trae los ajustes, ej. 1 dic vendido a mano, y no cuenta las pruebas de la Caja 3); si el día aún no está en el libro, va lo del sistema. */
+  function compDiaLibro(key){
+    var c = compDia(key), v = VHIST[key]; if (!v) return c;
+    var o = {}; HS_SEDES.forEach(function(n){ var b = Array.isArray(v[n]) ? Number(v[n][0]) || 0 : Number(v[n]) || 0; o[n] = b > 0 ? b : (c ? Number(c[n]) || 0 : 0); });
+    return o;
+  }
   var VHIST = {}, VHIST_PIDE = {};
   function compCambiar(v){ compF = v || null; try { if (compF) localStorage.setItem('pg_v_compf', compF); else localStorage.removeItem('pg_v_compf'); } catch (e) {} if (HOY) pintarHoy(HOY); }
   function compPrep(){
@@ -467,7 +474,7 @@
     var dA = 1, dB = d, rango = !!compRD;
     if (rango) { dA = Math.max(1, Math.min(compRD.a, d)); dB = Math.max(dA, Math.min(compRD.b, d)); }
     var dias = Math.min(dB, new Date(ty, tm + 1, 0).getDate()), C = {}, N = {}, A = null, pend = 0, hayN = false;
-    if (rango) { A = {}; for (var j = dA; j <= dB; j++) { var ca = compDia(y + '-' + dd(m + 1) + '-' + dd(j)); if (ca) Object.keys(ca).forEach(function(n){ A[n] = (A[n] || 0) + (Number(ca[n]) || 0); }); } }
+    if (rango) { A = {}; for (var j = dA; j <= dB; j++) { var ca = compDiaLibro(y + '-' + dd(m + 1) + '-' + dd(j)); if (ca) Object.keys(ca).forEach(function(n){ A[n] = (A[n] || 0) + (Number(ca[n]) || 0); }); } }
     /* 20 dic 2026 (Aníbal): tickets de ESTE mes en los mismos días (libro General 2026 + lo de hoy en vivo) */
     var TA = {}, hayTA = false;
     for (var k2 = dA; k2 <= dB; k2++) {
