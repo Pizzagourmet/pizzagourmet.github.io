@@ -407,6 +407,13 @@ body:not(.caja) .hoja .box{height:100%;max-height:100%;border-radius:0;border-to
 .pzq button{border:0;background:none;font-size:18px;font-weight:900;width:30px;height:30px;color:#111;padding:0}
 .pzq span{min-width:16px;text-align:center;font-weight:900;font-size:14px;color:#111}
 .pzf{position:absolute;right:2px;bottom:9px;z-index:6;background:#111;color:#FFD200;font-weight:800;font-size:11.5px;padding:5px 10px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.pzbeb{position:absolute;left:6px;bottom:46px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;width:74px;cursor:pointer}
+.pzbeb img{height:92px;width:74px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+.pzbeb.gr{width:84px}.pzbeb.gr img{height:122px;width:84px}
+.pzbeb .em{font-size:54px;line-height:1.1}
+.pzbeb b{margin-top:-2px;background:#E11D48;color:#fff;font-size:10px;font-weight:800;line-height:1.15;padding:3px 7px;border-radius:8px;text-align:center;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.pzbeb.pop{animation:pzbebIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pzbebIn{from{transform:translateY(26px) scale(.5);opacity:0}to{transform:none;opacity:1}}
 .pzf.ok{background:#15803d;color:#fff;box-shadow:0 0 0 3px rgba(21,128,61,.18)}
 #hProd #pAdd{background:#FFD200;color:#111}
 /* pizza que se arma: estudio claro */
@@ -965,11 +972,11 @@ function pintarMenu() {
 }
 let BEBAB = false;
 /* 28 dic 2026 (Aníbal): la bebida se escoge al armar la pizza, en una pestaña más («🥤 Bebida»); así en «Tu pedido» solo quedan los datos */
-let BEBSEL = null, BEBTODAS = false;
+let BEBSEL = null, BEBTODAS = false, BEBPOP = false;
 const BEB_TAM = { micro: ["coca250"], mini: ["coca250"], junior: ["coca400", "pos500"], estandar: ["coca600", "coca400"], mediana: ["coca15", "pos15"], grande: ["coca15", "pos15"], familiar: ["coca25", "pos25"] };
 function bebEnPizza() { return !(typeof CAJA !== "undefined" && CAJA) && (CFG.impulso || {}).bebida !== false; }
 function bebLista() { if (!BEBSEL) return null; const b = prodPorId(BEBSEL.id); if (!b) return null; return b.sab && SABORES[b.sab] && !BEBSEL.sabor ? null : b; }
-function tBeb(id) { BEBSEL = id && !(BEBSEL && BEBSEL.id === id) ? { id, sabor: null } : null; const b = id && BEBSEL && prodPorId(id); if (!BEBSEL || !(b && b.sab && SABORES[b.sab])) { ABIERTA = ""; } pintarProd(); }
+function tBeb(id) { BEBSEL = id && !(BEBSEL && BEBSEL.id === id) ? { id, sabor: null } : null; BEBPOP = !!BEBSEL; const b = id && BEBSEL && prodPorId(id); if (!BEBSEL || !(b && b.sab && SABORES[b.sab])) { ABIERTA = ""; } pintarProd(); }
 function tBebSab(x) { if (BEBSEL) { BEBSEL.sabor = x; ABIERTA = ""; pintarProd(); } }
 function bloqueBeb() {
   const todas = ((MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items || []).map(b => prodPorId(b.id)).filter(b => b && b.id && b.nom);
@@ -1209,7 +1216,10 @@ function pintarProd() {
   { const cli = P.t && !(typeof CAJA !== "undefined" && CAJA), hp = $("hProd"), w = document.querySelector("#pBody .pz .pzw");
     if (hp) { hp.classList.toggle("pzmodo", !!cli); hp.classList.toggle("sinpie", !!(cli && err && editando < 0)); }
     if (cli && w) { const q = document.createElement("div"); q.className = "pzq"; q.innerHTML = '<button onclick="cant(-1)" aria-label="Menos">−</button><span>' + Q + '</span><button onclick="cant(1)" aria-label="Más">+</button>'; w.appendChild(q);
-      const f = document.createElement("div"); f.className = "pzf" + (err ? "" : " ok"); f.textContent = err ? "🍕 " + err.replace(/ ingredientes?/, "") : "✓ Lista"; w.appendChild(f); } }
+      const f = document.createElement("div"); f.className = "pzf" + (err ? "" : " ok"); f.textContent = err ? "🍕 " + err.replace(/ ingredientes?/, "") : "✓ Lista"; w.appendChild(f);
+      /* 28 dic 2026 (Aníbal): la bebida escogida sale al lado de la pizza, con su foto y su etiqueta roja; al pasar a «Tu pedido» ya no está */
+      if (editando < 0 && bebEnPizza() && BEBSEL) { const bb = prodPorId(BEBSEL.id); if (bb) { const rc = { coca250: "coca250", coca400: "coca400", coca400sa: "coca400", coca600: "coca600", coca15: "coca600", coca25: "coca600", hitl: "hitl", pos500: "pos500", pos15: "pos15", pos25: "pos25" }[bb.id], fb = rc ? IMG + "bb-" + rc + ".webp" : fotoDe(bb), d = document.createElement("div"); d.className = "pzbeb" + (/1[.,]5|2[.,]5|litro/i.test(bb.nom) ? " gr" : "") + (BEBPOP ? " pop" : ""); BEBPOP = false;
+        d.innerHTML = (fb ? '<img src="' + fb + '" alt="">' : '<span class="em">🥤</span>') + "<b>" + esc(bb.nom) + (BEBSEL.sabor ? "<br>" + esc(BEBSEL.sabor) : "") + "</b>"; d.onclick = () => abrirSec("beb"); w.appendChild(d); } } } }
   if (typeof CAJA !== "undefined" && CAJA && typeof cjPie === "function") cjPie();
 }
 /* el ingrediente sale volando desde el botón hasta la pizza (12 dic 2026) */
