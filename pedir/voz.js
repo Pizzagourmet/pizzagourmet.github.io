@@ -49,11 +49,15 @@
   function mas() { try { var L = pizzasDe(P.t).filter(function (p) { return !p.combo && p.n > P.n; }).sort(function (x, y) { return x.n - y.n; }); if (L.length && L[0].pr > P.pr) return " Por " + pl(L[0].pr - P.pr) + " más la llevas " + (L[0].n >= 99 ? "full ingredientes" : "de " + L[0].n + " ingredientes") + "."; } catch (e) {} return ""; }
   function intro() { var need = necesarios(); return P.nom + ". " + (need ? "Escoge " + need + (need === 1 ? " ingrediente" : " ingredientes") + "; el queso ya va incluido." : "Escoge todos los ingredientes que quieras.") + mas(); }
   function kIng() { var n = necesarios(); return n === 2 ? "ing2" : n === 3 ? "ing3" : n === 4 ? "ing4" : n === 0 ? "ingfull" : "ing"; }
-  env("abrirProd", null, function () { if (!P) return; if (P.t) di(intro(), kIng()); else if (P.sab) di(VF.sabor, "sabor"); });
-  env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) di(intro(), kIng()); });
+  /* 28 dic 2026 (Aníbal): al cambiar de tamaño (o al abrir una pizza que ya trae ingredientes) Pizzerito no vuelve a decir «escoge 2 ingredientes» si ya están escogidos:
+     si ya están completos dice «¡Listo!», si faltan algunos dice cuántos faltan, y solo si no hay ninguno dice cuántos escoger. */
+  function listo() { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!", g = !!(T.sinCosto && !(S.m[0].gratis || []).length), bo = !!(T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")); if (g) t += " Puedes sumarle 2 sin costo."; if (bo) t += " El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe o queso y bocadillo por " + pl(T.borde) + " más."; di(t, g && bo ? "listo3" : bo ? "listo2" : g ? "listo4" : "listo0"); }   /* 27 dic 2026 (Aníbal): no se dice «borde relleno»: el borde de queso lo traen todas */
+  function guia() { var f = "", ten = 0; try { f = falta(); ten = cuenta(S.m[0].ing) + (S.mitad ? cuenta(S.m[1].ing) : 0); } catch (e) { di(intro(), kIng()); return; } if (!ten) di(intro(), kIng()); else if (!f) listo(); else di(P.nom + ". " + f + ".", "faltaing"); }
+  env("abrirProd", null, function () { if (!P) return; if (P.t) guia(); else if (P.sab) di(VF.sabor, "sabor"); });
+  env("cambiarTam", function () { return P ? P.id : ""; }, function (a) { if (P && P.t && P.id !== a) guia(); });
   env("tIng", function () { return falta(); }, function (a) {
     if (!P || !P.t) return; var f = falta();
-    if (a && !f) { var T = TAM[P.t], t = "¡Listo, ya tienes tus ingredientes!", g = !!(T.sinCosto && !(S.m[0].gratis || []).length), bo = !!(T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")); if (g) t += " Puedes sumarle 2 sin costo."; if (bo) t += " El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe o queso y bocadillo por " + pl(T.borde) + " más."; di(t, g && bo ? "listo3" : bo ? "listo2" : g ? "listo4" : "listo0"); }   /* 27 dic 2026 (Aníbal): no se dice «borde relleno»: el borde de queso lo traen todas */
+    if (a && !f) listo();
   });
   env("aviso", null, function (a, args) { if (args && args[0]) { var t = String(args[0]); di(t, /^Ya escogiste/.test(t) ? "yaesc" : /^Máximo 2/.test(t) ? "max2" : ""); } });
   env("agregar", function () { var f = ""; try { f = falta(); } catch (e) {} return { n: carrito.length, f: f }; }, function (a) {
