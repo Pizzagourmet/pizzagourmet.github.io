@@ -442,13 +442,13 @@
       + (C ? '' : '<div class="d" style="padding:0 4px 8px">'+((DIARIO && VHIST.hasOwnProperty(f))?'No tengo la venta de ese día.':'Cargando la venta de ese día…')+'</div>');
     return { C: C, N: compTk(f), et: corto2, barra: barra };
   }
-  function compCol(CP, a, b, n){
+  function compCol(CP, a, b, n, sd){
     if (!CP.C) return '';
     var tk = (n && b) ? '<div class="d">'+n+' tickets · Prom. '+$(Math.round(b/n))+'</div>' : (b ? '' : '<div class="d">sin venta</div>');
     var pc = b ? Math.round((a-b)/b*100) : null;
     return '<div class="cmpc" style="text-align:right;margin-left:auto;padding-left:8px;white-space:nowrap">'
       + (CP.A ? '<div class="meta">'+esc(CP.etA)+'</div><div style="font-weight:800;font-size:15px;color:var(--amarillo,#f5c518)">'+$(a)+'</div>' : '')
-      + '<div class="meta">'+esc(CP.et)+'</div><div style="font-weight:800;font-size:15px">'+$(b)+'</div>' + tk
+      + '<div class="meta">'+esc(CP.et)+'</div><div style="font-weight:800;font-size:15px">'+$(b)+'</div>' + tk + (CP.cd && n && b ? tkPartidoR(CP.cd, CP.ch, sd || null, n) : '')
       + (pc===null?'':'<span class="pill '+(pc>=0?'p-bien':'p-mal')+'">'+(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'%</span>')+'</div>';
   }
   /* ---------- 16 dic 2026 (Aníbal): COMPARAR el MES (mismo corte de días) con otro mes ---------- */
@@ -493,7 +493,7 @@
       + '<select id="crdB" onchange="compRDCambiar(document.getElementById(\'crdA\').value, this.value)" style="font:inherit;padding:4px 6px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit">' + selDias(d, dB) + '</select>'
       + (rango ? '<button onclick="compRDQuitar()" style="font:inherit;font-size:12px;padding:4px 9px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:inherit;cursor:pointer">1 a hoy</button>' : '') + '</div>'
       + '<div class="d" style="padding:0 4px 8px">Días '+dA+' a '+dB+' de este mes contra los mismos días de '+esc(MC[tm]+' '+ty)+(pend?' · cargando '+pend+' días…':'')+'</div>';
-    return { C: C, N: hayN ? N : null, TA: hayTA ? TA : null, A: A, etA: MC[m] + ' ' + dA + '–' + dB, et: et, barra: barra, rd: y + '-' + dd(m + 1) + '-' + dd(dA), rh: y + '-' + dd(m + 1) + '-' + dd(dB) };
+    return { C: C, N: hayN ? N : null, TA: hayTA ? TA : null, A: A, etA: MC[m] + ' ' + dA + '–' + dB, et: et, barra: barra, rd: y + '-' + dd(m + 1) + '-' + dd(dA), rh: y + '-' + dd(m + 1) + '-' + dd(dB), cd: ty + '-' + dd(tm + 1) + '-' + dd(dA), ch: ty + '-' + dd(tm + 1) + '-' + dd(dias) };
   }
   /* 28 dic 2026 (Aníbal): tickets del Mes partidos en PRESENCIALES y DOMICILIOS.
      Domicilios = pedidos con cobro de domicilio en Odoo (el mismo conteo de la pestaña Productos); presenciales = el resto (incluye los que recogen). */
@@ -508,17 +508,19 @@
       .then(function(x){
         if (!x || !x.ok || !x.P || !x.P.sedes) return;
         var o = {}; Object.keys(x.P.sedes).forEach(function(sd){ var q = x.P.sedes[sd]; o[corto(sd)] = +(q && q.domicilios && q.domicilios.q) || 0; });
+        o.__falt = (x.faltaron && x.faltaron.length) || 0;
         DOMR[k] = o; if (pestana === 'mes') pintarMes();
       }).catch(function(){});
     return null;
   }
-  function tkPartido(CP, n, t){
+  function tkPartido(CP, n, t){ return CP && CP.rd ? tkPartidoR(CP.rd, CP.rh, n, t) : ''; }
+  function tkPartidoR(rd, rh, n, t){
     try {
-      if (!CP || !CP.rd || !t) return '';
-      var D = domRango(CP.rd, CP.rh); if (!D) return '';
+      if (!rd || !t) return '';
+      var D = domRango(rd, rh); if (!D) return '';
       var q = 0; if (n) q = D[n] || 0; else HS_SEDES.forEach(function(k){ q += D[k] || 0; });
       if (!q || q > t) return '';
-      return '<div class="d">🏠 Presenciales <b>' + (t - q).toLocaleString('es-CO') + '</b> · 🛵 Domicilios <b>' + q.toLocaleString('es-CO') + '</b> (' + Math.round(q / t * 100) + '%)</div>';
+      return '<div class="d">🏠 Presenciales <b>' + (t - q).toLocaleString('es-CO') + '</b> · 🛵 Domicilios <b>' + q.toLocaleString('es-CO') + '</b> (' + Math.round(q / t * 100) + '%)' + (D.__falt ? ' · faltan ' + D.__falt + ' día' + (D.__falt === 1 ? '' : 's') : '') + '</div>';
     } catch (e) { return ''; }
   }
   function tkActual(CP, n, venta){
@@ -882,7 +884,7 @@
          + '<div class="tx"><div class="meta">'+esc(n)+'</div><div class="ti">'+$(f.vivo ? f.ingLibro : V(T,f,'INGRESOS'))+' '+chipVivo(f.vivo)+' <span class="part">'+part.toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</span></div>'
          + '<div class="d">Utilidad <b style="color:'+(u>=0?'var(--bien)':'var(--mal)')+'">'+M(u)+'</b> · '+(malos?'⚠ '+malos+' por revisar':'✓ Todo OK')+'</div>'
          + tkActual(CPM, n, CPM && CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS')) + '</div>'
-         + (CPM ? compCol(CPM, CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS'), Number(CPM.C[n])||0, CPM.N ? Number(CPM.N[n])||0 : 0) : '') + '<div class="ch">›</div></div>';
+         + (CPM ? compCol(CPM, CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS'), Number(CPM.C[n])||0, CPM.N ? Number(CPM.N[n])||0 : 0, n) : '') + '<div class="ch">›</div></div>';
     });
     if (CPM) { var tA = 0, tB = 0, tN = 0; orden.forEach(function(f){ var n = corto(D(T,f,'SEDE')); tA += CPM.A ? (Number(CPM.A[n])||0) : V(T,f,'INGRESOS'); tB += Number(CPM.C[n])||0; if (CPM.N) tN += Number(CPM.N[n])||0; });
       h += '<div class="it itm" style="cursor:default"><div class="av">Σ</div><div class="tx"><div class="meta">TOTAL</div><div class="ti">'+$(tA)+'</div><div class="d">'+(CPM.A ? 'Días '+esc(CPM.etA) : 'Este mes hasta hoy')+'</div>'+tkActual(CPM, null, tA)+'</div>' + compCol(CPM, tA, tB, tN) + '<div class="ch"></div></div>'; }
