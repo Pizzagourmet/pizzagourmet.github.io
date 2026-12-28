@@ -955,7 +955,8 @@ function pIncentivos(s){
   var hMes = (s.historial || []).filter(function(x){ return x.mes === prefijo(periodo.anio, periodo.mes); })[0];
   var r = resumen(s), pres = esMesActual() ? s.presupuesto : ((hMes && hMes.pres) || s.presupuesto), pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres));
   var dias = s.diasMes || diasDelMes(), hechos = diasCerrados(), faltan = esMesActual() ? Math.max(dias - hechos, 0) : 0;
-  var h = selMes() + '<div class="eyebrow">VENTA MES</div><div class="pill fija">' + $m(r.venta) + '</div>';
+  /* 27 dic 2026 (Aníbal): botón visible para regresar a todas las sedes (la flecha de arriba queda muy escondida en el computador) */
+  var h = (DESDE_INC ? '<button type="button" class="volverHoy" data-a="volver" style="display:block;margin:0 auto 12px;font-size:15px;padding:9px 18px">← Volver a todas las sedes</button>' : '') + selMes() + '<div class="eyebrow">VENTA MES</div><div class="pill fija">' + $m(r.venta) + '</div>';
   if (!pres) return h + '<div class="vacio">Esta sede no tiene presupuesto cargado en el libro de cuadres.</div>' + histHtml(s) + pie();
   h += '<div class="box"><div class="rows">' + filaKV('Posible venta', $m(r.posible)) + filaKV('Presupuesto', $m(pres)) + filaKV('Día número', hechos) + (esMesActual() ? filaKV('Días que faltan', faltan) : '') + '</div></div>';
   h += barra('Porcentaje actual', pA, false) + barra('Posible porcentaje general 💰', pP, true);
