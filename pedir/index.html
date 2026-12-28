@@ -2321,13 +2321,13 @@ function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createEl
    se baja cuando habla Pizzerito, se calla si el cliente sale del menú, y se apaga con el botón 🔊 del encabezado (queda guardado). En las cajas no suena. */
 (function () {
   if (typeof CAJA !== "undefined" && CAJA) return;
-  var VOL = 0.02 /* 28 dic 2026 (Aníbal): al 2 % */, on = true, au = null, gan = null, ctx = null, baja = 0, tf = 0, nivel = 0;
+  var VOL = 0.01 /* 28 dic 2026 (Aníbal): al 1 %, que se oiga «al fondo, al fondo» */, on = true, au = null, gan = null, ctx = null, baja = 0, tf = 0, nivel = 0;
   try { on = localStorage.getItem("pg_musica") !== "no"; } catch (e) {}
   var bt = document.getElementById("musBtn"); if (bt) { bt.style.display = ""; }
   var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function pinta() { if (bt) { bt.textContent = on ? "🔊" : "🔇"; bt.setAttribute("aria-pressed", on ? "true" : "false"); } }
   function pon(v) { nivel = v; if (gan) gan.gain.value = v; else if (au) au.volume = v; }
-  function ir(meta) { clearInterval(tf); tf = setInterval(function () { var d = meta - nivel; if (Math.abs(d) < 0.001) { pon(meta); clearInterval(tf); if (meta === 0 && au && !on) au.pause(); return; } pon(nivel + d * 0.2); }, 60); }
+  function ir(meta) { clearInterval(tf); tf = setInterval(function () { var d = meta - nivel; if (Math.abs(d) < 0.0005) { pon(meta); clearInterval(tf); if (meta === 0 && au && !on) au.pause(); return; } pon(nivel + d * 0.2); }, 60); }
   function meta() { return on ? VOL * (baja ? 0.3 : 1) : 0; }
   function crea() { if (au) return; au = new Audio(); au.loop = true; au.preload = "auto"; au.src = ING_DIR.replace("ing/", "") + "musica.mp3"; au.volume = 0;
     if (IOS) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gan = ctx.createGain(); gan.gain.value = 0; ctx.createMediaElementSource(au).connect(gan).connect(ctx.destination); au.volume = 1; } catch (e) { gan = null; } } }
