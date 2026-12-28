@@ -505,9 +505,18 @@
   /* 28 dic 2026 (Aníbal): tickets del Mes partidos en PRESENCIALES y DOMICILIOS.
      Domicilios = pedidos con cobro de domicilio en Odoo (el mismo conteo de la pestaña Productos); presenciales = el resto (incluye los que recogen). */
   var DOMR = {}, DOMR_PIDE = {};
+  /* 28 dic 2026 (Aníbal): domicilios por día de DICIEMBRE 2025, sacados del sistema una sola vez (ese mes ya no cambia), para que la comparación con el año pasado
+     salga siempre. Orden: [Urabá, Montería, Ortíz]; Turbo no existía. Domicilio = pedido con cobro de domicilio. */
+  var DOM_FIJO = {"2025-12-01":[5,1,16],"2025-12-02":[6,4,13],"2025-12-03":[9,4,9],"2025-12-04":[7,2,15],"2025-12-05":[9,5,8],"2025-12-06":[10,7,31],"2025-12-07":[7,10,35],"2025-12-08":[7,7,35],"2025-12-09":[7,3,11],"2025-12-10":[4,3,16],"2025-12-11":[7,5,16],"2025-12-12":[12,6,23],"2025-12-13":[10,8,26],"2025-12-14":[15,9,27],"2025-12-15":[8,2,22],"2025-12-16":[9,4,12],"2025-12-17":[11,1,24],"2025-12-18":[11,4,17],"2025-12-19":[7,6,13],"2025-12-20":[6,5,18],"2025-12-21":[12,7,38],"2025-12-22":[6,1,16],"2025-12-23":[8,6,17],"2025-12-24":[5,4,11],"2025-12-25":[11,6,33],"2025-12-26":[10,3,23],"2025-12-27":[10,5,24],"2025-12-28":[10,5,33],"2025-12-29":[6,6,19],"2025-12-30":[7,1,17],"2025-12-31":[2,1,7]};
+  function domFijo(d, h){
+    var a = fechaDe(d), b = fechaDe(h), o = {'URABÁ':0, 'MONTERÍA':0, 'ORTÍZ':0, 'TURBO':0, __falt:0}, n = 0;
+    while (a <= b && n < 400) { var k = a.getFullYear() + '-' + dd(a.getMonth() + 1) + '-' + dd(a.getDate()), v = DOM_FIJO[k]; if (!v) return null; o['URABÁ'] += v[0]; o['MONTERÍA'] += v[1]; o['ORTÍZ'] += v[2]; a.setDate(a.getDate() + 1); n++; }
+    return n ? o : null;
+  }
   function domRango(d, h){
     var k = d + '_' + h;
     if (DOMR[k]) return DOMR[k];
+    try { var fj = domFijo(d, h); if (fj) { DOMR[k] = fj; return fj; } } catch (e) {}
     if (DOMR_PIDE[k] || !CLAVE) return null;
     DOMR_PIDE[k] = 1;
     fetch('https://pizzerito-equipo.soyanibaldiaz.workers.dev/ventas/rango?d=' + d + '&h=' + h + '&k=' + encodeURIComponent(CLAVE), {cache:'no-store'})
