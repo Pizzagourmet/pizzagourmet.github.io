@@ -596,7 +596,7 @@ function vistaCajero(){
   var d=S.data, L=d.pagos, f=filtrar(L), ayer=S.fecha!==A.hoy;
   var h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar · '+esc(A.nombre)+'</h1><div class="sub">'+(d.existe?'Actualizado '+esc(d.actualizado||'—'):'Aún no hay pagos registrados')+' · '+S.fecha.replace(/-/g,'/')+'</div>'+saludHTML(L,A.sede)+'</div>'+tickHTML(L)+ultimoHTML(L)+'</header>';
   h+=bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
-  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';S.filtro=\'todos\';cargar()}"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div>';
+  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';S.filtro=\'todos\';cargar()}">'+btnAct()+''+botones()+'</div>';
   h+='<div class="card"><h2>'+(ayer?'¿Llegó el pago este día?':'¿Ya llegó el pago?')+'</h2><div class="search"><input id="q" inputmode="search" placeholder="Valor (ej. 40800) o nombre" value="'+esc(S.q)+'" oninput="onQ(this.value)"></div><div id="res">'+buscar(L,S.q)+'</div></div>';
   var conW=A.sede!==CLAVES.TUR;
   h+='<div class="kpis'+(conW?' k3':'')+'"><div class="kpi"><b>'+cop(tot(L,'Bancolombia'))+'</b><span>Bancolombia</span></div><div class="kpi"><b>'+cop(tot(L,'Nequi'))+'</b><span>Nequi</span></div>'+(conW?'<div class="kpi"><b>'+cop(tot(L,'Wompi'))+'</b><span>Wompi</span></div>':'')+'</div>'+porCajaHTML(L);
@@ -622,7 +622,7 @@ function vistaCajeroAnchaVieja(){
   var al=L.filter(function(p){return p.estado!=='ok'});
   var h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar · '+esc(A.nombre)+'</h1><div class="sub">'+(d.existe?'Actualizado '+esc(d.actualizado||'—'):'Aún no hay pagos registrados')+' · '+S.fecha.replace(/-/g,'/')+'</div>'+saludHTML(L,A.sede)+'</div>'+tickHTML(L)+'<button class="btn cierre" onclick="revisarCierre()">🌙 Revisar cierre</button></header>';
   h+='<div class="anchoTop"><div class="card"><h2>'+(ayer?'¿Llegó el pago este día?':'¿Ya llegó el pago?')+'</h2><div class="search"><input id="q" inputmode="search" placeholder="Valor (ej. 40800) o nombre" value="'+esc(S.q)+'" oninput="onQ(this.value)"></div><div id="res">'+buscar(L,S.q)+'</div></div>';
-  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';cargar()}"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div></div>'+bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
+  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';cargar()}">'+btnAct()+''+botones()+'</div></div>'+bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
   h+=porCajaHTML(L);
   h+='<div class="cols '+(conW?'c4':'c3')+'">'+colMedio('Bancolombia','B',por('Bancolombia'),tot(L,'Bancolombia'))+colMedio('Nequi','N',por('Nequi'),tot(L,'Nequi'))+(conW?colMedio('Wompi','W',por('Wompi'),tot(L,'Wompi')):'')+colMedio('⚠️ Alertas','A',al,al.reduce(function(a,p){return a+p.valor},0))+'</div>';
   h+='<p class="leyenda">✅ con orden · ❌ sin orden en el sistema · ⏳ esperando orden · ⚠️ pagó distinto · 🔎 en el sistema sin pago · Hoy se actualiza solo cada 2 segundos.</p>';
@@ -786,14 +786,14 @@ function vistaCajeroAncha(){
   var por=function(m){return L.filter(function(p){return p.medio===m})};
   var h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar · '+esc(A.nombre)+'</h1><div class="sub">'+(d.existe?'Actualizado '+esc(d.actualizado||'—'):'Aún no hay pagos registrados')+' · '+S.fecha.replace(/-/g,'/')+'</div>'+saludHTML(L,A.sede)+'</div>'+tickHTML(L)+'<button class="btn cierre" onclick="revisarCierre()">🌙 Revisar cierre</button></header>';
   h+='<div class="anchoTop"><div class="card"><h2>'+(ayer?'¿Llegó el pago este día?':'¿Ya llegó el pago?')+'</h2><div class="search"><input id="q" inputmode="search" placeholder="Valor (ej. 40800) o nombre" value="'+esc(S.q)+'" oninput="onQ(this.value)"></div><div id="res">'+buscar(L,S.q)+'</div></div>';
-  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';cargar()}"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div></div>'+bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
+  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" max="'+dmy2iso(A.hoy)+'" onchange="if(this.value){S.fecha=iso2dmy(this.value);S.q=\'\';cargar()}">'+btnAct()+''+botones()+'</div></div>'+bannerAuto()+avisoSalud(L,A.sede)+avisoTarde(L);
   h+='<div class="pgc"><div>'+panelCompacto('BANCOLOMBIA','B','Bancolombia',por('Bancolombia'),true)+(A.modo==='admin'?salidasHTML('Bancolombia')+bcCuadreHTML()+reembHTML():'')+'</div><div>'+panelCompacto('NEQUI','N','Nequi',por('Nequi'),false)+salidasHTML('Nequi')+nqCuadreHTML()+(conW?panelCompacto('WOMPI','W','Wompi',por('Wompi'),false):'')+cuadraHTML(L,conW)+'</div></div>';
   h+='<p class="leyenda">Los pagos con problema salen de primeros. Toca un pago para ver el detalle. Hoy se actualiza solo cada 2 segundos.</p>';
   return h;
 }
 function vistaAdmin(){
   var D=S.data, h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar de Pagos</h1><div class="sub">4 sedes · Bancolombia, Nequi y Wompi</div></div>'+tickHTML(listaActual(),true)+ultimoHTML(listaActual())+'</header>';
-  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" onchange="S.fecha=iso2dmy(this.value);S.sede=\'\';cargar()"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div>'+bannerAuto();
+  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" onchange="S.fecha=iso2dmy(this.value);S.sede=\'\';cargar()">'+btnAct()+''+botones()+'</div>'+bannerAuto();
   var tb=0,tn=0,tw=0,ta=0;
   h+='<div class="sedes">'+D.map(function(s){
     var b=tot(s.pagos,'Bancolombia'),n=tot(s.pagos,'Nequi'),w=tot(s.pagos,'Wompi'),al=s.pagos.filter(function(p){return p.estado!=='ok'});
@@ -818,7 +818,7 @@ function vistaAdminAncha(){
   var h='<header><img class="logo" src="logo.png" alt="Pizza Gourmet"><div><h1>Radar de Pagos · 4 sedes</h1><div class="sub">'+S.fecha.replace(/-/g,'/')+'</div></div>'+tickHTML(L,true)+'</header>'+bannerAuto();
   var tb=0,tn=0,tw=0;D.forEach(function(s){tb+=tot(s.pagos,'Bancolombia');tn+=tot(s.pagos,'Nequi');tw+=tot(s.pagos,'Wompi')});
   h+='<div class="anchoTop"><div class="card"><h2>Buscar pago</h2><div class="search"><input inputmode="search" placeholder="Valor o nombre" value="'+esc(S.q)+'" oninput="onQ(this.value)"></div><div id="res">'+buscar(L,S.q)+'</div></div>';
-  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" onchange="S.fecha=iso2dmy(this.value);S.sede=\'\';cargar()"><button class="btn" onclick="cargar()">Actualizar</button>'+botones()+'</div></div>';
+  h+='<div class="top"><input type="date" value="'+dmy2iso(S.fecha)+'" onchange="S.fecha=iso2dmy(this.value);S.sede=\'\';cargar()">'+btnAct()+''+botones()+'</div></div>';
   h+='<div class="kpis k3" style="margin-bottom:10px"><div class="kpi"><b>'+cop(tb+tn+tw)+'</b><span>Total 4 sedes</span></div><div class="kpi"><b>'+cop(tb)+'</b><span>Bancolombia</span></div><div class="kpi"><b>'+cop(tn)+'</b><span>Nequi</span></div><div class="kpi"><b>'+cop(tw)+'</b><span>Wompi</span></div></div>';
   h+='<div class="cols c4">'+D.map(function(s){
     var b=tot(s.pagos,'Bancolombia'),n=tot(s.pagos,'Nequi'),w=tot(s.pagos,'Wompi'),al=s.pagos.filter(function(p){return p.estado!=='ok'});
@@ -915,14 +915,18 @@ function render(){
   try{if(Math.abs(window.scrollY-_wy)>2)window.scrollTo(0,_wy)}catch(e){}
   if(enQ){var q=app.querySelector('input[inputmode=search]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
+/* 28 dic 2026 (Aníbal: «ese botón de actualizar pareciera que no cogiera»): el botón ahora avisa «Actualizando…» y luego «✓ Actualizado» con la hora */
+function btnAct(){var t='Actualizar';if(S.actMan&&Date.now()-S.actMan<20000)t='Actualizando…';else if(S.actOk&&Date.now()-S.actOk<60000)t='✓ Actualizado '+S.actHora;return '<button class="btn" onclick="actualizar(this)">'+t+'</button>'}
+function actualizar(b){S.actMan=Date.now();S.actOk=0;if(b)b.textContent='Actualizando…';cargar()}
+function actListo(bien){if(!S.actMan)return;S.actMan=0;if(bien){S.actOk=Date.now();try{S.actHora=new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}catch(e){S.actHora=''}}}
 function cargar(){
   S.cargando=Date.now();
   var ok=function(d){S.cargando=0;
     var pr=Array.isArray(d)?Promise.all(d.map(function(s){return conWompi(CLAVES[s.sede],S.fecha,s.pagos).then(function(p){s.pagos=p})}))
                            :conWompi(A.sede,S.fecha,d.pagos).then(function(p){d.pagos=p});
-    pr.then(function(){limpiaRecruce(d);S.data=d;S.err='';SAL.okT=Date.now();sonarNuevos(d);if(!Array.isArray(d))sonarTardes(d.pagos||[]);var ae=document.activeElement;if(!(ae&&ae.classList&&ae.classList.contains('notaIn')))render();cargarRegistro()});
+    pr.then(function(){limpiaRecruce(d);S.data=d;S.err='';SAL.okT=Date.now();actListo(true);sonarNuevos(d);if(!Array.isArray(d))sonarTardes(d.pagos||[]);var ae=document.activeElement;if(!(ae&&ae.classList&&ae.classList.contains('notaIn')))render();cargarRegistro()});
   };
-  var fail=function(e){S.cargando=0;
+  var fail=function(e){S.cargando=0;actListo(false);
     if(A.modo==='admin'&&/PIN/.test(e.message)){S.data=null;S.err=e.message;S.pin='';/* 22 dic 2026: con PIN malo no se reintenta solo (se bloqueaba a la hora) */try{localStorage.removeItem('pg_radar_pin')}catch(x){}render();return}
     var a=$('app');if(a&&!S.data)a.innerHTML='<div class="empty">No se pudo cargar: '+esc(e.message)+'</div>';
   };
