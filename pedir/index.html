@@ -2289,7 +2289,16 @@ function appContar(e) { try { if (CAJA || !SEDE || !SEDE.id) return; let d = "";
 window.addEventListener("appinstalled", () => { INST_EV = null; $("instBtn").style.display = "none"; appContar("inst"); });
 window.addEventListener("load", () => setTimeout(() => { if (instYa()) appContar("usa"); }, 4000));
 window.addEventListener("load", () => { if (!CAJA && !instYa()) $("instBtn").style.display = "flex"; });
+/* 28 dic 2026 (Aníbal): dentro de WhatsApp/Instagram/Facebook el celular no deja instalar; en Android se abre en Chrome con ?inst=1 */
+const enAppAjena = () => { const u = navigator.userAgent || ""; return /WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(u); };
+function abrirEnChrome() { try { const q = new URLSearchParams(location.search); q.set("inst", "1"); const ruta = location.host + location.pathname + "?" + q.toString() + (location.hash || "");
+  location.href = "intent://" + ruta + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent("https://" + ruta) + ";end"; return true; } catch (e) { return false; } }
+window.addEventListener("load", () => { try { if (CAJA || instYa() || new URLSearchParams(location.search).get("inst") !== "1") return;
+  setTimeout(() => { let h = $("instHoja"); if (!h) { h = document.createElement("div"); h.id = "instHoja"; h.onclick = ev => { if (ev.target === h) h.classList.remove("on"); }; document.body.appendChild(h); }
+    h.innerHTML = '<div class="bx"><h3>📲 Instala Pizza Gourmet en tu celular</h3><p>Toca el botón y queda como una app en tu pantalla 🍕</p><button onclick="$(\'instHoja\').classList.remove(\'on\');instalarApp()">📲 Instalar ahora</button></div>';
+    h.classList.add("on"); }, 1800); } catch (e) {} });
 async function instalarApp() {
+  if (!INST_EV && /Android/i.test(navigator.userAgent || "") && enAppAjena() && abrirEnChrome()) return;
   if (!INST_EV) { const b = $("instBtn"); b.textContent = "⏳";   /* 23 dic 2026 (Aníbal: «directo»): espera hasta 4 s a que Chrome permita instalar */
     try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
     for (let i = 0; i < 20 && !INST_EV; i++) await new Promise(r => setTimeout(r, 200)); b.textContent = "📲";
@@ -2298,7 +2307,7 @@ async function instalarApp() {
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   let h = $("instHoja"); if (!h) { h = document.createElement("div"); h.id = "instHoja"; h.onclick = ev => { if (ev.target === h) h.classList.remove("on"); }; document.body.appendChild(h); }
   h.innerHTML = '<div class="bx"><h3>📲 Instala Pizza Gourmet en tu celular</h3>' + (ios
-    ? '<ol><li>Toca el botón <b>Compartir</b> ⬆️ (abajo en Safari).</li><li>Baja y toca <b>«Agregar a inicio»</b>.</li><li>Toca <b>Agregar</b>. ¡Listo! Queda como una app 🍕</li></ol>'
+    ? (enAppAjena() ? '<p>Primero ábrelo en <b>Safari</b>: toca los <b>3 puntos</b> o la <b>brújula 🧭</b> y escoge «Abrir en Safari».</p>' : '') + '<ol><li>Toca el botón <b>Compartir</b> ⬆️ (abajo en Safari).</li><li>Baja y toca <b>«Agregar a inicio»</b>.</li><li>Toca <b>Agregar</b>. ¡Listo! Queda como una app 🍕</li></ol>'
     : '<ol><li>Toca los <b>3 puntos ⋮</b> arriba a la derecha del navegador.</li><li>Toca <b>«Instalar app»</b> o <b>«Agregar a pantalla principal»</b>.</li><li>Toca <b>Instalar</b>. ¡Listo! Queda como una app 🍕</li></ol>')
     + '<button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>';
   h.classList.add("on");
