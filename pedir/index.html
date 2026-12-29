@@ -887,7 +887,7 @@ function tarjetasTam() {
   let h = '<div class="tamtit"><b>Elige tu tamaño</b><span>Después, elige tus ingredientes</span></div><div class="tamg">' +
     ORD_T.map(t => { const ps = pizzasDe(t); if (!ps.length) return ""; const f = fotoDe(ps[0]) || fotoDe(ps[ps.length - 1]), T = TAM[t], d = Math.round(82 + (T.cm - 12) / 38 * 52);   /* 22 dic 2026 (Aníbal): fotos más grandes, como su imagen */   /* 14 dic 2026: tarjetas más compactas */
       return '<button class="tamc" onclick="abrirArmador(\'' + t + '\')"><span class="tz"><i class="pzc" style="width:' + d + 'px;height:' + d + 'px;' + (f ? "background-image:url(" + f + ")" : "") + '"></i></span><b>' + TAMN[t] + "</b><small>" + T.cm + " cm · " + porcTxt(T) + '</small><span class="pr"><small>Desde</small>' + plata(ps[0].pr) + '</span><span class="fl">›</span></button>'; }).join("");
-  if (SEDE.id === "turbo" && !CAJA) { const f = BASE_FOTOS + "familiar-full.jpg";
+  /* 29 dic 2026, 4:16 am (Aníbal): se quita la tarjeta «Turbo Familiar · Próximamente» de Turbo (no se puede pedir) */ if (false && SEDE.id === "turbo" && !CAJA) { const f = BASE_FOTOS + "familiar-full.jpg";
     h += '<div class="tamc tf tf2" aria-disabled="true"><i class="tfp" style="background-image:url(' + f + ')"></i><b>Turbo Familiar</b><span class="tfb">Próximamente</span></div>'; }   /* 22 dic 2026 (Aníbal): como su imagen: media pizza grande arriba, nombre en amarillo y botón amarillo «Próximamente» */
   return h + "</div>";
 }
