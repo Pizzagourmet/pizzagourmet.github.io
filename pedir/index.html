@@ -621,7 +621,7 @@ header{padding:8px 12px 6px!important;gap:10px!important}header img{height:34px!
 .tabs2{gap:0!important;padding:0 8px!important;border-bottom:1px solid #2a2a2a!important}
 .tabs2 button{border:0!important;border-radius:0!important;background:transparent!important;color:#bbb!important;padding:9px 4px 7px!important;font-size:14px!important;border-bottom:3px solid transparent!important}
 .tabs2 button.on{color:#FFD200!important;border-bottom-color:#FFD200!important}
-.tabs2 #musBtn,.tabs2 #admBtn{flex:0 0 40px!important;font-size:16px!important;padding:9px 0 7px!important;opacity:.85}
+.tabs2 #admBtn{flex:0 0 40px!important;font-size:16px!important;padding:9px 0 7px!important;opacity:.85}
 .tabs2 #admBtn{color:#FFD200!important;font-size:18px!important}
 .chips{flex-wrap:nowrap!important;overflow-x:auto!important;padding:7px 10px!important;gap:6px!important;background:#fff!important;border-bottom:1px solid #e4e4e4!important}
 .chips .chip{background:#f0f0f0!important;color:#222!important;border-color:#e6e6e6!important;padding:6px 11px!important;font-size:13px!important}
@@ -695,7 +695,7 @@ body:not(.caja) #hCar .ctkh{display:none}
   <button id="instBtn" class="instbtn" aria-label="Instalar la app" onclick="instalarApp()" style="display:none">📲</button>
 </header>
 <div id="pedHoja" class="admhoja"><div class="admtop"><b>📋 Pedidos</b><button onclick="cerrarPedAdm()">← Volver al menú</button></div><iframe id="pedIf" title="Pedidos" allow="clipboard-write; notifications; autoplay"></iframe></div><div id="admHoja" class="admhoja"><div class="admtop"><b>⚙️ Panel del menú web</b><button onclick="cerrarAdm()">✕ Cerrar</button></div><iframe id="admIf" title="Panel"></iframe></div>
-<nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button><button id="t2o" onclick="abrirPedAdm()" style="display:none">📋 Pedidos</button><!-- 28 dic 2026 (Aníbal): música de fondo (la canción de Pizza Gourmet, muy bajita); el botón va aquí y no arriba, para no amontonar el encabezado --><button id="musBtn" aria-label="Música" onclick="pgMusBoton()" style="display:none">🔊</button><button id="admBtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button></nav>
+<nav class="tabs2" id="tabs2"><button id="t2m" class="on" onclick="verTab('menu')">🍕 Menú</button><button id="t2p" onclick="verTab('prem')">🎁 Mis premios</button><button id="t2o" onclick="abrirPedAdm()" style="display:none">📋 Pedidos</button><button id="admBtn" aria-label="Panel" onclick="abrirAdm()" style="display:none">☰</button></nav>
 <div id="banner"></div>
 <nav class="chips" id="chips"></nav>
 <main id="menu"></main>
@@ -2324,29 +2324,7 @@ function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createEl
   window.addEventListener("load",function(){setTimeout(function(){paso("abre")},3000)});
 }catch(x){}})();</script>
 <!-- 27 dic 2026 (Aníbal): PRUEBA de voz de Pizzerito. Solo se carga con el link de prueba (?voz=1); sin esa marca esta línea no hace nada. -->
-<script>/* 28 dic 2026 (Aníbal): música de fondo del menú de clientes: la canción de Pizza Gourmet (la de Pizzerito Go!), MUY bajita. Arranca con el primer toque (los celulares no dejan antes),
-   se baja cuando habla Pizzerito, se calla si el cliente sale del menú, y se apaga con el botón 🔊 del encabezado (queda guardado). En las cajas no suena. */
-(function () {
-  if (typeof CAJA !== "undefined" && CAJA) return;
-  var VOL = 0.005 /* 28 dic 2026 (Aníbal): al 0,5 %, que se oiga «al fondo, al fondo» */, on = true, au = null, gan = null, ctx = null, baja = 0, tf = 0, nivel = 0;
-  try { on = localStorage.getItem("pg_musica") !== "no"; } catch (e) {}
-  var bt = document.getElementById("musBtn"); if (bt) { bt.style.display = ""; }
-  var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  function pinta() { if (bt) { bt.textContent = on ? "🔊" : "🔇"; bt.setAttribute("aria-pressed", on ? "true" : "false"); } }
-  function pon(v) { nivel = v; if (gan) gan.gain.value = v; else if (au) au.volume = v; }
-  function ir(meta) { clearInterval(tf); tf = setInterval(function () { var d = meta - nivel; if (Math.abs(d) < 0.0002) { pon(meta); clearInterval(tf); if (meta === 0 && au && !on) au.pause(); return; } pon(nivel + d * 0.2); }, 60); }
-  function meta() { return on ? VOL * (baja ? 0.3 : 1) : 0; }
-  function crea() { if (au) return; au = new Audio(); au.loop = true; au.preload = "auto"; au.src = ING_DIR.replace("ing/", "") + "musica.mp3"; au.volume = 0;
-    if (IOS) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gan = ctx.createGain(); gan.gain.value = 0; ctx.createMediaElementSource(au).connect(gan).connect(ctx.destination); au.volume = 1; } catch (e) { gan = null; } } }
-  function suena() { if (!on || document.hidden) return; crea(); try { if (ctx && ctx.state === "suspended") ctx.resume(); } catch (e) {} var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); ir(meta()); }
-  window.pgMusBoton = function () { on = !on; try { localStorage.setItem("pg_musica", on ? "si" : "no"); } catch (e) {} pinta(); if (on) suena(); else ir(0); };
-  window.pgMusBaja = function (b) { baja = b ? 1 : 0; if (au && on) ir(meta()); };
-  var primero = function (ev) { if (ev && ev.target && ev.target.closest && ev.target.closest("#musBtn")) return; document.removeEventListener("pointerdown", primero, true); suena(); };
-  document.addEventListener("pointerdown", primero, true);
-  document.addEventListener("visibilitychange", function () { if (!au) return; if (document.hidden) { clearInterval(tf); au.pause(); } else if (on) suena(); });
-  pinta();
-})();
-</script>
-<script>/* 28 dic 2026 (Aníbal): la ayuda de Pizzerito (escrita, y con voz si el cliente la prende) ya va en el menú de todos los clientes. La voz empieza apagada. Para apagarla toda en una emergencia: ?voz=0 */try{if(/[?&]voz=0\b/.test(location.search))sessionStorage.setItem("pg_voz","0");if(sessionStorage.getItem("pg_voz")!=="0"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=12";document.body.appendChild(vzs)}}catch(e){}</script>
+<!-- 28 dic 2026, 8:30 pm (Aníbal): el menú de pedidos ya NO lleva música («no combina pedidos con música»); la canción queda solo en Pizzerito Go -->
+<script>/* 28 dic 2026 (Aníbal): la ayuda de Pizzerito (escrita, y con voz si el cliente la prende) ya va en el menú de todos los clientes. La voz empieza apagada. Para apagarla toda en una emergencia: ?voz=0 */try{if(/[?&]voz=0\b/.test(location.search))sessionStorage.setItem("pg_voz","0");if(sessionStorage.getItem("pg_voz")!=="0"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=13";document.body.appendChild(vzs)}}catch(e){}</script>
 </body>
 </html>

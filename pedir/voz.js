@@ -23,6 +23,7 @@
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
   /* 27 dic 2026 (Aníbal): 5 frases fijas suenan con la voz de Pizzerito (audios guardados en el worker); si el audio no carga, habla la voz del celular */
+  var VVOL = 0.5;   /* 28 dic 2026, 8:30 pm (Aníbal): la voz de Pizzerito en el menú, más bajita (a la mitad) */
   var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo2: "¡Listo, ya tienes tus ingredientes! El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío.",
     /* 27 dic 2026 (Aníbal): audios completos para montarlo: cada momento del pedido tiene su frase con la voz de Pizzerito */
     ing2: "Escoge dos ingredientes. El queso ya va incluido.", ing3: "Escoge tres ingredientes. El queso ya va incluido.", ing4: "Escoge cuatro ingredientes. El queso ya va incluido.", ingfull: "Escoge todos los ingredientes que quieras.",
@@ -31,13 +32,13 @@
     /* 28 dic 2026 (Aníbal): la voz también dice cuántos faltan */
     falta1: "Te falta un ingrediente.", falta2: "Te faltan dos ingredientes.", falta3: "Te faltan tres ingredientes.", falta4: "Te faltan cuatro ingredientes.", falta5: "Te faltan cinco ingredientes.", falta6: "Te faltan seis ingredientes.",
     sug: "¡Buena elección! Esta pizza ya viene armada. Si quieres, cámbiale lo que gustes.", carrito: "Este es tu pedido. Elige si es a domicilio o para recoger, y completa tus datos.", repetir: "¡Listo! Te cargué tu último pedido. Revísalo y envíalo.", enviado: "¡Pedido recibido! Toca el botón para recibir la confirmación por WhatsApp." }, au = null, tD = 0;
-  function celu(t) { try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; speechSynthesis.speak(u); } catch (e) {} }
+  function celu(t) { try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\$(\d[\d.]*)/g, "$1 pesos").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")); u.lang = (vz && vz.lang) || "es-CO"; if (vz) u.voice = vz; u.volume = VVOL; speechSynthesis.speak(u); } catch (e) {} }
   function calla() { try { speechSynthesis.cancel(); } catch (e) {} try { if (au) { au.onerror = null; au.pause(); } } catch (e) {} }
   function di(t, k) {
     try {
       tip.querySelector("span").textContent = t; tip.classList.add("on"); tT = tD = Date.now(); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 20000);   /* 27 dic 2026 (Aníbal): la ayuda escrita se queda hasta que el cliente toque otra cosa (o 20 s), para que alcance a leerla sin que estorbe */
       if (!on) return; calla();
-      if (k && VF[k]) { if (!au) { au = new Audio(); au.addEventListener("play", function () { if (window.pgMusBaja) window.pgMusBaja(1); }); ["ended", "pause", "error"].forEach(function (e) { au.addEventListener(e, function () { if (window.pgMusBaja) window.pgMusBaja(0); }); }); } var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
+      if (k && VF[k]) { if (!au) { au = new Audio(); au.addEventListener("play", function () { if (window.pgMusBaja) window.pgMusBaja(1); }); ["ended", "pause", "error"].forEach(function (e) { au.addEventListener(e, function () { if (window.pgMusBaja) window.pgMusBaja(0); }); }); } var fb = function () { au.onerror = null; celu(VF[k]); }; au.onerror = fb; au.volume = VVOL; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(fb); return; }
       celu(t);
     } catch (e) {}
   }
