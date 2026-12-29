@@ -42,6 +42,8 @@
       celu(t);
     } catch (e) {}
   }
+  /* 28 dic 2026 9:30 pm (Aníbal): frase nueva al abrirse la bebida. Sale escrita y, si el audio con la voz de Pizzerito ya está grabado, suena; si no, se queda callado (nunca la voz robótica del celular) */
+  function diS(t, k) { try { tip.querySelector("span").textContent = t; tip.classList.add("on"); tT = tD = Date.now(); clearTimeout(tm); tm = setTimeout(function () { tip.classList.remove("on"); }, 20000); if (!on) return; calla(); if (!au) au = new Audio(); au.onerror = null; au.volume = VVOL; au.src = VB + k + ".mp3"; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
   tip.querySelector("b").onclick = function () { tip.classList.remove("on"); calla(); };
   function cambia() { on = !on; try { localStorage.setItem("pg_voz_on", on ? "1" : "0"); } catch (e) {} rot(); if (on) { di(VF.hola, "hola"); try { Object.keys(VF).filter(function (k) { return k !== "hola"; }).forEach(function (k) { fetch(VB + k + ".mp3").catch(function () {}); }); } catch (e) {} } else calla(); }
   /* 28 dic 2026 (Aníbal): AYUDA — al tocar la carita se abre un chat: el cliente escribe su pregunta y Pizzerito responde ahí mismo (el mismo cerebro del WhatsApp).
@@ -101,6 +103,7 @@
     if (!P || !P.t) return; var f = falta();
     if (a && !f) listo();
   });
+  env("tBorde", null, function () { try { if (P && P.t && ABIERTA === "beb") diS("¿Algo de tomar? Escoge tu bebida, o toca «Sin bebida».", "tomar"); } catch (e) {} });
   env("aviso", null, function (a, args) { if (args && args[0]) { var t = String(args[0]); di(t, /^Ya escogiste/.test(t) ? "yaesc" : /^Máximo 2/.test(t) ? "max2" : ""); } });
   env("agregar", function () { var f = ""; try { f = falta(); } catch (e) {} return { n: carrito.length, f: f }; }, function (a) {
     if (a && a.f) { di(a.f + ".", P && P.t ? kFalta(a.f) : P && P.sab ? "sabor" : ""); return; }

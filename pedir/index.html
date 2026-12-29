@@ -1199,7 +1199,7 @@ function pintarProd() {
     /* 18 dic 2026 (Aníbal): Micro y Mini se hacen solo completas; mitad y mitad desde la Junior */
     const sinMitad = P.t === "micro" || P.t === "mini"; if (sinMitad && S.mitad) S.mitad = false;
     if (!sinMitad) h += acc("pres", "🌓 Presentación", S.mitad ? "Mitad y mitad" : "Completa", '<div class="ops"><button class="op' + (!S.mitad ? " on" : "") + '" onclick="S.mitad=false;ABIERTA=(necesarios()&&cuenta(S.m[0].ing)>=necesarios())?\'\':\'ing0\';ABRIO=true;pintarProd()">🍕 Completa</button><button class="op' + (S.mitad ? " on" : "") + '" onclick="S.mitad=true;ABIERTA=(necesarios()&&cuenta(S.m[0].ing)>=necesarios())?\'ing1\':\'ing0\';ABRIO=true;pintarProd()">🌓 Mitad y mitad</button></div>', true);
-    h += acc("borde", "⭕ Borde", S.borde || "escoge", '<div class="ops">' + BORDES.map(([x, c]) => '<button class="op' + (S.borde === x ? " on" : "") + '" onclick="S.borde=\'' + x + '\';ABIERTA=\'\';pintarProd()">' + x + (c ? " <small>+" + plata(T.borde) + "</small>" : "") + "</button>").join("") + "</div>", !!S.borde);
+    h += acc("borde", "⭕ Borde", S.borde || "escoge", '<div class="ops">' + BORDES.map(([x, c]) => '<button class="op' + (S.borde === x ? " on" : "") + '" onclick="tBorde(\'' + x + '\')">' + x + (c ? " <small>+" + plata(T.borde) + "</small>" : "") + "</button>").join("") + "</div>", !!S.borde);
     h += acc("porc", "➗ Porciones", S.porc || "escoge", '<div class="ops">' + T.porc.map(x => '<button class="op' + (S.porc === x ? " on" : "") + '" onclick="S.porc=\'' + x + '\';ABIERTA=\'\';pintarProd()">' + x + "</button>").join("") + "</div>", !!S.porc);
     if (!S.mitad) h += bloqueIng(0, "Escoge tus ingredientes");
     else h += bloqueIng(0, "Ingredientes · mitad 1") + bloqueIng(1, "Ingredientes · mitad 2");
@@ -1358,13 +1358,17 @@ function tIng(k, x) {
   const m = S.m[k], need = necesarios(), q = m.ing[x] || 0, max = DOBLE.includes(x) ? 2 : 1;
   if (q && (q >= max || (need && cuenta(m.ing) >= need))) delete m.ing[x];
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
-  else { m.ing[x] = q + 1; if (need && cuenta(m.ing) === need) { ABIERTA = S.mitad && k === 0 ? "ing1" : (editando < 0 && bebEnPizza() && !BEBSEL && !carrito.some(i => { const pp = prodPorId(i.id); return pp && !pp.t; }) ? "beb" : ""); ABRIO = !!ABIERTA; } }   /* 12 dic 2026: completó → se cierra y abre la siguiente */
+  else { m.ing[x] = q + 1; if (need && cuenta(m.ing) === need) { ABIERTA = S.mitad && k === 0 ? "ing1" : (ofreceBorde() ? "borde" : sigueBeb() ? "beb" : ""); ABRIO = !!ABIERTA; } }   /* 28 dic 2026 9:30 pm (Aníbal): al completar los ingredientes se abre el BORDE (es lo que Pizzerito está diciendo) y, al escoger el borde, la BEBIDA */   /* 12 dic 2026: completó → se cierra y abre la siguiente */
   ((m.ing[x] || 0) > q ? SND.ing : SND.quita)();
   pintarProd();
 }
 function tGratis(k, x) { marcarOrigen(); ULTIMO = k + "|" + x; const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) { g.splice(i, 1); SND.quita(); } else if (g.length < 2) { g.push(x); SND.ing(); } else return aviso("Máximo 2 sin costo."); pintarProd(); }
 function tEsp(x) { const i = S.esp.indexOf(x); if (i >= 0) { S.esp.splice(i, 1); ULT_ESP = ""; SND.quita(); } else { S.esp.push(x); ULT_ESP = x; SND.ing(); } pintarProd(); ULT_ESP = ""; }
 function aviso(t) { SND.error(); $("pAdd").innerHTML = "⚠️ " + esc(t); setTimeout(pintarProd, 1400); }
+/* 28 dic 2026 9:30 pm (Aníbal, opción 1): la pantalla sigue a la voz. Ingredientes completos → se abre el borde (si sigue con el normal); al escoger el borde → se abre la bebida. La caja no cambia. */
+function sigueBeb() { return editando < 0 && bebEnPizza() && !BEBSEL && !carrito.some(i => { const pp = prodPorId(i.id); return pp && !pp.t; }); }
+function ofreceBorde() { if (typeof CAJA !== "undefined" && CAJA) return false; const T = P && P.t && TAM[P.t]; return !!(T && T.borde && (!S.borde || S.borde === "Sin borde" || S.borde === "Con borde")); }
+function tBorde(x) { S.borde = x; ABIERTA = sigueBeb() && !falta() ? "beb" : ""; ABRIO = !!ABIERTA; pintarProd(); }
 function falta() {
   if (!P.t) return P.sab && !S.sabor ? "Escoge el sabor" : "";
   const need = necesarios();
