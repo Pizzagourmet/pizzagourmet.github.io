@@ -433,6 +433,9 @@ body:not(.caja) .hoja .box{height:100%;max-height:100%;border-radius:0;border-to
 .pz .tams button.pronto b{position:absolute;top:-7px;right:-3px;background:#E11D48;color:#fff;font-size:8.5px;padding:1px 4px;border-radius:7px;letter-spacing:.2px}
 .pz .ns{width:100%;box-sizing:border-box;padding:0 10px 4px!important;gap:5px!important}
 .pz .ns button{flex:1;min-width:0;padding:5px 0!important;font-size:12.5px!important}
+.pz .tamr{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 4px;font-size:14px;color:#111;position:relative;z-index:3}
+.pz .tamr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz .tamr button{flex:none;background:#FFD200;color:#111;border:1px solid #111;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:900}
 .pz .tk{box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .pz .listo{background:#111;color:#FFD200}
 /* carrito */
@@ -1015,7 +1018,7 @@ function nuevoEstado(p) {
   return { mitad: false, m: [{ ing: {}, gratis: [] }, { ing: {}, gratis: [] }], borde: "Con borde", porc: T.porc[0], esp: [] };
 }
 function abrirProd(id, idx) {
-  P = prodPorId(id); editando = idx == null ? -1 : idx; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null; BEBSEL = null; BEBTODAS = false;
+  P = prodPorId(id); editando = idx == null ? -1 : idx; TAM_CERR = editando >= 0; PZ_PX = 0; N_QUIERO = 0; ING_BAK = null; BEBSEL = null; BEBTODAS = false;
   S = editando >= 0 ? JSON.parse(JSON.stringify(carrito[editando].s)) : nuevoEstado(P);
   Q = editando >= 0 ? carrito[editando].q : 1;
   $("pNom").textContent = P.nom; YA_LISTA = editando >= 0; ABIERTA = "ing0"; CAE = !!P.t; pintarProd(); $("hProd").classList.add("on"); $("pBody").scrollTop = 0;
@@ -1294,8 +1297,14 @@ function pizzasDe(t) { return MENU.flatMap(c => c.items).filter(p => p.t === t &
 function maxPz() { const w = Math.min(innerWidth, 520); return Math.max(150, Math.min(320, w - 92 - 14, Math.round(innerHeight * 0.32))); }   /* 12 dic 2026 (Aníbal): opción B, comanda angosta y pizza más grande */   /* 12 dic: tope por alto de pantalla para dejar más espacio a la lista de ingredientes */
 function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz() * (0.624 + 0.236 * Math.max(0, cm - 12) / 38) * 1.35 / CJW); }
 const CJW = 1.2, CJH = 1.15;   /* 23 dic 2026 (Aníbal): la pizza a ras del papel de la tabla */   /* 23 dic 2026 (Aníbal): la familiar se ve más grande; la micro igual que antes */   /* 22 dic 2026 (Aníbal): la pizza cae dentro de su caja con papel parafinado; la pizza va sobre tabla de madera con papel, siempre a ras del papel */   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
+/* 29 dic 2026 (Aníbal): los tamaños y la cantidad de ingredientes se ven al entrar; apenas toca un ingrediente se guardan en un renglón con el botón «Cambiar» y queda más espacio para escoger (la caja sigue igual) */
+let TAM_CERR = false;
+function verTam(ab) { TAM_CERR = !ab; pintarProd(); }
+function guardarTam(k) { const cj = typeof CAJA !== "undefined" && CAJA; if (TAM_CERR || cj) return null; TAM_CERR = true; const a = document.querySelector('#pBody .acc[data-k="ing' + k + '"]'); return a && !ABRIO ? { k: "ing" + k, y: a.getBoundingClientRect().top } : null; }
+function acomodar(m) { if (!m) return; const a = document.querySelector('#pBody .acc[data-k="' + m.k + '"]'), pb = $("pBody"); if (a && pb) pb.scrollTop += a.getBoundingClientRect().top - m.y; }
 function selTam() {   /* 14 dic 2026 (Aníbal): también al editar un pedido se puede cambiar el tamaño y los ingredientes */
-  const ts = ORD_T.filter(t => pizzasDe(t).length);
+  const ts = ORD_T.filter(t => pizzasDe(t).length), cj = typeof CAJA !== "undefined" && CAJA;
+  if (TAM_CERR && !cj) return '<div class="tamr"><span><b>' + TAMN[P.t] + "</b> · " + TAM[P.t].cm + " cm · " + (P.n >= 99 ? "Full" : P.n + " ingredientes") + '</span><button onclick="verTam(true)">Cambiar ▾</button></div>';
   return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + "</div>" +   /* 28 dic 2026, 10:10 pm (Aníbal): se quita el botón «Turbo Fam. PRONTO» (no se puede pedir; estorba) */   /* 16 dic 2026 (Aníbal): la Turbo Familiar llega pronto */
     '<div class="ns">' + pizzasDe(P.t).map(p => '<button class="' + (p.id === P.id ? "on" : "") + '" onclick="cambiarTam(\'' + P.t + "\'," + p.n + ')">' + (p.n >= 99 ? "Full" : p.n + " ing.") + "</button>").join("") + "</div>";
 }
@@ -1364,7 +1373,7 @@ function tIng(k, x) {
   else if (need && cuenta(m.ing) >= need) { if (!q) return aviso("Ya escogiste los " + need + ". Quita uno para cambiarlo."); delete m.ing[x]; }
   else { m.ing[x] = q + 1; if (need && cuenta(m.ing) === need) { ABIERTA = S.mitad && k === 0 ? "ing1" : (ofreceBorde() ? "borde" : sigueBeb() ? "beb" : ""); ABRIO = !!ABIERTA; } }   /* 28 dic 2026 9:30 pm (Aníbal): al completar los ingredientes se abre el BORDE (es lo que Pizzerito está diciendo) y, al escoger el borde, la BEBIDA */   /* 12 dic 2026: completó → se cierra y abre la siguiente */
   ((m.ing[x] || 0) > q ? SND.ing : SND.quita)();
-  pintarProd();
+  const gt = guardarTam(k); pintarProd(); acomodar(gt);
 }
 function tGratis(k, x) { marcarOrigen(); ULTIMO = k + "|" + x; const g = S.m[k].gratis, i = g.indexOf(x); if (i >= 0) { g.splice(i, 1); SND.quita(); } else if (g.length < 2) { g.push(x); SND.ing(); } else return aviso("Máximo 2 sin costo."); pintarProd(); }
 function tEsp(x) { const i = S.esp.indexOf(x); if (i >= 0) { S.esp.splice(i, 1); ULT_ESP = ""; SND.quita(); } else { S.esp.push(x); ULT_ESP = x; SND.ing(); } pintarProd(); ULT_ESP = ""; }
