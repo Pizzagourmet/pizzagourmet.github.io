@@ -1512,7 +1512,8 @@ function pintarCarrito() {
     ops.splice(1);   /* 23 dic 2026 (Aníbal): se sugiere solo UNA bebida (la Coca-Cola del tamaño); las demás en «Más bebidas» */
     ops.forEach(b => h += filaBeb(b)); }
   if (!CAJA && carrito.length) { const bebs = ((MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items || []).map(b => prodPorId(b.id) || b).filter(b => b && b.id && b.nom);
-    if (bebs.length) { h += '<button class="mbb" onclick="BEBAB=!BEBAB;pintarCarrito();if(BEBAB)setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">🥤 ' + (BEBAB ? "Ocultar bebidas ▾" : "Más bebidas ›") + '</button>';
+    /* 28 dic 2026 9:15 pm (Aníbal): si ya escogió bebida adelante (al armar la pizza), en «Tu pedido» no se vuelve a ofrecer; si no escogió, queda un recordatorio de una línea */
+    if (bebs.length && !carrito.some(i => bebs.some(b => b.id === i.id))) { h += '<button class="mbb" onclick="BEBAB=!BEBAB;pintarCarrito();if(BEBAB)setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">🥤 ' + (BEBAB ? "Ocultar bebidas ▾" : "¿Agregar una bebida? ›") + '</button>';
       if (BEBAB) h += '<div class="mbl">' + bebs.map(filaBeb).join("") + '</div>'; } }
   if (!CAJA) { const tt40 = subtotal() + domi() + empW() - descuento(); if (tt40 > 0 && tt40 < 40000) h += '<div class="f40">🍕 <span>¡Te faltan solo <b>' + plata(40000 - tt40) + '</b> para sumar una micro pizza en tu tarjeta!</span><button onclick="BEBAB=true;pintarCarrito();setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">Ver bebidas</button></div>'; }
   if (CAJA) h += cjBloque(); else { const sv = CFG.servicios || {}, sD = sv.domicilio !== false, sR = sv.recoger !== false;   /* 14 dic 2026 (Aníbal): tipos de servicio desde el panel */
