@@ -1410,7 +1410,7 @@ function agregar() {
 }
 
 /* ============ CARRITO ============ */
-let ped = { tipo: "domicilio", nombre: "", cel: "", dir: "", barrio: "", ref: "", pago: "Efectivo", pagaCon: "", nota: "", prog: "" };
+let ped = { tipo: "domicilio", nombre: "", cel: "", dir: "", barrio: "", ref: "", pago: /[?&]caja=1\b/.test(location.search) ? "Efectivo" : "", pagaCon: "", nota: "", prog: "" };   /* 29 dic 2026 (Aníbal): al cliente no se le marca «Efectivo» solo; él escoge cómo paga y ve la cuenta */
 try { Object.assign(ped, JSON.parse(localStorage.getItem("pg_datos") || "{}")); } catch (e) {}
 ped.tipo = "domicilio";   /* 14 dic 2026 (Aníbal): siempre arranca en Domicilio (el que más se usa), sin importar el último pedido */
 const subtotal = () => carrito.reduce((a, i) => a + i.u * i.q, 0);
@@ -1764,6 +1764,7 @@ function validar() {
   if (ped.cel.replace(/\D/g, "").length !== 10) return "Escribe tu celular de 10 números.";
   if (ped.tipo === "domicilio" && (ped.dir.trim().length < 5 || !ped.barrio || (ped.barrio === "__otro" && String(ped.barrioOtro || "").trim().length < 3))) return "Escribe la dirección y escoge el barrio.";
   if (!abierta() && !ped.prog) return "La sede está cerrada: escoge la hora para programarlo.";
+  if (!ped.pago) return "Escoge cómo vas a pagar.";
   return "";
 }
 
@@ -2151,9 +2152,20 @@ const API = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/pedido";
 const TAMN = { micro: "Micro", mini: "Mini", junior: "Junior", estandar: "Estándar", mediana: "Mediana", grande: "Grande", familiar: "Familiar" };
 let enviando = false;
 function copiar(t, b) { try { navigator.clipboard.writeText(t); } catch (x) {} b.textContent = "✓ Copiado"; setTimeout(() => { b.textContent = "Copiar"; }, 1500); }
+/* 29 dic 2026 (Aníbal): si falta un dato, el aviso sale pegado al botón de confirmar y se abre solo el cuadro que falta */
+function avisoPie(e) {
+  CAB = /nombre|celular/.test(e) ? "datos" : /dirección/.test(e) ? "dir" : /hora/.test(e) ? "cuando" : /pagar/.test(e) ? "pago" : CAB;
+  pintarCarrito();
+  const p = $("cPie"), d = document.createElement("div"); d.className = "errpie"; d.setAttribute("role", "alert"); d.textContent = "⚠️ " + e; p.insertBefore(d, p.querySelector(".btn"));
+  setTimeout(() => { const x = document.querySelector("#cBody .cs.ab"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }, 40);
+}
+/* 29 dic 2026 (Aníbal): «Contacto» pasa a ✓ apenas está completo y, al salir de la casilla, se abre lo que sigue */
+function contactoOk() { return String(ped.nombre || "").trim().length >= 3 && String(ped.cel || "").replace(/\D/g, "").length === 10; }
+document.addEventListener("input", ev => { if (CAJA || CAB !== "datos" || !ev.target.closest || !ev.target.closest("#hCar .cs-datos")) return; const em = document.querySelector("#hCar .cs-datos .csh em"), ok = contactoOk(); if (em) { em.className = ok ? "ok" : "f"; em.textContent = ok ? ped.nombre.trim().split(" ").slice(0, 2).join(" ") + " · " + ped.cel + " ✓" : "falta"; } const er = document.querySelector("#cPie .errpie"); if (er && ok) er.remove(); });
+document.addEventListener("change", ev => { if (CAJA || CAB !== "datos" || !ev.target.closest || !ev.target.closest("#hCar .cs-datos")) return; setTimeout(() => { const f = document.activeElement; if (CAB !== "datos" || !contactoOk() || (f && f.closest && f.closest("#hCar .cs-datos"))) return; CAB = null; pintarCarrito(); }, 280); });
 async function enviar() {
   if (enviando) return;
-  const e = validar(); $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
+  const e = validar(); if (e && !CAJA) { avisoPie(e); return; } $("cErr").innerHTML = e ? '<div class="err">⚠️ ' + esc(e) + "</div>" : ""; if (e) return;
   if (CAJA) return cjEnviar();   /* 13 dic 2026: modo caja (contingencia) */
   /* 16 dic 2026 (Aníbal, caso Rosita): si el cliente suele pedir en otra ciudad (por su celular) o su ubicación está en otra ciudad, se le pregunta antes de enviar */
   if (!ped._sedeOk) { let otra = "", nom = "";
@@ -2325,7 +2337,7 @@ function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createEl
   h.innerHTML = '<div class="bx"><h3>' + t + '</h3><button onclick="$(\'instHoja\').classList.remove(\'on\')">Entendido</button></div>'; h.classList.add("on"); }
 </script>
 <!-- 28 dic 2026, 9:30 pm (Aníbal: «una barra de progreso para que el cliente sepa cuántos pasos le faltan»): barra de 4 pasos (crea tu pizza, tus datos, pago, enviar) arriba del menú, del armador y de «Tu pedido». Solo se muestra: no cambia nada del pedido. En las cajas no sale. Para apagarla en una emergencia: ?barra=0 -->
-<style>.pgp{background:#fff;padding:7px 14px 8px;border-bottom:1px solid #eee;font-size:12.5px;line-height:1.25;color:#111}.pgp:empty{display:none}.pgp .pt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}.pgp .pt b{font-weight:900}.pgp .pt em{font-style:normal;color:#777;white-space:nowrap;font-size:11.5px}.pgp .pb{display:flex;gap:4px}.pgp .pb i{flex:1;height:6px;border-radius:3px;background:#e2e2e2;transition:background .3s}.pgp .pb i.ok{background:#1f9d55}.pgp .pb i.on{background:#FFD200}#pgpM{cursor:pointer}/* la ayuda de Pizzerito baja un poco para no tapar la barra */#vzT{top:var(--pgtip,66px)!important}</style>
+<style>#cPie .errpie{flex:0 0 100%;width:100%;box-sizing:border-box;background:#fdecea;color:#b3261e;border:1.5px solid #d32f2f;border-radius:10px;padding:9px 12px;margin:0 0 8px;font-size:15px;font-weight:800;text-align:center}.pgp{background:#fff;padding:7px 14px 8px;border-bottom:1px solid #eee;font-size:12.5px;line-height:1.25;color:#111}.pgp:empty{display:none}.pgp .pt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}.pgp .pt b{font-weight:900}.pgp .pt em{font-style:normal;color:#777;white-space:nowrap;font-size:11.5px}.pgp .pb{display:flex;gap:4px}.pgp .pb i{flex:1;height:6px;border-radius:3px;background:#e2e2e2;transition:background .3s}.pgp .pb i.ok{background:#1f9d55}.pgp .pb i.on{background:#FFD200}#pgpM{cursor:pointer}</style>
 <script>
 (function(){
   var NOM=["Crea tu pizza","Tus datos","Pago","Enviar"], N=NOM.length;
@@ -2363,6 +2375,6 @@ function alertaSuave(t) { let h = $("instHoja"); if (!h) { h = document.createEl
 }catch(x){}})();</script>
 <!-- 27 dic 2026 (Aníbal): PRUEBA de voz de Pizzerito. Solo se carga con el link de prueba (?voz=1); sin esa marca esta línea no hace nada. -->
 <!-- 28 dic 2026, 8:30 pm (Aníbal): el menú de pedidos ya NO lleva música («no combina pedidos con música»); la canción queda solo en Pizzerito Go -->
-<script>/* 28 dic 2026 (Aníbal): la ayuda de Pizzerito (escrita, y con voz si el cliente la prende) ya va en el menú de todos los clientes. La voz empieza apagada. Para apagarla toda en una emergencia: ?voz=0 */try{if(/[?&]voz=0\b/.test(location.search))sessionStorage.setItem("pg_voz","0");if(sessionStorage.getItem("pg_voz")!=="0"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=15";document.body.appendChild(vzs)}}catch(e){}</script>
+<script>/* 28 dic 2026 (Aníbal): la ayuda de Pizzerito (escrita, y con voz si el cliente la prende) ya va en el menú de todos los clientes. La voz empieza apagada. Para apagarla toda en una emergencia: ?voz=0 */try{if(/[?&]voz=0\b/.test(location.search))sessionStorage.setItem("pg_voz","0");if(sessionStorage.getItem("pg_voz")!=="0"&&!/[?&]caja=1\b/.test(location.search)){var vzs=document.createElement("script");vzs.src="voz.js?v=16";document.body.appendChild(vzs)}}catch(e){}</script>
 </body>
 </html>
