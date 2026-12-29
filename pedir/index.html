@@ -689,8 +689,6 @@ body:not(.caja) #hCar .ctkh{display:none}
 <header>
   <img src="logo.png" alt="Pizza Gourmet">
   <div class="sede"><select id="sedeSel" class="sedesel" onchange="cambiarSede(this.value)"></select><div class="estado" id="estado"></div></div>
-  <!-- 22 dic 2026 (Aníbal): botón pequeño para ver el menú en PDF; el menú sigue igual -->
-  <a href="https://pizzagourmet.github.io/menu/Menu-Pizza-Gourmet.pdf" target="_blank" rel="noopener" class="pdfbtn" aria-label="Menú en PDF">📄<span class="t"> Menú en PDF</span></a>
   <!-- 23 dic 2026 (Aníbal): botón redondo para instalar la app (hace lo de «⋮ → Instalar» de Chrome) -->
   <button id="instBtn" class="instbtn" aria-label="Instalar la app" onclick="instalarApp()" style="display:none">📲</button>
 </header>
@@ -701,6 +699,8 @@ body:not(.caja) #hCar .ctkh{display:none}
 <nav class="chips" id="chips"></nav>
 <main id="menu"></main>
 <main id="prem" style="display:none"></main>
+<!-- 28 dic 2026, 10:10 pm (Aníbal): el menú en PDF baja al final de la página, para no sacar al cliente del pedido -->
+<div style="text-align:center;padding:18px 16px 4px"><a href="https://pizzagourmet.github.io/menu/Menu-Pizza-Gourmet.pdf" target="_blank" rel="noopener" style="display:inline-block;border:1.5px solid #bbb;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;color:#111;text-decoration:none;background:#fff">📄 Ver el menú en PDF</a></div>
 <footer>Pizza Gourmet · Menú propio (fase 1)</footer>
 
 <div class="barra" id="barra"><button class="bped" onclick="abrirCarrito()"><i class="pzc" id="bFoto"><b id="bCnt">0</b></i><span class="tx"><small id="bSub">Tu pedido</small><strong id="bTot">$0</strong></span><span class="go">Ver ›</span></button></div>
@@ -976,11 +976,11 @@ function pintarMenu() {
 }
 let BEBAB = false;
 /* 28 dic 2026 (Aníbal): la bebida se escoge al armar la pizza, en una pestaña más («🥤 Bebida»); así en «Tu pedido» solo quedan los datos */
-let BEBSEL = null, BEBTODAS = false, BEBPOP = false;
+let BEBSEL = null, BEBTODAS = false, BEBPOP = false, SINBEB = false;   /* 28 dic 2026, 10:10 pm (Aníbal): si el cliente toca «Sin bebida», en «Tu pedido» no se le vuelve a ofrecer */
 const BEB_TAM = { micro: ["coca250"], mini: ["coca250"], junior: ["coca400", "pos500"], estandar: ["coca600", "coca400"], mediana: ["coca15", "pos15"], grande: ["coca15", "pos15"], familiar: ["coca25", "pos25"] };
 function bebEnPizza() { return !(typeof CAJA !== "undefined" && CAJA) && (CFG.impulso || {}).bebida !== false; }
 function bebLista() { if (!BEBSEL) return null; const b = prodPorId(BEBSEL.id); if (!b) return null; return b.sab && SABORES[b.sab] && !BEBSEL.sabor ? null : b; }
-function tBeb(id) { BEBSEL = id && !(BEBSEL && BEBSEL.id === id) ? { id, sabor: null } : null; BEBPOP = !!BEBSEL; const b = id && BEBSEL && prodPorId(id); if (!BEBSEL || !(b && b.sab && SABORES[b.sab])) { ABIERTA = ""; } pintarProd(); }
+function tBeb(id) { SINBEB = !id; BEBSEL = id && !(BEBSEL && BEBSEL.id === id) ? { id, sabor: null } : null; BEBPOP = !!BEBSEL; const b = id && BEBSEL && prodPorId(id); if (!BEBSEL || !(b && b.sab && SABORES[b.sab])) { ABIERTA = ""; } pintarProd(); }
 function tBebSab(x) { if (BEBSEL) { BEBSEL.sabor = x; ABIERTA = ""; pintarProd(); } }
 function bloqueBeb() {
   const todas = ((MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items || []).map(b => prodPorId(b.id)).filter(b => b && b.id && b.nom);
@@ -1024,7 +1024,7 @@ function cuenta(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
 function necesarios() { return P.n >= 99 ? 0 : P.n - 1; }   // el queso ya va incluido
 function bloqueIng(k, titulo) {
   const m = S.m[k], need = necesarios(), n = cuenta(m.ing), T = TAM[P.t];
-  let inner = '<div class="nota">' + (need ? "Tu pizza es de <b>" + P.n + " ingredientes</b>: el <b>queso mozzarella ya cuenta como el 1.º</b> y va incluido. Escoge los otros <b>" + need + "</b>." : "🧀 El queso mozzarella ya va incluido.") + '</div><div class="ops g g3"><button class="op on full qinc" disabled>' + icono("Queso") + 'Queso mozzarella ✓ incluido</button>';
+  let inner = '<div class="nota">' + (need ? "Escoge <b>" + need + (need === 1 ? " ingrediente" : " ingredientes") + "</b>. El queso ya va incluido." /* 28 dic 2026, 10:10 pm (Aníbal): frase más simple */ : "🧀 El queso mozzarella ya va incluido.") + '</div><div class="ops g g3"><button class="op on full qinc" disabled>' + icono("Queso") + 'Queso mozzarella ✓ incluido</button>';
   inner += INGR.map(x => { const q = m.ing[x] || 0; return '<button class="op' + (q ? " on" : "") + '" onclick="tIng(' + k + ',\'' + esc(x).replace(/'/g, "\\'") + '\')">' + icono(x) + '<span class="nm">' + esc(x.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").trim()) + "</span>" + (q > 1 ? '<span class="q">x' + q + "</span>" : "") + "</button>"; }).join("");
   inner += "</div>";
   const elegidos = Object.keys(m.ing);
@@ -1296,7 +1296,7 @@ function pxTam(t) { const cm = (TAM[t] || {}).cm || 27; return Math.round(maxPz(
 const CJW = 1.2, CJH = 1.15;   /* 23 dic 2026 (Aníbal): la pizza a ras del papel de la tabla */   /* 23 dic 2026 (Aníbal): la familiar se ve más grande; la micro igual que antes */   /* 22 dic 2026 (Aníbal): la pizza cae dentro de su caja con papel parafinado; la pizza va sobre tabla de madera con papel, siempre a ras del papel */   /* 12 dic 2026 (Aníbal): todas grandes; la micro arranca en 80 % y la familiar llena todo */
 function selTam() {   /* 14 dic 2026 (Aníbal): también al editar un pedido se puede cambiar el tamaño y los ingredientes */
   const ts = ORD_T.filter(t => pizzasDe(t).length);
-  return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + (ts.length === 7 && !CAJA ? '<button class="pronto" disabled><b>PRONTO</b>Turbo Fam.<small>80 cm</small></button>' : "") + "</div>" +   /* 16 dic 2026 (Aníbal): la Turbo Familiar llega pronto */
+  return '<div class="tams">' + ts.map(t => '<button class="' + (P.t === t ? "on" : "") + '" onclick="cambiarTam(\'' + t + '\')">' + TAMN[t] + "<small>" + TAM[t].cm + " cm</small></button>").join("") + "</div>" +   /* 28 dic 2026, 10:10 pm (Aníbal): se quita el botón «Turbo Fam. PRONTO» (no se puede pedir; estorba) */   /* 16 dic 2026 (Aníbal): la Turbo Familiar llega pronto */
     '<div class="ns">' + pizzasDe(P.t).map(p => '<button class="' + (p.id === P.id ? "on" : "") + '" onclick="cambiarTam(\'' + P.t + "\'," + p.n + ')">' + (p.n >= 99 ? "Full" : p.n + " ing.") + "</button>").join("") + "</div>";
 }
 function cambiarTam(t, n) {
@@ -1521,7 +1521,7 @@ function pintarCarrito() {
     ops.forEach(b => h += filaBeb(b)); }
   if (!CAJA && carrito.length) { const bebs = ((MENU.find(c => /Bebidas/.test(c.cat)) || { items: [] }).items || []).map(b => prodPorId(b.id) || b).filter(b => b && b.id && b.nom);
     /* 28 dic 2026 9:15 pm (Aníbal): si ya escogió bebida adelante (al armar la pizza), en «Tu pedido» no se vuelve a ofrecer; si no escogió, queda un recordatorio de una línea */
-    if (bebs.length && !carrito.some(i => bebs.some(b => b.id === i.id))) { h += '<button class="mbb" onclick="BEBAB=!BEBAB;pintarCarrito();if(BEBAB)setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">🥤 ' + (BEBAB ? "Ocultar bebidas ▾" : "¿Agregar una bebida? ›") + '</button>';
+    if (bebs.length && !SINBEB && !carrito.some(i => bebs.some(b => b.id === i.id))) { h += '<button class="mbb" onclick="BEBAB=!BEBAB;pintarCarrito();if(BEBAB)setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">🥤 ' + (BEBAB ? "Ocultar bebidas ▾" : "¿Agregar una bebida? ›") + '</button>';
       if (BEBAB) h += '<div class="mbl">' + bebs.map(filaBeb).join("") + '</div>'; } }
   if (!CAJA) { const tt40 = subtotal() + domi() + empW() - descuento(); if (tt40 > 0 && tt40 < 40000) h += '<div class="f40">🍕 <span>¡Te faltan solo <b>' + plata(40000 - tt40) + '</b> para sumar una micro pizza en tu tarjeta!</span><button onclick="BEBAB=true;pintarCarrito();setTimeout(()=>{const e=document.querySelector(\'.mbl\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},40)">Ver bebidas</button></div>'; }
   if (CAJA) h += cjBloque(); else { const sv = CFG.servicios || {}, sD = sv.domicilio !== false, sR = sv.recoger !== false;   /* 14 dic 2026 (Aníbal): tipos de servicio desde el panel */
@@ -2185,7 +2185,7 @@ async function enviar() {
   if (!r || !r.ok) { hornoCerrar(); pintarCarrito(); $("cErr").innerHTML = '<div class="err">⚠️ ' + esc((r && r.error) || "No se pudo enviar. Intenta otra vez.") + "</div>" + (r && r.caido ? '<a class="btn" style="text-decoration:none;margin-top:8px;background:#25D366;color:#fff" href="' + waRespaldo(body) + '" target="_blank">📲 Enviar mi pedido por WhatsApp</a><button class="btn sec" style="margin-top:8px" onclick="enviar()">🔄 Intentar otra vez por la página</button>' : ""); $("cErr").scrollIntoView({ behavior: "smooth" }); return; }
   try { localStorage.setItem("pg_ultimo_" + SEDE.id, JSON.stringify(carrito)); } catch (x) {}
   let waTxt = "Hola 👋 Acabo de hacer mi pedido en la web: " + r.code; try { waTxt = waPedido(body, r.code); } catch (x) {}
-  carrito = []; REG = { para: "", msg: "", de: "" }; COD = { code: "", ok: false }; guardar(); pintarBarra(); pintarMenu();
+  carrito = []; SINBEB = false; REG = { para: "", msg: "", de: "" }; COD = { code: "", ok: false }; guardar(); pintarBarra(); pintarMenu();
   const wa = "https://wa.me/" + SEDE.wa + "?text=" + encodeURIComponent(waTxt);
   $("cBody").innerHTML = '<div style="text-align:center;padding:20px 6px"><div style="font-size:13px;font-weight:800;letter-spacing:.08em;color:#888">TU NÚMERO DE PEDIDO</div><div class="numgr">' + esc(r.code) + '</div><h2 style="margin:6px 0">✅ ¡Pedido enviado!</h2><div class="pasos"><span class="on">Recibido</span><span>En cocina</span><span>' + (body.tipo === "domicilio" ? "En camino" : "Listo para recoger") + '</span></div><div class="nota" style="font-size:15px">Tu pedido <b>' + esc(r.code) + "</b> " + (r.programado ? "quedó <b>programado para " + esc(r.programado) + "</b>. Entra a la cocina antes de esa hora para que esté listo a tiempo." : "ya está en la caja de " + esc(SEDE.nombre) + ".") + (/Nequi|Bancolombia/.test(body.pago) ? "<br><br>💳 Cuando pagues, mándanos el <b>comprobante por WhatsApp</b> y te confirmamos el pago automáticamente ✅" : "") + (r.prueba ? "<br>🧪 Pedido de prueba: sale en la caja como «NO PREPARAR»." : "") + '</div><div class="nota" style="font-size:15px;margin-top:14px">👇 Toca el botón para recibir la confirmación por WhatsApp.</div></div>';
   hornoPizzerito(r, body, wa);
