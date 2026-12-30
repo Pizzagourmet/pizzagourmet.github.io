@@ -24,7 +24,7 @@
   try { elige(); speechSynthesis.onvoiceschanged = elige; } catch (e) {}
   function pl(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
   /* 27 dic 2026 (Aníbal): 5 frases fijas suenan con la voz de Pizzerito (audios guardados en el worker); si el audio no carga, habla la voz del celular */
-  var VVOL = 0.5;   /* 28 dic 2026, 8:30 pm (Aníbal): la voz de Pizzerito en el menú, más bajita (a la mitad) */
+  var VVOL = 0.1;   /* 29 dic 2026, 9:08 pm (Aníbal): la voz de Pizzerito en el menú al 10 % (antes 50 %) */
   var VB = "https://pizzerito.soyanibaldiaz.workers.dev/pedir/vozmenu/", VF = { hola: "¡Hola! Soy Pizzerito. Escoge el tamaño de tu pizza y yo te voy guiando.", ing: "Escoge tus ingredientes. El queso ya va incluido.", listo2: "¡Listo, ya tienes tus ingredientes! El borde de queso ya va incluido. Si quieres, pídelo extra queso, queso y arequipe, o queso y bocadillo.", beber: "¡Agregada! ¿Algo de tomar? En tu pedido puedes sumar la bebida antes de enviarlo.", agregada: "¡Agregada! Revisa tu pedido y completa tus datos para el envío.",
     /* 27 dic 2026 (Aníbal): audios completos para montarlo: cada momento del pedido tiene su frase con la voz de Pizzerito */
     ing2: "Escoge dos ingredientes. El queso ya va incluido.", ing3: "Escoge tres ingredientes. El queso ya va incluido.", ing4: "Escoge cuatro ingredientes. El queso ya va incluido.", ingfull: "Escoge todos los ingredientes que quieras.",
