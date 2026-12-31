@@ -55,21 +55,23 @@ const COL = [["#FFD200", "#111"], ["#111", "#FFD200"], ["#E11D48", "#fff"], ["#f
 let D = null, ROT = 0, GIRANDO = false, AC = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* 31 dic 2026 (Aníbal: «en los puntos sale con más cosas»): igual que en el TV, los premios se repiten para que la rueda tenga 8 a 10 gajos; las probabilidades no cambian */
+const gajos = () => D.premios.length * Math.max(1, Math.ceil(8 / D.premios.length));
 function dibujar() {
-  const cv = $("rueda"), x = cv.getContext("2d"), n = D.premios.length, R = 400, a0 = 2 * Math.PI / n;
+  const cv = $("rueda"), x = cv.getContext("2d"), np = D.premios.length, n = gajos(), R = 400, a0 = 2 * Math.PI / n;
   x.clearRect(0, 0, 800, 800); x.save(); x.translate(R, R); x.rotate(ROT);
   for (let i = 0; i < n; i++) {
-    const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill();
+    const [bg, fg] = COL[i === n - 1 && i % COL.length === 0 ? 3 : i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill();
     x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
     x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg;
-    const t = (EMO[D.premios[i].id] ? EMO[D.premios[i].id] + " " : "") + D.premios[i].corto; x.font = "900 " + (t.length > 15 ? 26 : t.length > 12 ? 30 : 36) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 34, 0);
+    const pr = D.premios[i % np], t = (EMO[pr.id] ? EMO[pr.id] + " " : "") + pr.corto; x.font = "900 " + (t.length > 15 ? 26 : t.length > 12 ? 30 : 36) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 34, 0);
     x.beginPath(); x.arc(R - 16, 0, 7, 0, 2 * Math.PI); x.fillStyle = "rgba(255,255,255,.85)"; x.fill(); x.restore();
   }
   x.restore();
 }
 /* 17 dic 2026 (Aníbal): emojis en la ruleta (solo el dibujo; el nombre del premio no cambia) */
 const EMO = { nada: "🍀", beb400: "🥤", helado: "🍦", micro: "🍕", combo: "🍕🥤", beb15: "🥤", d10: "💵", d15: "💵", mini: "🍕", junior: "🍕" };
-function anguloDe(id) { const n = D.premios.length, i = D.premios.findIndex(p => p.id === id), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); }
+function anguloDe(id) { const np = D.premios.length, n = gajos(), i = Math.max(0, D.premios.findIndex(p => p.id === id)) + np * Math.floor(Math.random() * (n / np)), a0 = 2 * Math.PI / n; return -(i * a0 + a0 / 2); }
 function tic() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = 900; g.gain.setValueAtTime(.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .05); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .06); } catch (e) {} }
 function fanfarria() { try { const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, k) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + k * .12); g.gain.exponentialRampToValueAtTime(.1, t + k * .12 + .02); g.gain.exponentialRampToValueAtTime(.001, t + k * .12 + .3); o.connect(g).connect(AC.destination); o.start(t + k * .12); o.stop(t + k * .12 + .32); }); } catch (e) {} }
 async function cargar() {
@@ -86,8 +88,8 @@ async function girar() {
   let r; try { const q = await fetch(API + "/girar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: T }) }); r = await q.json(); if (!q.ok) throw new Error(r.error || "No se pudo girar"); }
   catch (e) { GIRANDO = false; $("girar").disabled = false; alert(e.message || "Sin conexión. Intenta de nuevo."); return; }
   D = r; const fin = anguloDe(r.res.id), vueltas = 6 * 2 * Math.PI, ini = ROT % (2 * Math.PI);
-  const destino = ini + vueltas + ((fin - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + (Math.random() - .5) * (2 * Math.PI / D.premios.length) * .6;
-  const t0 = performance.now(), dur = 5200, n = D.premios.length; let ult = Math.floor(ROT / (2 * Math.PI / n));
+  const destino = ini + vueltas + ((fin - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + (Math.random() - .5) * (2 * Math.PI / gajos()) * .6;
+  const t0 = performance.now(), dur = 5200, n = gajos(); let ult = Math.floor(ROT / (2 * Math.PI / n));
   const paso = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); ROT = ini + (destino - ini) * e; dibujar();
     const s = Math.floor(ROT / (2 * Math.PI / n)); if (s !== ult) { ult = s; tic(); }
     if (k < 1) requestAnimationFrame(paso); else { GIRANDO = false; $("girar").style.display = "none"; mostrar(true); } };
