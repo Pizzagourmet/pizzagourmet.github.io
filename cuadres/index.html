@@ -381,6 +381,8 @@ var MODO_BONO = new URLSearchParams(location.search).get('modo') === 'bono', DES
 var VISTA_FAMILIA = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
 var vista = MODO_LISTA ? {tab:'uraba', pantalla:'inv', idx:null} : {tab:'hoy', pantalla:'hoy', idx:null};
 var ahora = ahoraBogota(), periodo = {anio:ahora.a, mes:ahora.m};
+/* 1 ene 2027 (Aníbal): los primeros 5 días del mes, Incentivos abre en el mes que acaba de cerrar (es el que se paga) */
+if (MODO_BONO && ahora.d <= 5) periodo = ahora.m === 1 ? {anio:ahora.a - 1, mes:12} : {anio:ahora.a, mes:ahora.m - 1};
 
 /* ---------- utilidades ---------- */
 function ahoraBogota(){
@@ -868,6 +870,21 @@ function histHtml(s){
 }
 /* 24 dic 2026 (Aníbal): ranking del bono de cajeras y líderes por sede (datos de pg-bono, se actualizan a diario). Sin plata para las sedes; en la app familiar se ve el bono */
 var BONO_API = 'https://pg-bono.soyanibaldiaz.workers.dev/', BONO = null, BONO_CARGANDO = false, BONO_ERR = '';
+/* 1 ene 2027 (Aníbal): el bono y el incentivo se guardan por mes, para poder mirar el mes que ya cerró y saber cuánto le toca a cada uno */
+var BONOS = {}, BONO_ERRS = {}, BONO_CARG = {};
+function bonoMes(){ return prefijo(periodo.anio, periodo.mes); }
+function bonoSync(){ var m = bonoMes(); BONO = BONOS[m] || null; BONO_ERR = BONO_ERRS[m] || ''; BONO_CARGANDO = !!BONO_CARG[m]; }
+function presMes(s){ if (esMesActual()) return s.presupuesto; var m = bonoMes(), hm = (s.historial || []).filter(function(x){ return x.mes === m; })[0]; return (hm && hm.pres) || s.presupuesto; }
+function mesesInc(){
+  var act = prefijo(ahora.a, ahora.m), set = {}; set[act] = 1; set[bonoMes()] = 1;
+  var pm = ahora.m - 1, pa = ahora.a; if (pm < 1){ pm = 12; pa--; } set[prefijo(pa, pm)] = 1;
+  (DATOS || []).forEach(function(s){ (s.historial || []).forEach(function(x){ if (x.mes <= act) set[x.mes] = 1; }); });
+  return Object.keys(set).sort().reverse().slice(0, 6);
+}
+function chipsMes(){
+  var sel = bonoMes();
+  return '<div style="display:flex;gap:6px;margin:0 0 12px;overflow-x:auto">' + mesesInc().map(function(m){ var on = m === sel, n = MESES[+m.slice(5) - 1]; return '<button type="button" data-a="mesSel" data-m="' + m + '" style="flex:0 0 auto;padding:8px 13px;border-radius:12px;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;border:1px solid ' + (on ? 'var(--yel)' : '#333') + ';background:' + (on ? '#1d1a0d' : 'var(--card)') + ';color:' + (on ? 'var(--yel)' : 'var(--mut)') + '">📅 ' + n.charAt(0).toUpperCase() + n.slice(1, 3) + ' ' + m.slice(0, 4) + '</button>'; }).join('') + '</div>';
+}
 /* 24 dic 2026 (Aníbal): bloques de las líderes de producción (Marelvis, Yesenia, Diana) */
 var BONO_NOM = {cuadre:'Cuadre y soportes', servicio:'Servicio al cliente', calidad:'Calidad del producto', ingredientes:'Ingredientes y vencimientos', higiene:'Higiene (saneamiento)', puntualidad:'Puntualidad', ventas:'Ventas de la sede', equipo:'Equipo y valores'};
 /* 24 dic 2026 (Aníbal): «al ritmo» con cómo se vendió el mes el año pasado (avance de pg-bono; Turbo usa la curva de Ortíz) */
@@ -880,10 +897,16 @@ function eqPartes(s, nom){ var k = visN(nom), v = ((BONO && BONO.visto && BONO.v
   return {v:v, tv:tv, pu:pu, tp:tp, er:er, ep:ep, fac: 0.5 + 0.2 * (tv ? v.p / 100 : 0) + 0.2 * (tp ? pu.p / 100 : 0) + 0.1 * ep / 100}; }
 function visMontoViejo(base, v){ return v && v.p != null ? $m(Math.round(base * (0.7 + 0.3 * v.p / 100))) + ' (visto bueno ' + Math.round(v.p) + '%)' : $m(Math.round(base * 0.7)) + ' + visto bueno (hasta ' + $m(base) + ')'; }
 function cargarBono(){
-  if (BONO_CARGANDO) return; BONO_CARGANDO = true; BONO_ERR = '';
-  fetch(BONO_API + '?k=' + encodeURIComponent(CLAVE) + '&t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); })
-    .then(function(j){ BONO_CARGANDO = false; if (j.error) BONO_ERR = j.error; else BONO = j; pintar(); })
-    .catch(function(){ BONO_CARGANDO = false; BONO_ERR = 'No pude leer el bono. Revisa el internet.'; if (vista.pantalla === 'bono') pintar(); });
+  var m = bonoMes(); if (BONO_CARG[m] || BONOS[m]) return; BONO_CARG[m] = true; delete BONO_ERRS[m];
+  var leer = function(q){ return fetch(BONO_API + '?k=' + encodeURIComponent(CLAVE) + q + '&t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }); };
+  var sinDatos = function(j){ return j && j.error && /sin datos/i.test(j.error); };
+  // Primero el mes guardado; si no está, el «actual» solo sirve cuando es de ese mismo mes
+  leer('&mes=' + m).then(function(j){
+    if (j && !j.error && j.mes === m) return j;
+    if (j && j.error && !sinDatos(j)) return j;
+    return leer('').then(function(a){ if (a && a.error && !sinDatos(a)) return a; return a && !a.error && a.mes === m ? a : {mes:m, vacio:true, sedes:{}}; });
+  }).then(function(j){ BONO_CARG[m] = false; if (j.error) BONO_ERRS[m] = j.error; else BONOS[m] = j; pintar(); })
+    .catch(function(){ BONO_CARG[m] = false; BONO_ERRS[m] = 'No pude leer el bono. Revisa el internet.'; pintar(); });
 }
 function pBono(s, todas){
   if (!todas) setHeader('BONO ' + s.corto.toUpperCase(), true);
@@ -942,15 +965,16 @@ function pBonoTodas(){
   /* 26 dic 2026 (Aníbal): pestañas por sede arriba, para no ver todo hacia abajo; y la lista de reclamos y errores de pizza */
   if (!INC_SEDE || (INC_SEDE !== 'todas' && !SEDES.some(function(x){ return x.id === INC_SEDE; }))) INC_SEDE = SEDES[0].id;
   var veSede = function(id){ return INC_SEDE === 'todas' || INC_SEDE === id; };
-  var hi = '<div style="display:flex;gap:6px;margin:0 0 14px;overflow-x:auto">' + SEDES.concat([{id:'todas', corto:'Todas'}]).map(function(x){ var on = INC_SEDE === x.id; return '<button type="button" data-a="incTab" data-t="' + x.id + '" style="flex:1 0 auto;padding:9px 10px;border-radius:999px;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;border:1px solid ' + (on ? 'var(--yel)' : '#333') + ';background:' + (on ? 'var(--yel)' : 'transparent') + ';color:' + (on ? '#000' : 'var(--txt)') + '">' + esc(x.corto) + '</button>'; }).join('') + '</div>';
+  var hi = chipsMes() + '<div style="display:flex;gap:6px;margin:0 0 14px;overflow-x:auto">' + SEDES.concat([{id:'todas', corto:'Todas'}]).map(function(x){ var on = INC_SEDE === x.id; return '<button type="button" data-a="incTab" data-t="' + x.id + '" style="flex:1 0 auto;padding:9px 10px;border-radius:999px;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;border:1px solid ' + (on ? 'var(--yel)' : '#333') + ';background:' + (on ? 'var(--yel)' : 'transparent') + ';color:' + (on ? '#000' : 'var(--txt)') + '">' + esc(x.corto) + '</button>'; }).join('') + '</div>';
   hi += '<div class="eyebrow">INCENTIVO DEL EQUIPO · META DE VENTAS</div><div class="sub" style="margin:2px 0 10px;color:var(--mut)">Toca la sede para ver lo de cada persona.</div>';
   SEDES.forEach(function(sd){
     if (!veSede(sd.id)) return;
     var s = DATOS.filter(function(x){ return x.id === sd.id; })[0]; if (!s) return;
-    var r = resumen(s), pres = s.presupuesto, pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres)), rit = premio(pP);
-    hi += '<button type="button" class="bn-card" data-a="incSede" data-t="' + sd.id + '"><div class="bn-top"><span class="bn-nom"><b>' + esc(s.nombre) + '</b><small>' + (pres ? 'Lleva ' + pA.toFixed(1) + '% · al ritmo ' + pP.toFixed(1) + '%' : 'Sin presupuesto cargado') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + (rit ? $m(rit) : '$0') + '</b><small>por persona</small></span></div></button>';
+    var r = resumen(s), pres = presMes(s), pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres)), rit = premio(pP);
+    hi += '<button type="button" class="bn-card" data-a="incSede" data-t="' + sd.id + '"><div class="bn-top"><span class="bn-nom"><b>' + esc(s.nombre) + '</b><small>' + (pres ? (esMesActual() ? 'Lleva ' + pA.toFixed(1) + '% · al ritmo ' + pP.toFixed(1) + '%' : 'Cerró en ' + pA.toFixed(1) + '%') : 'Sin presupuesto cargado') + '</small></span><span class="bn-pts"><b style="font-size:20px">' + (rit ? $m(rit) : '$0') + '</b><small>por persona</small></span></div></button>';
   });
   if (!BONO){ if (!BONO_ERR) cargarBono(); return hi + (BONO_ERR ? '<div class="vacio">' + esc(BONO_ERR) + '</div>' : '<div class="cargando"><div class="spin"></div>Leyendo el bono…</div>'); }
+  if (BONO.vacio) return hi + '<div class="eyebrow" style="margin-top:18px">🏆 BONO CAJERAS Y LÍDERES</div><div class="vacio">El bono de ' + MESES[periodo.mes-1] + (esMesActual() ? ' todavía no tiene datos. Se calcula todos los días en la mañana.' : ' no quedó guardado.') + '</div>';
   var tot = 0, h = hi + '<div class="eyebrow" style="margin-top:18px">🏆 BONO CAJERAS Y LÍDERES</div><div class="sub" style="margin:2px 0 12px;color:var(--mut)">' + esc(BONO.corte || '') + ' · actualizado ' + esc(BONO.actualizado || '') + '</div>';
   SEDES.forEach(function(s){ if (veSede(s.id)) h += pBono(s, true); ((BONO.sedes || {})[s.id] || []).forEach(function(p){ tot += p.bono || 0; }); });
   h += reclamosHtml(veSede);
@@ -960,10 +984,10 @@ function pBonoTodas(){
 function pIncentivos(s){
   setHeader('INCENTIVOS ' + s.corto.toUpperCase(), true);
   var hMes = (s.historial || []).filter(function(x){ return x.mes === prefijo(periodo.anio, periodo.mes); })[0];
-  var r = resumen(s), pres = esMesActual() ? s.presupuesto : ((hMes && hMes.pres) || s.presupuesto), pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres));
+  var r = resumen(s), pres = presMes(s), pA = pct(r.venta, pres), pP = pAvance(s, pA, pct(r.posible, pres));
   var dias = s.diasMes || diasDelMes(), hechos = diasCerrados(), faltan = esMesActual() ? Math.max(dias - hechos, 0) : 0;
   /* 27 dic 2026 (Aníbal): botón visible para regresar a todas las sedes (la flecha de arriba queda muy escondida en el computador) */
-  var h = (DESDE_INC ? '<button type="button" class="volverHoy" data-a="volver" style="display:block;margin:0 auto 12px;font-size:15px;padding:9px 18px">← Volver a todas las sedes</button>' : '') + selMes() + '<div class="eyebrow">VENTA MES</div><div class="pill fija">' + $m(r.venta) + '</div>';
+  var h = (DESDE_INC ? '<button type="button" class="volverHoy" data-a="volver" style="display:block;margin:0 auto 12px;font-size:15px;padding:9px 18px">← Volver a todas las sedes</button>' : '') + chipsMes() + '<div class="eyebrow">VENTA ' + MESES[periodo.mes-1].toUpperCase() + ' ' + periodo.anio + '</div><div class="pill fija">' + $m(r.venta) + '</div>';
   if (!pres) return h + '<div class="vacio">Esta sede no tiene presupuesto cargado en el libro de cuadres.</div>' + histHtml(s) + pie();
   h += '<div class="box"><div class="rows">' + filaKV('Posible venta', $m(r.posible)) + filaKV('Presupuesto', $m(pres)) + filaKV('Día número', hechos) + (esMesActual() ? filaKV('Días que faltan', faltan) : '') + '</div></div>';
   h += barra('Porcentaje actual', pA, false) + barra('Posible porcentaje general 💰', pP, true);
@@ -1212,6 +1236,7 @@ document.getElementById('btnVista').addEventListener('click', cambiarVista);
 var tRes = null;
 window.addEventListener('resize', function(){ clearTimeout(tRes); tRes = setTimeout(function(){ if (esAncho() !== document.body.classList.contains('ancho')) pintar(); else aplicarVista(); }, 150); });
 function pintar(){
+  bonoSync();
   nav();
   aplicarVista();
   if (!DATOS) return;
@@ -1230,7 +1255,7 @@ function aviso(html, boton){
   document.getElementById('app').innerHTML = '<div class="aviso">' + html + (boton ? '<br><button type="button" data-a="reintentar">' + boton + '</button>' : '') + '</div>';
 }
 // Versión de la página: si en el servidor hay una nueva, se recarga sola
-var VERSION = '202612240750';
+var VERSION = '202701010900';
 var revisandoVersion = false;
 function revisarVersion(){
   if (revisandoVersion) return; revisandoVersion = true;
@@ -1298,6 +1323,7 @@ document.addEventListener('click', function(ev){
   else if (a === 'global'){ vista.pantalla = 'global'; pintar(); window.scrollTo(0,0); }
   else if (a === 'volver' && DESDE_INC && vista.pantalla === 'incentivos'){ MODO_BONO = true; DESDE_INC = false; pintar(); window.scrollTo(0,0); }
   else if (a === 'volver'){ vista.pantalla = vista.tab === 'global' ? 'global' : 'sede'; vista.idx = null; pintar(); }
+  else if (a === 'mesSel'){ var mm = b.getAttribute('data-m'); periodo = {anio:+mm.slice(0,4), mes:+mm.slice(5,7)}; pintar(); }
   else if (a === 'mes'){ var m = periodo.mes + (+b.getAttribute('data-d')), y = periodo.anio; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } periodo = {anio:y, mes:m}; if (vista.pantalla === 'detalle') vista.pantalla = 'sede'; pintar(); }
   else if (a === 'inv'){ invSub = b.getAttribute('data-v'); pintar(); window.scrollTo(0,0); }
   else if (a === 'dia'){ var base = diaVer || diaOperativo().fecha; diaVer = sumarDias(base, +b.getAttribute('data-d')); if (diaVer >= diaOperativo().fecha) diaVer = null; pintar(); }
