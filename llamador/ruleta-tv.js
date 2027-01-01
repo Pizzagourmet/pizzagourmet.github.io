@@ -47,7 +47,7 @@
     const x = cv.getContext("2d"), n = P.length, R = S / 2; NW = n * Math.max(1, Math.ceil(8 / n)); const a0 = 2 * Math.PI / NW;
     x.clearRect(0, 0, S, S); x.save(); x.translate(R, R);
     for (let i = 0; i < NW; i++) { const [bg, fg] = COL[i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill(); x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = Math.max(2, R * .007); x.stroke();
-      x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg; const t = P[i % n].corto; x.font = "900 " + Math.round(R * (t.length > 12 ? .075 : .09)) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R * .93, 0); x.restore(); }
+      x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg; const p9 = P[i % n], t = (p9.emo ? p9.emo + " " : "") + p9.corto; const k9 = t.length > 20 ? t.lastIndexOf(" ") : 0, LN = k9 > 0 ? [t.slice(0, k9), t.slice(k9 + 1)] : [t]; let fs = Math.round(R * (t.length > 12 ? .078 : .09)); do { x.font = "900 " + fs + "px system-ui,Segoe UI,Roboto,sans-serif"; } while (Math.max.apply(null, LN.map(z => x.measureText(z).width)) > R * .67 && --fs > 8);   /* 31 dic 2026 (Aníbal): 12 casillas con emoji; la letra se ajusta sola */ LN.forEach((z, q) => x.fillText(z, R * .93, (q - (LN.length - 1) / 2) * fs * 1.1)); x.restore(); }
     x.restore();
     /* 18 dic 2026, 8 pm (Aníbal, foto del TV de Nuestro Urabá: la rueda salía negra, sin gajos): se muestra el mismo dibujo (canvas) dentro de un círculo recortado; la imagen queda escondida */ try { const w = $("rtWin"); if (w && CVR.parentNode !== w) { CVR.style.display = "block"; CVR.style.willChange = "transform"; w.appendChild(CVR); $("rtImg").style.display = "none"; } } catch (e) { try { $("rtImg").src = cv.toDataURL("image/png"); } catch (e2) {} }
   }
@@ -83,7 +83,7 @@
         const paso = now => {
           const k = (now - t0) / 1000;
           if (!fin) { const dt = Math.min(.05, (now - (ult0 || now)) / 1000); ult0 = now; vel = Math.min(21, vel + 30 * dt); ROT += vel * dt; gira(); requestAnimationFrame(paso); return; }
-          if (destino === null) { ini = ROT; const f = ang(fin.res.id === "?" ? (P[0] && P[0].id) : fin.res.id); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / NW) * .5; fin.t1 = now; }
+          if (destino === null) { ini = ROT; const f = ang(fin.res.id === "?" ? (P[0] && P[0].id) : (fin.res.cas || fin.res.id)); const base = ((f - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), vu = 2 * Math.max(vel, 12), kv = Math.max(3, Math.round((vu - base) / (2 * Math.PI))); destino = ini + kv * 2 * Math.PI + base + (Math.random() - .5) * (2 * Math.PI / NW) * .5; fin.t1 = now; }
           const q = Math.min(1, (now - fin.t1) / 6000), e = 1 - Math.pow(1 - q, 3); ROT = ini + (destino - ini) * e; gira();
           const s = Math.floor(ROT / (2 * Math.PI / NW)); if (s !== ult) { ult = s; son(900, .04, .08); }
           if (q < 1) requestAnimationFrame(paso); else res();
@@ -96,7 +96,7 @@
       const r = fin.res, sinDato = r.id === "?", gano = !sinDato && r.id !== "nada";
       if (sinDato) { $("rtSub").textContent = "¡Gracias por tu compra! 🍕"; $("rtRes").innerHTML = '<div class="code">📲 Tu resultado te llega por WhatsApp</div>'; await espera(8000); return; }
       $("rtSub").textContent = gano ? "¡Felicitaciones! 🎉" : "¡Gracias por tu compra! 🍕";
-      $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Cupón válido para tu próxima compra · 10 días · no aplica en este pedido</div>' : '<div class="res">¡Pa la próxima! 🍀</div>';
+      $("rtRes").innerHTML = gano ? '<div class="res">Ganaste ' + (r.emo ? r.emo + " " : "") + esc(r.corto) + "</div>" + '<div class="code">📲 Tu premio te llega por WhatsApp</div><div class="sub" style="margin-top:1.5vh">Cupón válido para tu próxima compra · 10 días · no aplica en este pedido</div>' : (r.cas === "gracias" ? '<div class="res">¡Gracias por participar! 🙏</div>' : '<div class="res">¡Pa la próxima! 🍀</div>');
       if (gano) { ov.classList.add("gana"); document.getElementById("rtPz").classList.add("salta"); confeti(7000); }
       if (gano) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => son(f, .3, .12), i * 130));
       await espera(12000);

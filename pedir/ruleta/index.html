@@ -64,7 +64,7 @@ function dibujar() {
     const [bg, fg] = COL[i === n - 1 && i % COL.length === 0 ? 3 : i % COL.length]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a0 - Math.PI / 2, (i + 1) * a0 - Math.PI / 2); x.closePath(); x.fillStyle = bg; x.fill();
     x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
     x.save(); x.rotate(i * a0 + a0 / 2 - Math.PI / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = fg;
-    const pr = D.premios[i % np], t = (EMO[pr.id] ? EMO[pr.id] + " " : "") + pr.corto; x.font = "900 " + (t.length > 15 ? 26 : t.length > 12 ? 30 : 36) + "px system-ui,Segoe UI,Roboto,sans-serif"; x.fillText(t, R - 34, 0);
+    const pr = D.premios[i % np], em = pr.emo || EMO[pr.id], t = (em ? em + " " : "") + pr.corto; const k9 = t.length > 20 ? t.lastIndexOf(" ") : 0, LN = k9 > 0 ? [t.slice(0, k9), t.slice(k9 + 1)] : [t], ma = () => Math.max(...LN.map(z => x.measureText(z).width)); let fs = k9 > 0 ? 30 : t.length > 15 ? 28 : t.length > 12 ? 30 : 36; do { x.font = "900 " + fs + "px system-ui,Segoe UI,Roboto,sans-serif"; } while (ma() > R - 34 - 112 && --fs > 14);   /* 31 dic 2026: la letra se ajusta sola para que quepa */ LN.forEach((z, q) => x.fillText(z, R - 34, (q - (LN.length - 1) / 2) * fs * 1.1));
     x.beginPath(); x.arc(R - 16, 0, 7, 0, 2 * Math.PI); x.fillStyle = "rgba(255,255,255,.85)"; x.fill(); x.restore();
   }
   x.restore();
@@ -80,14 +80,14 @@ async function cargar() {
   catch (e) { return error(e.message || "Sin conexión. Intenta de nuevo."); }
   $("sub").innerHTML = (D.nombre ? "¡Hola, <b>" + esc(D.nombre.split(" ")[0]) + "</b>! " : "") + (D.res ? "Ya giraste tu ruleta 🎉" : "Tienes un giro por tu pedido 🍕");
   $("rw").style.display = "";
-  if (D.res) { ROT = anguloDe(D.res.id); dibujar(); mostrar(false); } else { dibujar(); $("girar").style.display = ""; }
+  if (D.res) { ROT = anguloDe(D.res.cas || D.res.id); dibujar(); mostrar(false); } else { dibujar(); $("girar").style.display = ""; }
 }
 function error(t) { $("sub").innerHTML = '<div class="err">' + esc(t) + "</div>"; $("menu").style.display = ""; }
 async function girar() {
   if (GIRANDO) return; GIRANDO = true; $("girar").disabled = true; tic();
   let r; try { const q = await fetch(API + "/girar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: T }) }); r = await q.json(); if (!q.ok) throw new Error(r.error || "No se pudo girar"); }
   catch (e) { GIRANDO = false; $("girar").disabled = false; alert(e.message || "Sin conexión. Intenta de nuevo."); return; }
-  D = r; const fin = anguloDe(r.res.id), vueltas = 6 * 2 * Math.PI, ini = ROT % (2 * Math.PI);
+  D = r; const fin = anguloDe(r.res.cas || r.res.id), vueltas = 6 * 2 * Math.PI, ini = ROT % (2 * Math.PI);
   const destino = ini + vueltas + ((fin - ini) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + (Math.random() - .5) * (2 * Math.PI / gajos()) * .6;
   const t0 = performance.now(), dur = 5200, n = gajos(); let ult = Math.floor(ROT / (2 * Math.PI / n));
   const paso = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); ROT = ini + (destino - ini) * e; dibujar();
@@ -98,10 +98,11 @@ async function girar() {
 function mostrar(nuevo) {
   const s = D.res, gano = s.id !== "nada";
   $("res").innerHTML = gano
-    ? '<div class="e">' + (EMO[s.id] || '🎉') + '</div><h2>¡Ganaste ' + esc(s.corto) + "!</h2><p>" + esc(s.nom) + "</p>" +
+    ? '<div class="e">' + (s.emo || EMO[s.id] || '🎉') + '</div><h2>¡Ganaste ' + esc(s.corto) + "!</h2><p>" + esc(s.nom) + "</p>" +
       (s.code ? '<div class="code" onclick="copiar()" title="Copiar">' + esc(s.code) + '</div><div class="mini">Toca el código para copiarlo</div><p>Válido para tu <b>próxima compra</b> en esta sede hasta el <b>' + esc(s.vence.split("-").reverse().join("/")) + "</b>. Muéstralo en la caja o escríbelo en «¿Tienes un cupón o código?» del menú web. También te lo mandamos por WhatsApp 📲</p>"
         : "<p>" + esc(D.aviso || "Estamos generando tu código. Abre de nuevo este link en un momento.") + "</p>")
-    : '<div class="e">🍀</div><h2>¡Pa la próxima!</h2><p>Esta vez no cayó premio, pero gracias por tu pedido. En tu próxima compra de $40.000 o más vuelves a girar 🍕</p>';
+    : s.cas === "gracias" ? '<div class="e">🙏</div><h2>¡Gracias por participar!</h2><p>En tu próxima compra puedes volver a girar 🍕</p>'
+    : '<div class="e">🍀</div><h2>¡Pa la próxima!</h2><p>Esta vez no cayó premio, pero gracias por tu pedido. En tu próxima compra puedes volver a girar 🍕</p>';
   $("res").classList.add("on"); $("menu").style.display = ""; if (nuevo) $("sub").innerHTML = gano ? "¡Felicitaciones! 🎉" : "Gracias por tu pedido 🍕";
   if (nuevo && gano) { fanfarria(); confeti(); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
 }
