@@ -843,6 +843,37 @@
     }
     return h + '<div class="pie">Fijos '+$(fijos)+' ÷ margen '+(mc*100).toFixed(1)+'% (lo que queda de cada venta después del costo de producto y los gastos variables)</div></div>';
   }
+  /* ---------- 1 ene 2027 (Aníbal): MARKETING DEL MES por sede ----------
+     Presupuesto = 3% de la venta. Usado = premios entregados + publicidad, del Registro Gastos de cada libro (api=detalle, rubro MARKETING). */
+  var MKT_PCT = 0.03, MKT_PID = {};
+  function mktDe(T, f){
+    var sede = String(D(T,f,'SEDE')||'').trim(), dk = sede+'|'+(mesSel||''), d = DET[dk], ing = V(T,f,'INGRESOS'), usado = V(T,f,'MARKETING'), prem = null;
+    if (d && !d.__error && d.rubros) { var r = d.rubros['MARKETING']; prem = 0; usado = 0;
+      if (r) { usado = r.total||0; (r.movs||[]).forEach(function(m){ if (/^\s*PREMIO/i.test(String(m.d||''))) prem += Number(m.v)||0; }); } }
+    else if (!d && !MKT_PID[dk] && !DET_CARGANDO[dk]) { MKT_PID[dk] = 1; DET_CARGANDO[dk] = [];
+      fetch(API + '?api=detalle&s=' + encodeURIComponent(sede) + (mesSel ? '&m=' + encodeURIComponent(mesSel) : '') + '&k=' + encodeURIComponent(CLAVE), {cache:'no-store'})
+        .then(function(r){ return r.json(); }).catch(function(){ return {__error:'sin conexión. Revisa el internet.'}; })
+        .then(function(x){ DET[dk] = x; var fs = DET_CARGANDO[dk]||[]; delete DET_CARGANDO[dk]; fs.forEach(function(fn){ fn(); }); var c = document.getElementById('caja-mkt'); if (c && MKT_VER) c.outerHTML = MKT_VER(); }); }
+    /* desde diciembre de 2026 la venta del libro ya trae sumados los premios: se restan para sacar el 3% de la venta real */
+    var base = prem && !/(OCTUBRE|NOVIEMBRE) 2026/i.test(mesSel) ? ing - prem : ing;
+    return {n: corto(D(T,f,'SEDE')), pres: base*MKT_PCT, usado: usado, prem: prem};
+  }
+  var MKT_VER = null;
+  function cajaMkt(T, filas){
+    MKT_VER = function(){ return cajaMkt(T, filas); };
+    var L = filas.map(function(f){ return mktDe(T,f); }), t = {pres:0, usado:0, prem:0};
+    L.forEach(function(x){ t.pres += x.pres; t.usado += x.usado; if (x.prem===null || t.prem===null) t.prem = null; else t.prem += x.prem; });
+    if (!t.pres) return '';
+    var fila = function(x, nom){ var p = x.pres ? x.usado/x.pres*100 : 0, q = x.pres - x.usado, mal = q < 0;
+      return '<div class="cf" style="margin-top:10px"><span><b>'+esc(nom)+'</b></span><span><b>'+p.toFixed(0)+'%</b> usado</span></div>'
+        + '<div class="br"><i style="width:'+Math.max(Math.min(p,100),1)+'%;background:'+(mal?'var(--mal)':'var(--oro-t)')+'"></i></div>'
+        + '<div class="cf"><span>Presupuesto '+$(x.pres)+'</span><span>'+(mal?'Se pasó ':'Queda ')+'<b style="color:'+(mal?'var(--mal)':'var(--bien)')+'">'+$(Math.abs(q))+'</b></span></div>'
+        + '<div class="cf" style="color:var(--suave);font-size:12.5px"><span>'+(x.prem===null?'Usado '+$(x.usado):'Premios '+$(x.prem))+'</span><span>'+(x.prem===null?'':'Publicidad '+$(x.usado-x.prem))+'</span></div>'; };
+    var h = '<div class="eq" id="caja-mkt"><h3>🎁 Marketing del mes</h3><div class="sub">Presupuesto: 3% de la venta · '+esc(mesSel)+'</div>';
+    if (L.length > 1) h += fila(t, 'Total sedes');
+    L.forEach(function(x){ h += fila(x, x.n); });
+    return h + '<div class="pie">Usado = premios entregados a clientes + publicidad. Los premios se cargan cada mañana, con lo del día anterior.</div></div>';
+  }
   function pintarMes(){
     var T0 = RES && RES.mes, el = document.getElementById('v-mes');
     if (!T0 || !T0.filas.length){ el.innerHTML = '<div class="card">No hay datos del mes todavía.</div>'; return; }
@@ -871,7 +902,7 @@
 
     if (sedeMesSel !== 'Todas'){
       var fs = orden.filter(function(f){ return corto(D(T,f,'SEDE'))===sedeMesSel; })[0];
-      el.innerHTML = h + (fs ? tarjetaSedeMes(T, fs) + cajaEqui(sedeMesSel, V(T,fs,'INGRESOS'), esMesActual(mesSel)) : '<div class="card">Sin datos para esta sede.</div>');
+      el.innerHTML = h + (fs ? tarjetaSedeMes(T, fs) + cajaEqui(sedeMesSel, V(T,fs,'INGRESOS'), esMesActual(mesSel)) + cajaMkt(T, [fs]) : '<div class="card">Sin datos para esta sede.</div>');
       return;
     }
 
@@ -884,6 +915,7 @@
           + '<div class="kpi"><b>'+(ing?((ing-cp)/ing*100).toLocaleString('es-CO',{maximumFractionDigits:1}):0)+'%</b><span>Margen bruto</span></div></div></div>';
 
     h += cajaEqui(null, ing, esMesActual(mesSel));
+    h += cajaMkt(T, orden);
     h += '<div class="card"><h3>Ingresos y utilidad por sede</h3>'
        + grafico(orden.map(function(f){ var u=V(T,f,'UTILIDAD'), i=V(T,f,'INGRESOS'); return {nombre:corto(D(T,f,'SEDE')), valores:{u:Math.max(u,0), g:i-Math.max(u,0)}}; }),
                  [['u','Utilidad','var(--bien)'],['g','Gastos','#444444']], 0, true)
