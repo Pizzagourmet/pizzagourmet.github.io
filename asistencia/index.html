@@ -130,6 +130,9 @@ async function registro(tok) {
 }
 
 // ---------- LINK DE SEDE: cada quien escoge su nombre (26 nov 2026) ----------
+// 2 ene 2027 (caso Juan Esteban Solano, Turbo): en iPhone el ícono y Safari guardan aparte, y el celular «olvida» el registro. Con la huella/Face ID ya guardada se reconoce solo, sin registrarse de nuevo.
+const YA_REG = '<div class="card pasos" style="border:2px solid #f5c400"><div class="tit">✅ ¿Ya te habías registrado?</div>No te registres otra vez. Conéctate al <b>Wi-Fi de la sede</b> y toca aquí:<button class="big" id="bYa" style="margin-top:12px">👆 Marcar mi entrada con mi huella o Face ID</button></div>';
+function ponerYaReg() { const b = $("#bYa"); if (b) b.onclick = async () => { b.disabled = true; try { await marcar("e"); } finally { b.disabled = false; } }; }
 async function sedeLink(s) {
   $("#tit").textContent = "Registro de asistencia";
   if (guarda.get("asis_c") && guarda.get("asis_cred")) { $("#sub").innerHTML = "Este celular ya está registrado a nombre de <b>" + (guarda.get("asis_nom") || "") + "</b>"; $("#vista").innerHTML = '<button class="btn2" onclick="location.href=\'/asistencia/\'">Ir a marcar</button>'; return; }
@@ -137,10 +140,10 @@ async function sedeLink(s) {
   if (!r.ok) { $("#sub").textContent = r.error; return; }
   $("#sub").innerHTML = "Sede <b>" + r.sede + "</b>";
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  $("#vista").innerHTML = (r.wifi ? "" : '<p class="res bad">📶 Conéctate al Wi-Fi de ' + esc(r.sede) + ' para registrarte.</p>') +
-    '<div class="card pasos"><div class="tit">👇 Toca TU nombre</div>Solo el tuyo: este celular queda amarrado a ese nombre.</div>' +
+  $("#vista").innerHTML = (r.wifi ? "" : '<p class="res bad">📶 Conéctate al Wi-Fi de ' + esc(r.sede) + ' para registrarte.</p>') + YA_REG + '<p class="res" id="msg"></p>' +
+    (r.lista.length ? '<div class="card pasos"><div class="tit">👇 ¿Primera vez? Toca TU nombre</div>Solo el tuyo: este celular queda amarrado a ese nombre.</div>' : "") +
     '<div class="bots">' + r.lista.map(x => '<button class="bm" data-id="' + esc(x.id) + '">' + esc(x.nombre) + "</button>").join("") + "</div>" +
-    '<div class="card pasos"><div class="tit">¿No apareces?</div>Pídele a la administración que te registre.</div><p class="res" id="msg"></p>';
+    '<div class="card pasos"><div class="tit">¿No apareces?</div>Pídele a la administración que te registre.</div>'; ponerYaReg();
   const tomar = async (body, txt) => {
     if (!confirm("¿Eres " + txt + "?")) return;
     document.querySelectorAll("button").forEach(b => b.disabled = true); $("#msg").textContent = "";
@@ -224,7 +227,7 @@ async function cargar(msg) {
   $("#tit").textContent = guarda.get("asis_nom") ? "Hola, " + guarda.get("asis_nom").split(" ")[0] : "Asistencia";
   const c = guarda.get("asis_c") || "";
   try { est = await api("estado?c=" + encodeURIComponent(c)); } catch { $("#sub").textContent = "Sin internet. Revisa el Wi-Fi."; return; }
-  if (!est.conocido) { $("#sub").textContent = "Este celular todavía no está registrado"; $("#vista").innerHTML = '<div class="card pasos">Abre primero el <b>link de registro de tu sede</b> (te lo manda la cajera o Aníbal) para amarrar tu huella a este celular.</div>' + ayudaInstalar(); return; }
+  if (!est.conocido) { $("#sub").textContent = "Este celular todavía no está registrado"; $("#vista").innerHTML = YA_REG + '<p class="res" id="msg"></p><div class="card pasos">¿Nunca te has registrado? Abre primero el <b>link de registro de tu sede</b> (te lo manda la cajera o Aníbal) para amarrar tu huella a este celular.</div>' + ayudaInstalar(); ponerYaReg(); return; }
   $("#tit").textContent = "Hola, " + est.nombre.split(" ")[0];
   pintarSub();
   pintar(est, msg);
@@ -258,7 +261,7 @@ async function marcar(k) {
     est.ch = null;
     if (!r.ok) { const m = '<span class="bad">' + r.error + "</span>"; if (r.hoy) { est = Object.assign(est, r); pintar(est, m); } else { $("#msg").innerHTML = m; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); } return; }
     guarda.set("asis_c", r.id); guarda.set("asis_cred", body.id); guarda.set("asis_nom", r.nombre);
-    est = Object.assign(est, r); est.wifi = true; pintarSub(); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>");
+    est = Object.assign(est, r); est.wifi = true; est.conocido = true; $("#tit").textContent = "Hola, " + String(r.nombre || "").split(" ")[0]; if (qs.get("sede")) history.replaceState(null, "", "/asistencia/"); pintarSub(); pintar(est, '<span class="' + (r.msg.startsWith("⏰") ? "bad" : "ok") + '">' + r.msg + "</span>");
     if (navigator.vibrate) navigator.vibrate(120);
   } catch (e) { $("#msg").innerHTML = '<span class="bad">' + (e.name === "NotAllowedError" ? "No se reconoció la huella o se canceló. Intenta otra vez." : (e.message || e)) + "</span>"; if (est) est.ch = null; document.querySelectorAll(".bm:not(.hecho)").forEach(b => b.disabled = false); }
 }
