@@ -354,7 +354,8 @@ var GIDS_GENERAL = {
   monteria:[1758460943,1459979412,234748132,1505610873,960168293,986184931,1333007927,1178667850,298672728,2010912741,2011078346,1648696965],
   turbo:[null,147546973,33919015,198453022,868904096,1992742204,319981687,1828844367,1791284657,313229237,1679292,1433192147]
 };
-function linkGeneral(s){ var g = (GIDS_GENERAL[s.id] || [])[periodo.mes-1]; return LIBRO_GENERAL + (periodo.anio === 2026 && g ? '#gid=' + g : ''); }
+var GIDS_GENERAL_27 = { uraba:[2027010001], ortiz:[2027010002], monteria:[2027010003], turbo:[2027010004] };   // enero 2027 va en el mismo libro
+function linkGeneral(s){ var T = periodo.anio === 2026 ? GIDS_GENERAL : periodo.anio === 2027 ? GIDS_GENERAL_27 : {}, g = (T[s.id] || [])[periodo.mes-1]; return LIBRO_GENERAL + (g ? '#gid=' + g : ''); }
 var GASTOS_ALTOS = 30;   // % de la venta del cierre
 var TOL_OK = 1000, TOL_REVISAR = 10000;   // diferencias sistema vs cajero
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
